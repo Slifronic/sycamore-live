@@ -14,9 +14,10 @@ function Notice({ state }: { state: TxState }) {
       <div className="notice notice-red" role="alert">
         <p>{state.error}</p>
         {unconfirmed && (
-          <form action={volSignOut}>
-            <button className="btn btn-quiet btn-sm">Sign out, then sign in to confirm</button>
-          </form>
+          // A plain button, not a form: Notice also renders inside other forms.
+          <button type="button" className="btn btn-quiet btn-sm" onClick={() => void volSignOut()}>
+            Sign out, then sign in to confirm
+          </button>
         )}
       </div>
     );

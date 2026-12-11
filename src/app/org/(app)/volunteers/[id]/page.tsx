@@ -40,7 +40,15 @@ type Row = {
 // One label per state. An unverified row is "Here now" while its event runs
 // and "Needs verifying" once it has ended, matching the banner above.
 const statusLine = (r: { status: AttendanceStatus; ends_at: Date }, now: number) =>
-  r.status === 'attested' ? 'Verified' : r.status === 'no_show' ? 'Marked absent' : +new Date(r.ends_at) > now ? 'Here now' : 'Needs verifying';
+  r.status === 'attested'
+    ? 'Verified'
+    : r.status === 'no_show'
+      ? 'Marked absent'
+      : +new Date(r.ends_at) <= now
+        ? 'Needs verifying'
+        : r.status === 'checked_out'
+          ? 'Checked out'
+          : 'Here now';
 
 // One volunteer, as this organization knows them: contact, totals, every event
 // with you, badges and milestones. Scoped to the signed-in organization: a
@@ -259,7 +267,7 @@ export default async function VolunteerProfile({ params }: PageProps<'/org/volun
                         </span>
                       </>
                     ) : (
-                      <Chip tone={r.status === 'no_show' ? 'ink' : statusLine(r, now) === 'Here now' ? 'green' : 'amber'} className={s.chip}>
+                      <Chip tone={r.status === 'no_show' || statusLine(r, now) === 'Checked out' ? 'ink' : statusLine(r, now) === 'Here now' ? 'green' : 'amber'} className={s.chip}>
                         {statusLine(r, now)}
                       </Chip>
                     )}

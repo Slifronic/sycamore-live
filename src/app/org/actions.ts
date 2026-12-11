@@ -8,7 +8,7 @@ import { clearOrgCookie, requireOrg, safeOrgNext, setOrgCookie } from '@/lib/ses
 import { clearPending, readPending } from '@/lib/accounts';
 import { googleOAuthReady } from '@/lib/google-oauth';
 import { limitByIp, RateLimitError } from '@/lib/rate-limit';
-import { pinSignIn, PIN_MISMATCH } from '@/lib/pin-login';
+import { pinSignIn, PIN_MISMATCH, startPinSession } from '@/lib/pin-login';
 import { addManual, attestEvent, checkOutAll, checkOutAttendance, createEvent, getEvent, markLesson, RuleError, type AttestRow } from '@/lib/org-data';
 import { loadOrgInsights } from '@/lib/insights';
 import { badgeByKey, type BadgeKey } from '@/lib/badges';
@@ -90,8 +90,7 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
     if (e instanceof RateLimitError) return { error: e.message };
     throw e;
   }
-  if (!org) return { error: PIN_MISMATCH };
-  await setOrgCookie(org.id);
+  if (!org || !(await startPinSession(org.id, code))) return { error: PIN_MISMATCH };
   redirect(safeOrgNext(form.get('next')));
 }
 

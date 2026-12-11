@@ -370,6 +370,10 @@ export async function hourRequests(volunteerId: string): Promise<HourRequestView
 export async function resendHourRequest(volunteerId: string, id: string) {
   const v = await getVolunteer(volunteerId);
   if (!v) throw new VolError('Join first.', 401);
+  // The same protections as the first send: a confirmed email, and the shared daily cap per recipient mailbox.
+  await requireConfirmedEmail(volunteerId);
+  const [pre] = (await sql`select contact_email from hour_request where id = ${id} and volunteer_id = ${volunteerId}`) as unknown as { contact_email: string }[];
+  if (pre) await limit(`mail:to:${normaliseMailbox(pre.contact_email)}`, 3, 86_400);
   const token = randomToken();
   const [r] = (await sql`
     update hour_request set token_hash = ${sha256(token)}, sent_count = sent_count + 1, last_sent_at = now(), expires_at = now() + interval '30 days'

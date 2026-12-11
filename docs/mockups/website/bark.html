@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SycaMore: volunteer hours anyone can check (Bark mockup)</title>
+<meta name="claude:search" content="A marketing website mockup for SycaMore, a service that turns volunteer hours into records an organization signs and anyone can check. The hero is a full-screen field of pale sycamore bark plates in cream, olive, grey-green and tan that lift away under the pointer to reveal a verified service record underneath. Lower down, product frames show QR check-in, roster verification, a volunteer phone and a public record page, with deep canopy-green bands, a scroll-driven marquee of sample records, placeholder pricing and an FAQ.">
+<meta name="description" content="Design mockup: SycaMore turns volunteer hours into records the organization signs and anyone can check. Demo data, made-up names, placeholder prices.">
+<meta name="theme-color" content="#f1ecdf">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23163a28'/%3E%3Cpath d='M6.2 7.6c3.4-1.7 7.4-2 10.2-.7.8 2.6-.3 5.4-2.9 7.1-2.8.5-5.8-.1-8.2-1.8-.7-1.6-.4-3.3.9-4.6z' fill='%23c9ae84'/%3E%3Cpath d='M19.4 6.3c2.4-.3 4.8.4 6.5 1.8.7 3 .3 6.2-1.2 8.6-2.3.3-4.6-.3-6.3-1.7-.6-3-.3-6 1-8.7z' fill='%23a6b098'/%3E%3Cpath d='M6.4 16.2c2.8 1.1 5.6 1.3 8.2.9 1.4 2.4 1.6 5.6.4 8.4-2.7.4-5.6-.4-7.8-2.4-1-2.2-1.3-4.6-.8-6.9z' fill='%23c8c59d'/%3E%3Cpath d='M17.6 18.6c2.4-.5 5-.3 7.4.6.5 2.3.1 4.6-1.1 6.4-2.4.7-5 .5-7.3-.7-.4-2.2-.1-4.4 1-6.3z' fill='%23f1ecdf'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700;800&family=Funnel+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.replace('no-js','js')</script>
+<style>
+/* ───────────────────────────────────────────────────────────────────────────
+   SycaMore · "Bark": peel back the claim, find the proof.
+   A sycamore sheds its outer bark in plates and shows a pale, clean layer
+   underneath. The site works the same way: a claim on the surface, the signed
+   record beneath it. The one memorable thing is the hero, where bark plates
+   lift away under the pointer. Every other motion is a smaller echo of it:
+   frames settle like plates, the seal presses once, records drift by on scroll.
+
+   Type: Funnel Display for display, Funnel Sans for text (one superfamily, so
+   the pair differs by cut, not by mood). Its sliced, flat terminals read like
+   plate edges, and it stays sharp at 96px and plain at 15px inside UI frames.
+
+   Palette, taken from the bark: pith (the inner bark) is the ground, four plate
+   tones carry the art, canopy green carries the dark bands and the primary
+   button, leaf green means verified, rust means revoked.
+   ─────────────────────────────────────────────────────────────────────────── */
+:root{
+  --pith:#f1ecdf; --pith-2:#e7e0cc; --paper:#fbf9f3;
+  --ink:#15241b; --ink-2:#434e46; --ink-3:#59635b;
+  --line:#dcd4bf; --line-2:#cbc2aa;
+  --canopy:#163a28; --canopy-2:#1e4733; --canopy-3:#2a5a41;
+  --on-canopy:#f1ecdf; --on-canopy-2:#c3cfbd;
+  --tan:#c9ae84; --olive:#c8c59d; --sage:#a6b098; --stone:#bcb8a8;
+  --leaf:#256140; --leaf-soft:#dbe7d1;
+  --rust:#8b3a22; --rust-soft:#f1dcd1;
+  --amber:#6b4d0b; --amber-soft:#f1e4bf;
+
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px; --s9:96px; --s10:128px;
+  --pad:clamp(64px,10vw,128px);
+  --gutter:clamp(20px,5vw,64px);
+  --max:1200px;
+  --r1:10px; --r2:16px; --r3:28px;
+
+  --f-display:'Funnel Display', 'Helvetica Neue', Arial, sans-serif;
+  --f-text:'Funnel Sans', 'Helvetica Neue', Arial, sans-serif;
+  --t-h1:clamp(3rem, 1.6rem + 5.4vw, 6rem);
+  --t-h2:clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem);
+  --t-h3:1.5rem;
+  --t-lead:1.25rem;
+  --t-body:1.0625rem;
+  --t-ui:0.9375rem;
+  --t-sm:0.875rem;
+  --t-xs:0.8125rem;
+
+  --shadow:0 1px 1px rgba(40,34,18,.05), 0 18px 40px -22px rgba(40,34,18,.32), 0 0 0 1px rgba(40,34,18,.08);
+  --ease:cubic-bezier(.23,1,.32,1);
+  --ease-move:cubic-bezier(.77,0,.175,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%;scrollbar-color:var(--sage) var(--pith)}
+body{margin:0;background:var(--pith);color:var(--ink);font:400 var(--t-body)/1.55 var(--f-text);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;overflow-x:clip}
+h1,h2,h3,p,dl,dd,figure,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;color:var(--ink);text-wrap:balance}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+::selection{background:var(--tan);color:var(--ink)}
+:focus-visible{outline:2px solid var(--canopy);outline-offset:3px;border-radius:6px}
+.dark :focus-visible{outline-color:var(--on-canopy)}
+.num{font-variant-numeric:tabular-nums}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{width:100%;max-width:calc(var(--max) + 2*var(--gutter));margin:0 auto;padding:0 var(--gutter)}
+.skip{position:absolute;left:var(--s3);top:-64px;z-index:60;background:var(--canopy);color:var(--on-canopy);padding:var(--s3) var(--s4);border-radius:var(--r1);font-weight:600;text-decoration:none}
+.skip:focus{top:var(--s3)}
+
+/* Mockup label: once at the top, once in the footer */
+.mocklabel{background:var(--canopy);color:var(--on-canopy-2);font-size:var(--t-xs);line-height:1.4;padding:var(--s2) var(--gutter);text-align:center}
+
+/* Buttons: canopy is the one filled action */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:48px;padding:0 var(--s5);border-radius:var(--r1);font:600 var(--t-ui)/1 var(--f-text);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .14s var(--ease),background-color .2s var(--ease),border-color .2s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--canopy);color:var(--on-canopy)}
+.btn-primary:hover{background:var(--canopy-2)}
+.btn-ghost{background:rgba(251,249,243,.7);color:var(--ink);border-color:var(--line-2)}
+.btn-ghost:hover{background:var(--paper);border-color:var(--ink-3)}
+.dark .btn-primary{background:var(--on-canopy);color:var(--canopy)}
+.dark .btn-primary:hover{background:#fff}
+.dark .btn-ghost{background:transparent;color:var(--on-canopy);border-color:rgba(241,236,223,.35)}
+.dark .btn-ghost:hover{border-color:var(--on-canopy);background:rgba(241,236,223,.06)}
+
+/* Nav: the page's one glass surface */
+.nav{position:sticky;top:0;z-index:40;background:rgba(241,236,223,.82);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid rgba(40,34,18,.08)}
+.nav-in{display:flex;align-items:center;gap:var(--s6);min-height:68px}
+.brand{display:inline-flex;align-items:center;gap:var(--s3);text-decoration:none;font:700 1.375rem/1 var(--f-display);letter-spacing:-.02em;color:var(--ink)}
+.brand svg{width:32px;height:32px;flex:none}
+.nav-links{display:flex;gap:var(--s1);margin-left:auto}
+.nav-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s3);border-radius:var(--r1);text-decoration:none;font-size:var(--t-ui);font-weight:500;color:var(--ink-2);transition:color .15s var(--ease),background-color .15s var(--ease)}
+.nav-links a:hover{color:var(--ink);background:rgba(40,34,18,.05)}
+.nav-cta{display:flex;align-items:center;gap:var(--s3)}
+.nav-cta .btn{min-height:44px;padding:0 var(--s4)}
+.menu{display:none;position:relative}
+.menu summary{list-style:none;display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s4);border-radius:var(--r1);border:1px solid var(--line-2);font-weight:600;font-size:var(--t-ui);cursor:pointer}
+.menu summary::-webkit-details-marker{display:none}
+.menu ul{position:absolute;right:0;top:calc(100% + var(--s2));min-width:224px;background:var(--paper);border-radius:var(--r2);box-shadow:var(--shadow);padding:var(--s2)}
+.menu a{display:flex;align-items:center;min-height:44px;padding:0 var(--s3);border-radius:var(--r1);text-decoration:none;font-weight:500}
+.menu a:hover{background:var(--pith)}
+@media (max-width:1080px){.nav-links{display:none}.nav-cta{margin-left:auto}.menu{display:block}}
+@media (max-width:520px){.nav-cta .ghost-check{display:none}.nav-in{gap:var(--s3)}}
+
+/* ── Hero: bark over the record ───────────────────────────────────────── */
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:max(680px,calc(100svh - 104px));display:flex;align-items:center;padding:var(--s9) 0;
+  background:
+    repeating-linear-gradient(90deg,rgba(150,130,90,.045) 0 1px,transparent 1px 7px),
+    linear-gradient(180deg,#f3eee2,#ece5d3)}
+.bark{position:absolute;inset:-16px;width:calc(100% + 32px);height:calc(100% + 32px);z-index:2;pointer-events:none;display:block}
+.js .bark{animation:drift 46s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-12px,8px,0)}}
+.hero-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--s5);align-items:center}
+.hero-copy{grid-column:1 / span 7;position:relative;z-index:3}
+.hero h1{font-size:var(--t-h1);line-height:.98;letter-spacing:-.03em;font-weight:800;max-width:11ch}
+.hero h1 .ln{display:block;overflow:hidden;padding:0 .08em .08em 0;margin-bottom:-.08em}
+.hero h1 .ln>span{display:inline-block}
+.hero-sub{margin-top:var(--s5);font-size:var(--t-lead);line-height:1.5;color:var(--ink-2);max-width:40ch}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s6)}
+.hero-note{margin-top:var(--s4);font-size:var(--t-sm);color:var(--ink-3)}
+.hero-note a{color:var(--ink);font-weight:600}
+.hero-rec{grid-column:8 / span 5;position:relative;z-index:1;justify-self:end;width:100%;max-width:448px}
+.hint{position:absolute;z-index:3;right:var(--gutter);bottom:var(--s5);display:none;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);border-radius:999px;background:rgba(251,249,243,.92);box-shadow:var(--shadow);font-size:var(--t-sm);color:var(--ink-2)}
+.hint svg{width:16px;height:16px;color:var(--leaf)}
+@media (hover:hover) and (pointer:fine){.js .hint{display:inline-flex}}
+@media (prefers-reduced-motion:reduce){.js .hint{display:none}}
+
+/* The record (hero + trust) */
+.record{background:var(--paper);border-radius:var(--r3);box-shadow:var(--shadow);overflow:hidden}
+.rec-bar{display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s5);border-bottom:1px solid var(--line);font-size:var(--t-xs);color:var(--ink-3)}
+.rec-bar svg{width:14px;height:14px;flex:none;color:var(--leaf)}
+.rec-body{padding:var(--s5);position:relative}
+.status{display:inline-flex;align-items:center;gap:var(--s2);min-height:28px;padding:0 var(--s3);border-radius:999px;font-size:var(--t-xs);font-weight:600}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ok{background:var(--leaf-soft);color:var(--leaf)}
+.bad{background:var(--rust-soft);color:var(--rust)}
+.warn{background:var(--amber-soft);color:var(--amber)}
+.rec-name{margin-top:var(--s4);font:700 2rem/1.05 var(--f-display);letter-spacing:-.02em}
+.rec-hours{margin-top:var(--s2);font-size:var(--t-body);color:var(--ink-2)}
+.rec-hours b{font:700 1.5rem/1 var(--f-display);color:var(--ink);margin-right:var(--s1)}
+.rec-facts{margin-top:var(--s5);display:grid;gap:var(--s3);border-top:1px solid var(--line);padding-top:var(--s4)}
+.rec-facts div{display:grid;grid-template-columns:96px 1fr;gap:var(--s3)}
+.rec-facts dt{font-size:var(--t-xs);color:var(--ink-3);padding-top:2px}
+.rec-facts dd{font-size:var(--t-sm);line-height:1.45}
+.rec-foot{padding:var(--s4) var(--s5);background:var(--pith);font-size:var(--t-xs);line-height:1.5;color:var(--ink-2)}
+.rec-foot a{font-weight:600;color:var(--ink)}
+.seal{position:absolute;top:var(--s4);right:var(--s4);width:96px;height:96px;color:var(--leaf)}
+.seal .disc{fill:var(--paper);stroke:currentColor;stroke-width:2}
+.seal text{font:700 8.4px var(--f-text);fill:currentColor;letter-spacing:.3px}
+
+/* ── Sections ─────────────────────────────────────────────────────────── */
+.section{padding:var(--pad) 0}
+.sec-head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--s5);row-gap:var(--s4);align-items:end;margin-bottom:var(--s8)}
+.sec-head h2{grid-column:1 / span 7;font-size:var(--t-h2);line-height:1.02;letter-spacing:-.03em}
+.sec-head p{grid-column:9 / span 4;color:var(--ink-2);max-width:38ch}
+.dark{background:var(--canopy);color:var(--on-canopy)}
+.dark h2,.dark h3{color:var(--on-canopy)}
+.dark .sec-head p{color:var(--on-canopy-2)}
+
+/* Frames that look like the product */
+.frame{background:var(--paper);border-radius:var(--r3);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.frame-cap{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);padding:var(--s5) var(--s5) 0}
+.frame-cap h3{font-size:var(--t-h3);line-height:1.15;letter-spacing:-.015em}
+.frame-cap p{font-size:var(--t-sm);color:var(--ink-3)}
+.frame-lede{padding:var(--s2) var(--s5) 0;font-size:var(--t-ui);color:var(--ink-2);max-width:46ch}
+.ui{margin:var(--s5);margin-top:var(--s5);border-radius:var(--r2);background:#fff;box-shadow:0 0 0 1px rgba(40,34,18,.09);overflow:hidden;font-size:var(--t-sm)}
+.ui-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s3) var(--s4);border-bottom:1px solid var(--line);color:var(--ink-3);font-size:var(--t-xs)}
+.ui-bar b{color:var(--ink);font-weight:600}
+
+/* How it works */
+.steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s5)}
+.seam{position:absolute;left:0;right:0;top:120px;height:2px;background:var(--line-2);transform-origin:left center}
+.step{position:relative;display:flex;flex-direction:column;gap:var(--s5)}
+.vig{height:240px;border-radius:var(--r2);background:var(--paper);box-shadow:var(--shadow);padding:var(--s4);display:flex;flex-direction:column;justify-content:center;gap:var(--s2);font-size:var(--t-sm);position:relative;z-index:1}
+.step h3{font-size:var(--t-h3);letter-spacing:-.015em;line-height:1.15}
+.step p{margin-top:var(--s2);color:var(--ink-2);font-size:var(--t-ui)}
+.mini-ev{display:grid;gap:var(--s1)}
+.mini-ev b{font:700 1.25rem/1.1 var(--f-display)}
+.mini-ev span{color:var(--ink-3)}
+.mini-tag{align-self:flex-start;margin-top:var(--s2)}
+.vig-qr{align-items:center}
+.qr{width:112px;height:112px;color:var(--ink)}
+.vig-qr small{font-size:var(--t-xs);color:var(--ink-3);text-align:center}
+.mini-rows{display:grid;gap:var(--s2)}
+.mini-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s2) var(--s3);border-radius:var(--r1);background:var(--pith)}
+.mini-row b{font-weight:600}
+.link-pill{display:flex;align-items:center;gap:var(--s2);padding:var(--s3);border-radius:var(--r1);background:var(--pith);font-size:var(--t-xs);color:var(--ink-2);overflow-wrap:anywhere}
+.link-pill svg{width:16px;height:16px;flex:none;color:var(--leaf)}
+.vig-share b{font:700 1.25rem/1.1 var(--f-display)}
+
+/* Nonprofits bento */
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s5)}
+.b-verify{grid-column:span 4;grid-row:span 2}
+.b-qr,.b-stat{grid-column:span 2}
+.roster{display:grid}
+.r-row{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr 1fr 56px;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);border-bottom:1px solid var(--line)}
+.r-row:last-child{border-bottom:0}
+.r-head{font-size:var(--t-xs);color:var(--ink-3);background:var(--pith)}
+.r-row .h{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.r-row .t{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.who{display:flex;align-items:center;gap:var(--s3);min-width:0}
+.who b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--pith-2);color:var(--ink-2)}
+.r-fix{background:#fcf8ec}
+.swap{display:grid}
+.swap>*{grid-area:1/1;transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.swap .after{opacity:1}
+.swap .before{opacity:0;transform:translateY(6px)}
+[data-state="open"] .swap .before{opacity:1;transform:none}
+[data-state="open"] .swap .after{opacity:0;transform:translateY(-6px)}
+.reason{font-size:var(--t-xs);color:var(--amber)}
+.r-total{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:var(--s4);background:var(--pith);border-top:1px solid var(--line)}
+.r-total p{font-size:var(--t-ui)}
+.r-total b{font:700 1.5rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+.r-total .btn{min-height:44px;transition:opacity .3s var(--ease),transform .14s var(--ease)}
+[data-state="open"] .r-total .btn{opacity:.45}
+.b-qr .ui{display:flex;flex-direction:column;align-items:center;gap:var(--s3);padding:var(--s5) var(--s4)}
+.b-qr .qr{width:136px;height:136px}
+.b-qr .ui p{text-align:center;color:var(--ink-3);font-size:var(--t-xs);max-width:26ch}
+.faces{display:flex;align-items:center;gap:var(--s2);padding:0 var(--s5) var(--s5);font-size:var(--t-sm);color:var(--ink-2)}
+.faces span.stack{display:flex}
+.faces .av{width:28px;height:28px;margin-left:-6px;box-shadow:0 0 0 2px var(--paper)}
+.faces .av:first-child{margin-left:0}
+.b-stat{background:var(--canopy);color:var(--on-canopy);justify-content:space-between;padding:var(--s5)}
+.big{font:800 clamp(4rem,3rem + 3vw,6rem)/.9 var(--f-display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.big small{font-size:.32em;letter-spacing:-.01em;font-weight:700;margin-left:var(--s2)}
+.b-stat p{color:var(--on-canopy-2);font-size:var(--t-ui);margin-top:var(--s3);max-width:30ch}
+
+/* Volunteers */
+.vol{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s5);align-items:start}
+.vol-copy{grid-column:1 / span 5;position:sticky;top:120px}
+.vol-copy h2{font-size:var(--t-h2);line-height:1.02;letter-spacing:-.03em}
+.vol-copy p{margin-top:var(--s5);color:var(--ink-2);max-width:40ch}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s6)}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:0 var(--s4);border-radius:999px;background:var(--paper);box-shadow:0 0 0 1px var(--line-2);font-size:var(--t-sm);font-weight:500}
+.vol-art{grid-column:7 / span 6;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s5);align-items:start}
+.phone{border-radius:40px;background:var(--ink);padding:10px;box-shadow:var(--shadow)}
+.phone-in{border-radius:30px;background:var(--paper);overflow:hidden;min-height:560px;display:flex;flex-direction:column}
+.ph-top{display:flex;justify-content:space-between;padding:var(--s3) var(--s5) var(--s2);font-size:var(--t-xs);font-weight:600}
+.ph-hero{padding:var(--s4) var(--s5) var(--s5);background:var(--canopy);color:var(--on-canopy)}
+.ph-hero p{font-size:var(--t-xs);color:var(--on-canopy-2)}
+.ph-hero b{display:block;margin-top:var(--s2);font:800 3rem/1 var(--f-display);letter-spacing:-.03em}
+.ph-goal{margin-top:var(--s3);height:6px;border-radius:999px;background:rgba(241,236,223,.18);overflow:hidden}
+.ph-goal i{display:block;height:100%;width:83%;background:var(--tan);border-radius:inherit;transform-origin:left}
+.ph-list{padding:var(--s3) var(--s4);display:grid;gap:var(--s2)}
+.ph-item{display:grid;grid-template-columns:1fr auto;gap:var(--s1) var(--s3);padding:var(--s3);border-radius:var(--r1);background:var(--pith)}
+.ph-item b{font-weight:600;font-size:var(--t-sm)}
+.ph-item span{font-size:var(--t-xs);color:var(--ink-3)}
+.ph-item .hr{grid-row:span 2;align-self:center;font:700 1.125rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+.ph-item.up{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.ph-share{margin:auto var(--s4) var(--s4);min-height:44px}
+.join{margin-top:var(--s9)}
+.join .ui{margin:var(--s4)}
+.field{display:grid;gap:var(--s1);padding:0 var(--s4) var(--s3)}
+.field:first-child{padding-top:var(--s4)}
+.field span{font-size:var(--t-xs);color:var(--ink-3)}
+.field i{display:flex;align-items:center;min-height:40px;padding:0 var(--s3);border-radius:var(--r1);box-shadow:inset 0 0 0 1px var(--line-2);font-style:normal}
+.join .note{margin:0 var(--s4) var(--s4);padding:var(--s3);border-radius:var(--r1);background:var(--leaf-soft);color:var(--leaf);font-size:var(--t-xs);line-height:1.5}
+
+/* Trust band */
+.trust{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s5);align-items:start}
+.trust-copy{grid-column:1 / span 5}
+.trust-copy h2{font-size:var(--t-h2);line-height:1.02;letter-spacing:-.03em}
+.trust-copy>p{margin-top:var(--s5);color:var(--on-canopy-2);max-width:40ch}
+.pairs{margin-top:var(--s7);display:grid;gap:var(--s5)}
+.pairs dt{font:700 1.25rem/1.2 var(--f-display);color:var(--on-canopy)}
+.pairs dd{margin-top:var(--s1);color:var(--on-canopy-2);font-size:var(--t-ui)}
+.trust-art{grid-column:7 / span 6}
+.toggle{display:inline-flex;padding:var(--s1);border-radius:999px;background:rgba(241,236,223,.1);margin-bottom:var(--s4)}
+.toggle button{min-height:40px;padding:0 var(--s4);border-radius:999px;border:0;background:transparent;color:var(--on-canopy-2);font:600 var(--t-sm)/1 var(--f-text);cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.toggle button[aria-pressed="true"]{background:var(--on-canopy);color:var(--canopy)}
+.no-js .toggle{display:none}
+.recs{display:grid;gap:var(--s5)}
+.js .recs .record[hidden]{display:none}
+.trust-art .record{color:var(--ink)}
+.hist{margin-top:var(--s5);border-top:1px solid var(--line);padding-top:var(--s4);display:grid;gap:var(--s3)}
+.hist li{display:grid;grid-template-columns:72px 1fr;gap:var(--s3);font-size:var(--t-sm);line-height:1.45}
+.hist time{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.hist em{font-style:normal;color:var(--amber);font-weight:600}
+.revoked .rec-name,.revoked .rec-hours{opacity:.62}
+.banner{margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:var(--r1);background:var(--rust-soft);color:var(--rust);font-size:var(--t-sm);line-height:1.45}
+.banner b{display:block}
+.js .seal.wait{opacity:0;transform:scale(1.45) rotate(-28deg)}
+.js .seal{transition:opacity .2s linear,transform .55s cubic-bezier(.2,1.25,.4,1)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s5);margin-top:var(--s9);padding-top:var(--s7);border-top:1px solid rgba(241,236,223,.16)}
+.stat .big{font-size:clamp(3rem,2.2rem + 2.6vw,4.5rem);color:var(--on-canopy)}
+.stat p{margin-top:var(--s3);color:var(--on-canopy-2);font-size:var(--t-ui);max-width:24ch}
+.stats-note{margin-top:var(--s5);font-size:var(--t-sm);color:var(--on-canopy-2)}
+
+/* Opposing marquee */
+.marquee{overflow:hidden;padding:var(--s8) 0 var(--pad);display:grid;gap:var(--s4)}
+.mq-row{display:flex;gap:var(--s4);width:max-content;transform:translate3d(-33.333%,0,0)}
+.mq-set{display:flex;gap:var(--s4)}
+.tile{flex:none;width:300px;padding:var(--s4) var(--s5);border-radius:var(--r2);background:var(--canopy-2);box-shadow:inset 0 0 0 1px rgba(241,236,223,.1);display:grid;gap:var(--s2)}
+.tile .top{display:flex;justify-content:space-between;align-items:center;gap:var(--s2)}
+.tile .h{font:700 1.5rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+.tile b{font:700 1.125rem/1.2 var(--f-display)}
+.tile span.o{font-size:var(--t-xs);color:var(--on-canopy-2)}
+.tile .ok{background:rgba(219,231,209,.16);color:#d7e8cc}
+.tile .bad{background:rgba(241,220,209,.16);color:#f2c6b5}
+.mq-cap{font-size:var(--t-sm);color:var(--on-canopy-2)}
+
+/* Pricing */
+.plans{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s5)}
+.plan{grid-column:span 5;background:var(--paper);border-radius:var(--r3);box-shadow:var(--shadow);padding:var(--s6);display:flex;flex-direction:column;gap:var(--s5)}
+.plan.alt{grid-column:span 5;background:var(--canopy);color:var(--on-canopy)}
+.plan h3{font-size:var(--t-h3)}
+.plan.alt h3{color:var(--on-canopy)}
+.price{font:800 4rem/1 var(--f-display);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.price small{font:500 var(--t-ui)/1 var(--f-text);letter-spacing:0;color:var(--ink-3);margin-left:var(--s2)}
+.plan.alt .price small{color:var(--on-canopy-2)}
+.plan .sub{font-size:var(--t-ui);color:var(--ink-2)}
+.plan.alt .sub{color:var(--on-canopy-2)}
+.ticks{display:grid;gap:var(--s3);font-size:var(--t-ui)}
+.ticks li{display:flex;gap:var(--s3);align-items:flex-start}
+.ticks svg{flex:none;width:18px;height:18px;margin-top:3px;color:var(--leaf)}
+.plan.alt .ticks svg{color:var(--tan)}
+.plan .btn{margin-top:auto;align-self:flex-start}
+.plan-side{grid-column:span 2;align-self:end;font-size:var(--t-ui);color:var(--ink-2)}
+.plan-side b{display:block;font:700 1.25rem/1.2 var(--f-display);color:var(--ink);margin-bottom:var(--s2)}
+
+/* FAQ */
+.faq{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s5)}
+.faq h2{grid-column:1 / span 4;font-size:var(--t-h2);line-height:1.02;letter-spacing:-.03em}
+.qa{grid-column:6 / span 7;border-top:1px solid var(--line-2)}
+.qa details{border-bottom:1px solid var(--line-2)}
+.qa summary{display:flex;justify-content:space-between;align-items:center;gap:var(--s4);min-height:64px;padding:var(--s4) 0;cursor:pointer;list-style:none;font:600 1.25rem/1.3 var(--f-display)}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary svg{flex:none;width:20px;height:20px;transition:transform .25s var(--ease)}
+.qa details[open] summary svg{transform:rotate(45deg)}
+.qa p{padding:0 0 var(--s5);color:var(--ink-2);max-width:60ch}
+
+/* Closing CTA on dark bark */
+.close{position:relative;isolation:isolate;overflow:hidden;background:var(--canopy);color:var(--on-canopy);padding:var(--s10) 0}
+.bark-dark{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
+.close-in{max-width:760px}
+.close h2{font-size:var(--t-h2);line-height:1.02;letter-spacing:-.03em;color:var(--on-canopy)}
+.close p{margin-top:var(--s5);color:var(--on-canopy-2);font-size:var(--t-lead);max-width:40ch}
+.close .hero-ctas{margin-top:var(--s6)}
+.close-card{display:inline-block;padding:var(--s7);border-radius:var(--r3);background:rgba(22,58,40,.86);box-shadow:0 0 0 1px rgba(241,236,223,.1)}
+
+/* Footer */
+.foot{padding:var(--s8) 0 var(--s7);background:var(--pith)}
+.foot-in{display:flex;flex-wrap:wrap;gap:var(--s5) var(--s7);align-items:center;justify-content:space-between}
+.foot nav{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2)}
+.foot nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s2);font-size:var(--t-sm);color:var(--ink-2);text-decoration:none}
+.foot nav a:hover{color:var(--ink);text-decoration:underline}
+.foot-label{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var(--line-2);display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s3);font-size:var(--t-sm);color:var(--ink-3)}
+
+/* ── Motion: from-only, so the resting state is the stylesheet ─────────── */
+@media (prefers-reduced-motion:no-preference){
+  .hero h1 .ln>span{animation:rise .9s cubic-bezier(.2,.75,.15,1) both}
+  .hero h1 .ln:nth-child(2)>span{animation-delay:.1s}
+  .fade{animation:fadeup .7s var(--d,0s) var(--ease) both}
+  @keyframes rise{from{transform:translateY(108%) rotate(2deg)}}
+  @keyframes fadeup{from{opacity:0;transform:translateY(16px)}}
+  @supports (animation-timeline:view()){
+    .settle{animation:settle linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+    @keyframes settle{from{opacity:.001;transform:translate3d(0,48px,0) rotate(-1.2deg)}}
+    .seam{animation:draw linear both;animation-timeline:view();animation-range:cover 15% cover 50%}
+    @keyframes draw{from{transform:scaleX(0)}}
+    .ph-goal i{animation:draw linear both;animation-timeline:view();animation-range:entry 40% cover 45%}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .js .bark{animation:none}
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+@media (max-width:1080px){
+  .hero-copy{grid-column:1 / -1}
+  .hero-rec{grid-column:1 / -1;justify-self:start;margin-top:var(--s8);max-width:520px}
+  .sec-head h2{grid-column:1 / -1}
+  .sec-head p{grid-column:1 / span 8}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--s7)}
+  .seam{display:none}
+  .b-verify{grid-column:1 / -1;grid-row:auto}
+  .b-qr,.b-stat{grid-column:span 3}
+  .vol-copy{grid-column:1 / -1;position:static}
+  .vol-art{grid-column:1 / -1;margin-top:var(--s6)}
+  .trust-copy,.trust-art{grid-column:1 / -1}
+  .trust-art{margin-top:var(--s6)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--s7)}
+  .plan,.plan.alt{grid-column:span 6}
+  .plan-side{grid-column:1 / -1}
+  .faq h2,.qa{grid-column:1 / -1}
+}
+@media (max-width:680px){
+  .hero{padding:var(--s8) 0 var(--s7);min-height:0}
+  .hero-sub{font-size:1.125rem}
+  .hero-rec{margin-top:var(--s7)}
+  .sec-head{margin-bottom:var(--s7)}
+  .sec-head p{grid-column:1 / -1}
+  .steps{grid-template-columns:1fr}
+  .vig{height:auto;min-height:192px}
+  .b-qr,.b-stat{grid-column:1 / -1}
+  .r-row{grid-template-columns:minmax(0,1fr) 72px 48px;padding:var(--s3)}
+  .r-row .t-in{display:none}
+  .vol-art{grid-template-columns:1fr}
+  .join{margin-top:0}
+  .plan,.plan.alt{grid-column:1 / -1;padding:var(--s5)}
+  .close{padding:var(--s9) 0}
+  .close-card{padding:var(--s5)}
+  .rec-facts div{grid-template-columns:1fr;gap:var(--s1)}
+  .seal{width:76px;height:76px}
+  .tile{width:260px}
+  .stats{grid-template-columns:1fr 1fr;gap:var(--s6) var(--s4)}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="mocklabel">Design mockup · demo data, made-up names · prices are placeholders</p>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="SycaMore home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#163a28"/><path d="M6.2 7.6c3.4-1.7 7.4-2 10.2-.7.8 2.6-.3 5.4-2.9 7.1-2.8.5-5.8-.1-8.2-1.8-.7-1.6-.4-3.3.9-4.6z" fill="#c9ae84"/><path d="M19.4 6.3c2.4-.3 4.8.4 6.5 1.8.7 3 .3 6.2-1.2 8.6-2.3.3-4.6-.3-6.3-1.7-.6-3-.3-6 1-8.7z" fill="#a6b098"/><path d="M6.4 16.2c2.8 1.1 5.6 1.3 8.2.9 1.4 2.4 1.6 5.6.4 8.4-2.7.4-5.6-.4-7.8-2.4-1-2.2-1.3-4.6-.8-6.9z" fill="#c8c59d"/><path d="M17.6 18.6c2.4-.5 5-.3 7.4.6.5 2.3.1 4.6-1.1 6.4-2.4.7-5 .5-7.3-.7-.4-2.2-.1-4.4 1-6.3z" fill="#f1ecdf"/></svg>
+      SycaMore
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#nonprofits">Nonprofits</a>
+      <a href="#volunteers">Volunteers</a>
+      <a href="#record">The record</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost ghost-check" href="#record">Check a record</a>
+      <a class="btn btn-primary" href="#start">Start free</a>
+      <details class="menu">
+        <summary aria-label="Open menu">Menu</summary>
+        <ul>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#nonprofits">Nonprofits</a></li>
+          <li><a href="#volunteers">Volunteers</a></li>
+          <li><a href="#record">The record</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<!-- ── Hero ─────────────────────────────────────────────────────────── -->
+<section class="hero" id="top" aria-labelledby="hero-h">
+  <canvas class="bark" aria-hidden="true"></canvas>
+  <div class="wrap hero-grid">
+    <div class="hero-copy" id="hero-copy">
+      <h1 id="hero-h"><span class="ln"><span>Volunteer hours</span></span> <span class="ln"><span>anyone can check.</span></span></h1>
+      <div class="hero-under" id="hero-under">
+      <p class="hero-sub fade" style="--d:.3s">Volunteers scan a QR in and out. The organization signs the roster. Each record gets a public link.</p>
+      <div class="hero-ctas fade" style="--d:.42s">
+        <a class="btn btn-primary" href="#start">Start free</a>
+        <a class="btn btn-ghost" href="#record">See a verified record</a>
+      </div>
+      <p class="hero-note fade" style="--d:.52s">Free for small organizations. No card to start. Volunteering, not organizing? <a href="#volunteers">Start here</a></p>
+      </div>
+    </div>
+
+    <figure class="record hero-rec" id="hero-rec" aria-label="Sample verified record, demo data">
+      <div class="rec-bar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5.2a3.5 3.5 0 0 1 7 0V7" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="7" width="10" height="7" rx="2" fill="currentColor"/></svg>sycamore.live/v/SYC-RVR7-PLNT</div>
+      <div class="rec-body">
+        <div class="rec-head" id="rec-head">
+          <p class="status ok">Verified · Riverside Restoration Crew</p>
+          <p class="rec-name">Marisol Quintero</p>
+          <p class="rec-hours"><b class="num">3.0</b>verified hours</p>
+        </div>
+        <svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sp1" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/></defs><circle class="disc" cx="60" cy="60" r="57"/><circle cx="60" cy="60" r="53" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="60" cy="60" r="35" fill="none" stroke="currentColor" stroke-width="1.2"/><text><textPath href="#sp1" textLength="276" lengthAdjust="spacingAndGlyphs">VERIFIED · RIVERSIDE RESTORATION CREW · ON THE RECORD · </textPath></text><path d="M45 61l10 10 20-22" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <dl class="rec-facts">
+          <div><dt>Event</dt><dd>Creek cleanup · Sat, Dec 12, 2026 · Berryessa Creek, San José</dd></div>
+          <div><dt>Signed by</dt><dd>Maya Okafor, coordinator, at 12:14 PM</dd></div>
+          <div><dt>From scans</dt><dd>3 h 12 m captured · 3.0 h attested, the event window</dd></div>
+        </dl>
+      </div>
+      <p class="rec-foot">Riverside Restoration Crew makes this statement, not SycaMore. To confirm, call (408) 555-0142. <a href="#record">How records work</a></p>
+    </figure>
+  </div>
+  <p class="hint" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Move across the bark to read the whole record</p>
+</section>
+
+<!-- ── How it works ─────────────────────────────────────────────────── -->
+<section class="section" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="how-h">From the sign-in table to a signed record.</h2>
+      <p>The same four moves at every event. Nobody types hours, and nobody chases a signature afterwards.</p>
+    </div>
+    <ol class="steps">
+      <li class="seam" aria-hidden="true"></li>
+      <li class="step settle">
+        <div class="vig" aria-hidden="true">
+          <div class="mini-ev"><b>Creek cleanup</b><span>Sat, Dec 12 · 9:00 AM–12:00 PM</span><span>Berryessa Creek · 10 spots</span></div>
+          <span class="status ok mini-tag">QR ready to print</span>
+        </div>
+        <div><h3>Make the event</h3><p>Title, time and place. One QR sheet for the table.</p></div>
+      </li>
+      <li class="step settle">
+        <div class="vig vig-qr" aria-hidden="true">
+          <svg class="qr" viewBox="-2 -2 29 29"><rect x="-2" y="-2" width="29" height="29" fill="#fff"/><path d="M0 0h7v1h-7zM8 0h2v1h-2zM11 0h1v1h-1zM13 0h2v1h-2zM16 0h1v1h-1zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h4v1h-4zM13 1h2v1h-2zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM13 2h4v1h-4zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM14 3h3v1h-3zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h2v1h-2zM12 4h2v1h-2zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM12 5h1v1h-1zM14 5h2v1h-2zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM15 6h1v1h-1zM18 6h7v1h-7zM10 7h1v1h-1zM15 7h1v1h-1zM3 8h2v1h-2zM6 8h5v1h-5zM12 8h3v1h-3zM16 8h2v1h-2zM22 8h3v1h-3zM2 9h4v1h-4zM8 9h4v1h-4zM18 9h1v1h-1zM23 9h2v1h-2zM0 10h1v1h-1zM2 10h11v1h-11zM15 10h5v1h-5zM22 10h1v1h-1zM24 10h1v1h-1zM0 11h3v1h-3zM4 11h2v1h-2zM8 11h1v1h-1zM10 11h1v1h-1zM15 11h3v1h-3zM21 11h2v1h-2zM4 12h1v1h-1zM6 12h5v1h-5zM13 12h1v1h-1zM17 12h5v1h-5zM3 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM14 13h2v1h-2zM18 13h3v1h-3zM23 13h1v1h-1zM2 14h1v1h-1zM4 14h2v1h-2zM10 14h1v1h-1zM13 14h4v1h-4zM18 14h3v1h-3zM22 14h2v1h-2zM1 15h1v1h-1zM6 15h4v1h-4zM11 15h1v1h-1zM15 15h1v1h-1zM19 15h1v1h-1zM21 15h2v1h-2zM3 16h1v1h-1zM8 16h1v1h-1zM15 16h1v1h-1zM19 16h6v1h-6zM11 17h1v1h-1zM14 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM23 17h2v1h-2zM0 18h7v1h-7zM9 18h3v1h-3zM13 18h1v1h-1zM15 18h3v1h-3zM20 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h2v1h-2zM11 19h3v1h-3zM16 19h2v1h-2zM21 19h2v1h-2zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM8 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM16 20h2v1h-2zM20 20h2v1h-2zM23 20h2v1h-2zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM8 21h5v1h-5zM14 21h1v1h-1zM16 21h5v1h-5zM23 21h1v1h-1zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM18 22h1v1h-1zM22 22h3v1h-3zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h2v1h-2zM11 23h3v1h-3zM17 23h7v1h-7zM0 24h7v1h-7zM10 24h1v1h-1zM12 24h4v1h-4zM18 24h1v1h-1zM20 24h5v1h-5z" fill="currentColor"/></svg>
+          <small>Scan again when you leave.</small>
+        </div>
+        <div><h3>Scan in, scan out</h3><p>The phone camera opens it. No app to download.</p></div>
+      </li>
+      <li class="step settle">
+        <div class="vig" aria-hidden="true">
+          <div class="mini-rows">
+            <div class="mini-row"><b>Marisol Q.</b><span class="num">3.0</span></div>
+            <div class="mini-row"><b>Dev R.</b><span class="status warn">No check-out</span></div>
+            <div class="mini-row"><b>Hana K.</b><span class="num">3.0</span></div>
+          </div>
+        </div>
+        <div><h3>Verify the roster</h3><p>About two minutes. A missing check-out needs a written reason.</p></div>
+      </li>
+      <li class="step settle">
+        <div class="vig vig-share" aria-hidden="true">
+          <b>Marisol Quintero</b>
+          <span class="status ok mini-tag">Verified · 3.0 hours</span>
+          <span class="link-pill"><svg viewBox="0 0 16 16"><path d="M6.5 9.5l3-3M5 7.5l-1.2 1.2a2.5 2.5 0 0 0 3.5 3.5L8.5 11M11 8.5l1.2-1.2a2.5 2.5 0 0 0-3.5-3.5L7.5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>sycamore.live/v/SYC-RVR7-PLNT</span>
+        </div>
+        <div><h3>Share the link</h3><p>Each verified record gets a public /v/ page anyone can open.</p></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ── For nonprofits ───────────────────────────────────────────────── -->
+<section class="section" id="nonprofits" aria-labelledby="np-h" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="np-h">Sign the roster in about two&nbsp;minutes.</h2>
+      <p>Hours arrive filled in from the scans. Fix what’s missing, give the reason, close the event.</p>
+    </div>
+    <div class="bento">
+      <article class="frame b-verify settle" id="verify" data-state="fixed" aria-label="Roster verify screen, demo data">
+        <div class="frame-cap"><h3>Roster verify</h3><p>Coordinator, on a laptop</p></div>
+        <div class="ui">
+          <div class="ui-bar"><span><b>Creek cleanup</b> · Sat, Dec 12 · 9:00 AM–12:00 PM</span><span>sycamore.live/org/verify</span></div>
+          <div class="roster" role="table" aria-label="Roster">
+            <div class="r-row r-head" role="row"><span role="columnheader">Volunteer</span><span role="columnheader" class="t-in">In</span><span role="columnheader">Out</span><span role="columnheader" class="h">Hours</span></div>
+            <div class="r-row" role="row"><span class="who" role="cell"><span class="av" aria-hidden="true">MQ</span><b>Marisol Quintero</b></span><span class="t t-in" role="cell">8:52 AM</span><span class="t" role="cell">12:04 PM</span><span class="h" role="cell">3.0</span></div>
+            <div class="r-row r-fix" role="row"><span class="who" role="cell"><span class="av" aria-hidden="true">DR</span><b>Dev Ramaswamy</b></span><span class="t t-in" role="cell">8:55 AM</span>
+              <span class="swap" role="cell"><span class="before" aria-hidden="true"><span class="status warn">No check-out</span></span><span class="after"><span class="t">12:00 PM</span><br><span class="reason">Reason: phone died</span></span></span>
+              <span class="h swap" role="cell"><span class="before" aria-hidden="true">—</span><span class="after">3.0</span></span></div>
+            <div class="r-row" role="row"><span class="who" role="cell"><span class="av" aria-hidden="true">HK</span><b>Hana Kobayashi-Reyes</b></span><span class="t t-in" role="cell">8:57 AM</span><span class="t" role="cell">12:01 PM</span><span class="h" role="cell">3.0</span></div>
+            <div class="r-row" role="row"><span class="who" role="cell"><span class="av" aria-hidden="true">TE</span><b>Tomás Echeverría</b></span><span class="t t-in" role="cell">9:03 AM</span><span class="t" role="cell">12:02 PM</span><span class="h" role="cell">3.0</span></div>
+            <div class="r-row" role="row"><span class="who" role="cell"><span class="av" aria-hidden="true">PR</span><b>Priya Raman</b></span><span class="t t-in" role="cell">9:05 AM</span><span class="t" role="cell">11:31 AM</span><span class="h" role="cell">2.4</span></div>
+            <div class="r-row" role="row"><span class="who" role="cell"><span class="av" aria-hidden="true">JF</span><b>Jonah Feldstein</b></span><span class="t t-in" role="cell">9:06 AM</span><span class="t" role="cell">12:05 PM</span><span class="h" role="cell">2.9</span></div>
+            <div class="r-row" role="row"><span class="who" role="cell"><span class="av" aria-hidden="true">AB</span><b>Aaliyah Brooks</b></span><span class="t t-in" role="cell">9:11 AM</span><span class="t" role="cell">12:03 PM</span><span class="h" role="cell">2.8</span></div>
+            <div class="r-row" role="row"><span class="who" role="cell"><span class="av" aria-hidden="true">WZ</span><b>Wen Li Zhou</b></span><span class="t t-in" role="cell">9:14 AM</span><span class="t" role="cell">12:00 PM</span><span class="h" role="cell">2.8</span></div>
+          </div>
+          <div class="r-total"><p><b class="num" id="v-total">22.9</b> hrs · 8 people</p><span class="btn btn-primary" aria-hidden="true">Verify &amp; close</span></div>
+        </div>
+      </article>
+
+      <article class="frame b-qr settle" aria-label="QR check-in screen, demo data">
+        <div class="frame-cap"><h3>QR check-in</h3></div>
+        <div class="ui">
+          <svg class="qr" viewBox="-2 -2 29 29" aria-hidden="true"><rect x="-2" y="-2" width="29" height="29" fill="#fff"/><path d="M0 0h7v1h-7zM8 0h2v1h-2zM11 0h1v1h-1zM13 0h2v1h-2zM16 0h1v1h-1zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h4v1h-4zM13 1h2v1h-2zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM13 2h4v1h-4zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM14 3h3v1h-3zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h2v1h-2zM12 4h2v1h-2zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM12 5h1v1h-1zM14 5h2v1h-2zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM15 6h1v1h-1zM18 6h7v1h-7zM10 7h1v1h-1zM15 7h1v1h-1zM3 8h2v1h-2zM6 8h5v1h-5zM12 8h3v1h-3zM16 8h2v1h-2zM22 8h3v1h-3zM2 9h4v1h-4zM8 9h4v1h-4zM18 9h1v1h-1zM23 9h2v1h-2zM0 10h1v1h-1zM2 10h11v1h-11zM15 10h5v1h-5zM22 10h1v1h-1zM24 10h1v1h-1zM0 11h3v1h-3zM4 11h2v1h-2zM8 11h1v1h-1zM10 11h1v1h-1zM15 11h3v1h-3zM21 11h2v1h-2zM4 12h1v1h-1zM6 12h5v1h-5zM13 12h1v1h-1zM17 12h5v1h-5zM3 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM14 13h2v1h-2zM18 13h3v1h-3zM23 13h1v1h-1zM2 14h1v1h-1zM4 14h2v1h-2zM10 14h1v1h-1zM13 14h4v1h-4zM18 14h3v1h-3zM22 14h2v1h-2zM1 15h1v1h-1zM6 15h4v1h-4zM11 15h1v1h-1zM15 15h1v1h-1zM19 15h1v1h-1zM21 15h2v1h-2zM3 16h1v1h-1zM8 16h1v1h-1zM15 16h1v1h-1zM19 16h6v1h-6zM11 17h1v1h-1zM14 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM23 17h2v1h-2zM0 18h7v1h-7zM9 18h3v1h-3zM13 18h1v1h-1zM15 18h3v1h-3zM20 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h2v1h-2zM11 19h3v1h-3zM16 19h2v1h-2zM21 19h2v1h-2zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM8 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM16 20h2v1h-2zM20 20h2v1h-2zM23 20h2v1h-2zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM8 21h5v1h-5zM14 21h1v1h-1zM16 21h5v1h-5zM23 21h1v1h-1zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM18 22h1v1h-1zM22 22h3v1h-3zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h2v1h-2zM11 23h3v1h-3zM17 23h7v1h-7zM0 24h7v1h-7zM10 24h1v1h-1zM12 24h4v1h-4zM18 24h1v1h-1zM20 24h5v1h-5z" fill="currentColor"/></svg>
+          <p>Point your phone camera here. Scan again when you leave.</p>
+        </div>
+        <div class="faces"><span class="stack" aria-hidden="true"><span class="av">MQ</span><span class="av">DR</span><span class="av">HK</span><span class="av">TE</span></span><span>Checked in <b class="num">8</b> of 10</span></div>
+      </article>
+
+      <article class="frame b-stat settle" aria-label="Time to verify, demo event">
+        <p class="big"><span class="num" data-count="14">14</span><small>min</small></p>
+        <div>
+          <h3>From the end of the event to verified.</h3>
+          <p>Rows lock once verified. A later change needs a revoke and a reason.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ── For volunteers ───────────────────────────────────────────────── -->
+<section class="section" id="volunteers" aria-labelledby="vol-h" style="background:var(--pith-2)">
+  <div class="wrap vol">
+    <div class="vol-copy">
+      <h2 id="vol-h">Scan in, scan out. The hours are&nbsp;yours.</h2>
+      <p>Free for volunteers. The phone camera opens check-in in the browser, and every verified event becomes a record you can share.</p>
+      <ul class="chips" aria-label="Rules for volunteers">
+        <li class="chip">No app download</li>
+        <li class="chip">No location stored</li>
+        <li class="chip">Under 13 can’t join</li>
+        <li class="chip">13–17: guardian approves</li>
+      </ul>
+    </div>
+    <div class="vol-art">
+      <div class="phone settle" aria-label="Volunteer phone, demo data" role="img">
+        <div class="phone-in">
+          <div class="ph-top" aria-hidden="true"><span>9:41</span><span>My hours</span></div>
+          <div class="ph-hero">
+            <p>Marisol · verified hours</p>
+            <b class="num" data-count="41.5" data-dec="1">41.5</b>
+            <div class="ph-goal"><i></i></div>
+            <p style="margin-top:8px">50-hour goal: 8.5 to go</p>
+          </div>
+          <div class="ph-list">
+            <div class="ph-item"><b>Creek cleanup</b><span class="hr">3.0</span><span>Riverside Restoration Crew · Dec 12</span></div>
+            <div class="ph-item"><b>Native plant nursery</b><span class="hr">2.5</span><span>Riverside Restoration Crew · Nov 21</span></div>
+            <div class="ph-item"><b>Saturday sort shift</b><span class="hr">4.0</span><span>Second Harvest Pantry, Eastside · Nov 7</span></div>
+            <div class="ph-item up"><b>Shoreline bird count</b><span class="hr" style="color:var(--ink-3)">3.0</span><span>Upcoming · Dec 19</span></div>
+          </div>
+          <span class="btn btn-primary ph-share">Share this record</span>
+        </div>
+      </div>
+      <div class="frame join settle" aria-label="Join screen, demo data">
+        <div class="frame-cap"><h3>Join in thirty seconds</h3></div>
+        <div class="ui">
+          <label class="field"><span>Your name</span><i>Ines Haddad</i></label>
+          <label class="field"><span>Birth date</span><i>Apr 3, 2010</i></label>
+          <label class="field"><span>Parent or guardian’s email</span><i>guardian@example.com</i></label>
+          <p class="note">You’re 16, so you can join. A guardian approves by email before you share a record. Only your age band is kept.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── The public record ────────────────────────────────────────────── -->
+<section class="dark" id="record" aria-labelledby="rec-h">
+  <div class="wrap section" style="padding-bottom:0">
+    <div class="trust">
+      <div class="trust-copy">
+        <h2 id="rec-h">The organization signs it. Anyone can check&nbsp;it.</h2>
+        <p>Schools, scholarship committees and employers open the /v/ link. No account needed.</p>
+        <dl class="pairs">
+          <div><dt>Who signed</dt><dd>The coordinator and the organization, by name, with a phone number.</dd></div>
+          <div><dt>What changed</dt><dd>Every edited hour shows who changed it and why.</dd></div>
+          <div><dt>If it’s taken back</dt><dd>The link says Revoked. A record never quietly disappears.</dd></div>
+        </dl>
+      </div>
+      <div class="trust-art settle">
+        <div class="toggle" role="group" aria-label="Show a record">
+          <button type="button" aria-pressed="true" data-show="r-valid">A verified record</button>
+          <button type="button" aria-pressed="false" data-show="r-revoked">A revoked record</button>
+        </div>
+        <div class="recs">
+          <article class="record" id="r-valid" aria-label="Verified record page, demo data">
+            <div class="rec-bar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5.2a3.5 3.5 0 0 1 7 0V7" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="7" width="10" height="7" rx="2" fill="currentColor"/></svg>sycamore.live/v/SYC-RVR7-DVRM</div>
+            <div class="rec-body">
+              <p class="status ok">Verified · Riverside Restoration Crew</p>
+              <p class="rec-name">Dev Ramaswamy</p>
+              <p class="rec-hours"><b class="num">3.0</b>hours · Creek cleanup, Sat, Dec 12, 2026</p>
+              <svg class="seal" id="trust-seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sp2" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/></defs><circle class="disc" cx="60" cy="60" r="57"/><circle cx="60" cy="60" r="53" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="60" cy="60" r="35" fill="none" stroke="currentColor" stroke-width="1.2"/><text><textPath href="#sp2" textLength="276" lengthAdjust="spacingAndGlyphs">VERIFIED · RIVERSIDE RESTORATION CREW · ON THE RECORD · </textPath></text><path d="M45 61l10 10 20-22" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <ol class="hist" aria-label="Record history">
+                <li><time>8:55 AM</time><span>Scanned in at the sign-in table</span></li>
+                <li><time>12:00 PM</time><span>No scan out, flagged at close</span></li>
+                <li><time>12:11 PM</time><span>Check-out set to 12:00 PM by Maya Okafor, coordinator. <em>Reason: phone died</em></span></li>
+                <li><time>12:14 PM</time><span>Verified and locked · 3.0 hours attested</span></li>
+              </ol>
+            </div>
+            <p class="rec-foot">Riverside Restoration Crew makes this statement, not SycaMore. Call (408) 555-0142 or write to records@riversiderestoration.org.</p>
+          </article>
+          <article class="record revoked" id="r-revoked" aria-label="Revoked record page, demo data">
+            <div class="rec-bar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5.2a3.5 3.5 0 0 1 7 0V7" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="7" width="10" height="7" rx="2" fill="currentColor"/></svg>sycamore.live/v/SYC-RVR7-WTHD</div>
+            <div class="rec-body">
+              <p class="status bad">Revoked · Riverside Restoration Crew</p>
+              <p class="rec-name">Jonah Feldstein</p>
+              <p class="rec-hours"><b class="num">2.0</b>hours · Trail mulch day, Sat, Oct 3, 2026</p>
+              <p class="banner"><b>Riverside Restoration Crew withdrew this record.</b>Revoked October 9, 2026. Reason: “Logged at the wrong event.” It no longer counts as a record of service.</p>
+            </div>
+            <p class="rec-foot">Questions go to the organization: (408) 555-0142.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats" aria-label="Numbers from the demo event">
+      <div class="stat"><p class="big"><span class="num" data-count="22.9" data-dec="1">22.9</span></p><p>hours verified at one event</p></div>
+      <div class="stat"><p class="big"><span class="num" data-count="8">8</span></p><p>volunteers on the roster</p></div>
+      <div class="stat"><p class="big"><span class="num" data-count="1">1</span></p><p>missing check-out, fixed with a reason</p></div>
+      <div class="stat"><p class="big"><span class="num" data-count="14">14</span><small>min</small></p><p>from end of event to verified</p></div>
+    </div>
+    <p class="stats-note">All figures come from the demo event: Creek cleanup, Saturday, December 12, with a made-up roster.</p>
+  </div>
+
+  <div class="marquee" id="mq" aria-label="Sample records, made-up names">
+    <div class="mq-row" data-dir="1">
+      <div class="mq-set">
+        <div class="tile"><div class="top"><span class="status ok">Verified</span><span class="h">3.0</span></div><b>Marisol Quintero</b><span class="o">Riverside Restoration Crew · Creek cleanup</span></div>
+        <div class="tile"><div class="top"><span class="status ok">Verified</span><span class="h">4.0</span></div><b>Kofi Mensah-Hart</b><span class="o">Second Harvest Pantry, Eastside · Sort shift</span></div>
+        <div class="tile"><div class="top"><span class="status ok">Verified</span><span class="h">2.5</span></div><b>Ines Haddad</b><span class="o">Northgate Library Friends · Book sale setup</span></div>
+        <div class="tile"><div class="top"><span class="status bad">Revoked</span><span class="h">2.0</span></div><b>Jonah Feldstein</b><span class="o">Riverside Restoration Crew · Trail mulch day</span></div>
+        <div class="tile"><div class="top"><span class="status ok">Verified</span><span class="h">2.0</span></div><b>Lucia Varga</b><span class="o">Alder Street Animal Rescue · Kennel morning</span></div>
+        <div class="tile"><div class="top"><span class="status ok">Verified</span><span class="h">3.5</span></div><b>Ana Lobo</b><span class="o">Westbrook Youth Soccer · Field day</span></div>
+        <div class="tile"><div class="top"><span class="status ok">Verified</span><span class="h">2.4</span></div><b>Priya Raman</b><span class="o">Riverside Restoration Crew · Creek cleanup</span></div>
+      </div>
+    </div>
+    <div class="mq-row" data-dir="-1">
+      <div class="mq-set">
+        <div class="tile"><div class="top"><span class="status ok">Verified</span><span class="h">3.0</span></div><b>Hana Kobayashi-Reyes</b><span class="o">Riverside Restoration Crew · Creek cleanup</span></div>
+        <div class="tile"><div class="top"><span class="status ok">Verified</span><span class="h">3.0</span></div><b>Sam Oyelaran</b><span class="o">Calle Verde Community Garden · Bed build</span></div>
+        <div class="tile"><div class="top"><span class="status ok">Verified</span><span class="h">4.5</span></div><b>Rosa Delgado-Imam</b><span class="o">Second Harvest Pantry, Eastside · Holiday boxes</span></div>
+        <div class="tile"><div class="top"><span class="status ok">Verified</span><span class="h">1.5</span></div><b>Mateo Ilić</b><span class="o">Northgate Library Friends · Reading buddies</span></div>
+        <div class="tile"><div class="top"><span class="status ok">Verified</span><span class="h">5.0</span></div><b>Noor Abadi</b><span class="o">Alder Street Animal Rescue · Adoption day</span></div>
+        <div class="tile"><div class="top"><span class="status ok">Verified</span><span class="h">2.8</span></div><b>Wen Li Zhou</b><span class="o">Riverside Restoration Crew · Creek cleanup</span></div>
+        <div class="tile"><div class="top"><span class="status ok">Verified</span><span class="h">3.0</span></div><b>Dev Ramaswamy</b><span class="o">Riverside Restoration Crew · Creek cleanup</span></div>
+      </div>
+    </div>
+    <p class="wrap mq-cap">Sample records with made-up names and organizations.</p>
+  </div>
+</section>
+
+<!-- ── Pricing ──────────────────────────────────────────────────────── -->
+<section class="section" id="pricing" aria-labelledby="pr-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="pr-h">Free for small organizations.</h2>
+      <p>Volunteers never pay. The paid plan’s price isn’t set yet, so it shows as a placeholder.</p>
+    </div>
+    <div class="plans">
+      <article class="plan settle">
+        <h3>Free</h3>
+        <p class="price">$0<small>up to [—] volunteers a year</small></p>
+        <p class="sub">For one coordinator running regular events.</p>
+        <ul class="ticks">
+          <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>QR check-in and check-out</li>
+          <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Two-minute verify with reasons</li>
+          <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Public records anyone can check</li>
+          <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Under-18 guardian approvals</li>
+        </ul>
+        <a class="btn btn-primary" href="#start">Start free</a>
+      </article>
+      <article class="plan alt dark settle">
+        <h3>Growing</h3>
+        <p class="price">[$—]<small>a month · price not decided</small></p>
+        <p class="sub">Placeholder until the price is set.</p>
+        <ul class="ticks">
+          <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Free, plus</li>
+          <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Funder reports</li>
+          <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>More coordinators</li>
+          <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>CSV export</li>
+        </ul>
+        <a class="btn btn-ghost" href="#start">Ask about Growing</a>
+      </article>
+      <p class="plan-side"><b>Volunteers</b>Free, always. Nothing to install, and no card ever.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ ──────────────────────────────────────────────────────────── -->
+<section class="section" id="faq" aria-labelledby="faq-h" style="padding-top:0">
+  <div class="wrap faq">
+    <h2 id="faq-h">Questions coordinators ask first.</h2>
+    <div class="qa">
+      <details><summary>What does “verified” mean here?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></summary><p>The organization closed the event and signed the hours. SycaMore recorded the scan times; it didn’t watch the work, and the record says so.</p></details>
+      <details><summary>Do volunteers need to download an app?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></summary><p>No. They scan the QR with the phone camera and it opens in the browser.</p></details>
+      <details><summary>What if someone forgets to scan out?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></summary><p>The roster flags them when you close the event. Set the time and write a reason; the record shows the change and who made it.</p></details>
+      <details><summary>Can teenagers use it?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></summary><p>Yes, from 13. Ages 13 to 17 need a guardian’s approval. Under 13 can’t join.</p></details>
+      <details><summary>Can a record be taken back?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></summary><p>Yes. The organization revokes it with a reason, and the public link then says Revoked.</p></details>
+      <details><summary>Do you track where people are?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></summary><p>No. Check-in uses the QR at the table. No location is stored.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ── Closing CTA ──────────────────────────────────────────────────── -->
+<section class="close dark" id="start" aria-labelledby="cta-h">
+  <canvas class="bark-dark" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="close-card">
+      <div class="close-in">
+        <h2 id="cta-h">Run your next event on SycaMore.</h2>
+        <p>Setup takes a minute. The first verify takes about two. Free for small organizations.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#top">Start free</a>
+          <a class="btn btn-ghost" href="#record">Check a record</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <a class="brand" href="#top" aria-label="SycaMore home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#163a28"/><path d="M6.2 7.6c3.4-1.7 7.4-2 10.2-.7.8 2.6-.3 5.4-2.9 7.1-2.8.5-5.8-.1-8.2-1.8-.7-1.6-.4-3.3.9-4.6z" fill="#c9ae84"/><path d="M19.4 6.3c2.4-.3 4.8.4 6.5 1.8.7 3 .3 6.2-1.2 8.6-2.3.3-4.6-.3-6.3-1.7-.6-3-.3-6 1-8.7z" fill="#a6b098"/><path d="M6.4 16.2c2.8 1.1 5.6 1.3 8.2.9 1.4 2.4 1.6 5.6.4 8.4-2.7.4-5.6-.4-7.8-2.4-1-2.2-1.3-4.6-.8-6.9z" fill="#c8c59d"/><path d="M17.6 18.6c2.4-.5 5-.3 7.4.6.5 2.3.1 4.6-1.1 6.4-2.4.7-5 .5-7.3-.7-.4-2.2-.1-4.4 1-6.3z" fill="#f1ecdf"/></svg>
+        SycaMore
+      </a>
+      <nav aria-label="Footer">
+        <a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#record">Check a record</a><a href="#faq">FAQ</a><a href="#top">Privacy</a><a href="#top">Terms</a>
+      </nav>
+    </div>
+    <div class="foot-label"><p>Design mockup · demo data, made-up names · prices are placeholders</p><p>Phone numbers use the fictional 555 range. © 2026 SycaMore</p></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* One rAF for everything: tasks queue here and run in the same frame. */
+  const tasks = new Set(); let rafId = 0;
+  const schedule = (fn) => { tasks.add(fn); if (!rafId) rafId = requestAnimationFrame(runTasks); };
+  function runTasks(t) { rafId = 0; const list = [...tasks]; tasks.clear(); for (const f of list) f(t); }
+
+  const clamp01 = (x) => x < 0 ? 0 : x > 1 ? 1 : x;
+  const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+  /* ── Bark: a stretched Voronoi field of rounded plates ─────────────── */
+  function clip(poly, mx, my, nx, ny) {
+    const out = [];
+    for (let k = 0; k < poly.length; k++) {
+      const a = poly[k], b = poly[(k + 1) % poly.length];
+      const da = (a[0] - mx) * nx + (a[1] - my) * ny, db = (b[0] - mx) * nx + (b[1] - my) * ny;
+      if (da <= 0) out.push(a);
+      if ((da < 0 && db > 0) || (da > 0 && db < 0)) { const t = da / (da - db); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    }
+    return out;
+  }
+  function roundedPath(pts) {
+    const p = new Path2D(), n = pts.length;
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    let m = mid(pts[n - 1], pts[0]); p.moveTo(m[0], m[1]);
+    for (let i = 0; i < n; i++) { const v = pts[i], m2 = mid(pts[i], pts[(i + 1) % n]); p.quadraticCurveTo(v[0], v[1], m2[0], m2[1]); }
+    p.closePath(); return p;
+  }
+  /* Shared edges get the same wobble from both sides (hashed on the edge's
+     endpoints), so neighbouring plates interlock like bark instead of pebbles. */
+  function hash(a, b) { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35); h ^= h >>> 13; h = Math.imul(h, 0x27d4eb2f); h ^= h >>> 15; return (h >>> 0) / 4294967296; }
+  function wiggle(poly, cell) {
+    const out = [], n = poly.length;
+    for (let i = 0; i < n; i++) {
+      const a = poly[i], b = poly[(i + 1) % n];
+      out.push(a);
+      const ka = Math.round(a[0] * 2) * 73856093 ^ Math.round(a[1] * 2) * 19349663, kb = Math.round(b[0] * 2) * 73856093 ^ Math.round(b[1] * 2) * 19349663;
+      const flip = ka > kb, k1 = flip ? kb : ka, k2 = flip ? ka : kb;
+      const P = flip ? b : a, Q = flip ? a : b, dx = Q[0] - P[0], dy = Q[1] - P[1], len = Math.hypot(dx, dy);
+      if (len < cell * 0.22) continue;
+      const nx = -dy / len, ny = dx / len, amp = Math.min(len * 0.16, cell * 0.14);
+      const seg = [];
+      for (let s2 = 1; s2 <= 3; s2++) { const t = s2 / 4, o = (hash(k1 + s2 * 101, k2) - 0.5) * 2 * amp * Math.sin(Math.PI * t); seg.push([P[0] + dx * t + nx * o, P[1] + dy * t + ny * o]); }
+      if (flip) seg.reverse();
+      out.push(...seg);
+    }
+    return out;
+  }
+  function field(W, H, cell, seed, stretch, nColors) {
+    const r = rng(seed);
+    const Hs = H / stretch, cols = Math.ceil(W / cell) + 3, rows = Math.ceil(Hs / cell) + 3;
+    const pts = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++)
+      pts.push({ x: (i - 1 + 0.5 + (r() - 0.5) * 0.92) * cell, y: (j - 1 + 0.5 + (r() - 0.5) * 0.92) * cell, i, j });
+    const at = (i, j) => (i < 0 || j < 0 || i >= cols || j >= rows) ? null : pts[j * cols + i];
+    const plates = [], grid = new Array(pts.length);
+    const B = cell * 2;
+    for (const s of pts) {
+      let poly = [[-B, -B], [W + B, -B], [W + B, Hs + B], [-B, Hs + B]];
+      for (let dj = -2; dj <= 2 && poly.length > 2; dj++) for (let di = -2; di <= 2; di++) {
+        if (!di && !dj) continue; const q = at(s.i + di, s.j + dj); if (!q) continue;
+        poly = clip(poly, (s.x + q.x) / 2, (s.y + q.y) / 2, q.x - s.x, q.y - s.y); if (poly.length < 3) break;
+      }
+      if (poly.length < 3) continue;
+      poly = poly.map(([x, y]) => [x, y * stretch]);
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, cx = 0, cy = 0;
+      for (const [x, y] of poly) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); cx += x; cy += y; }
+      cx /= poly.length; cy /= poly.length;
+      if (x1 < -4 || y1 < -4 || x0 > W + 4 || y0 > H + 4) { r(); r(); continue; }
+      const wig = wiggle(poly, cell);
+      const hole = new Path2D(); wig.forEach(([x, y], k) => k ? hole.lineTo(x, y) : hole.moveTo(x, y)); hole.closePath();
+      const roll = r();
+      const plate = { cx, cy, bbox: [Math.max(0, Math.floor(x0 - 6)), Math.max(0, Math.floor(y0 - 6)), Math.min(W, Math.ceil(x1 + 6)), Math.min(H, Math.ceil(y1 + 6))],
+        drawn: roundedPath(wig), hole, ci: Math.floor(roll * nColors), spin: r() < 0.5 ? -1 : 1, seedR: roll,
+        p: 0, peak: 0, hold: 0, dir: -Math.PI / 2, pin: false, enterAt: 0 };
+      plates.push(plate); grid[s.j * cols + s.i] = plate;
+    }
+    // nearest-seed lookup in stretched space = which plate holds a point
+    const plateAt = (x, y) => {
+      const ys = y / stretch, gi = Math.floor(x / cell) + 1, gj = Math.floor(ys / cell) + 1;
+      let best = null, bd = Infinity;
+      for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) { const q = at(gi + di, gj + dj); if (!q) continue; const d = (q.x - x) ** 2 + (q.y - ys) ** 2; if (d < bd) { bd = d; best = grid[(gj + dj) * cols + gi + di]; } }
+      return best;
+    };
+    return { plates, plateAt };
+  }
+
+  let noise = null;
+  function grain() {
+    if (noise) return noise;
+    noise = document.createElement('canvas'); noise.width = noise.height = 128;
+    const c = noise.getContext('2d'), img = c.createImageData(128, 128), r = rng(42);
+    for (let i = 0; i < img.data.length; i += 4) { const v = r() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+    c.putImageData(img, 0, 0); return noise;
+  }
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const LIGHT = {
+    seam: '#6f6a52', edge: 'rgba(74,64,38,.42)', speck: [96, 88, 62], grainA: 0.08, hi: 'rgba(255,252,240,.26)', lo: 'rgba(80,70,40,.1)',
+    plates: [[234, 228, 208], [205, 201, 163], [172, 181, 156], [205, 179, 138], [193, 189, 173], [221, 217, 190], [184, 176, 136], [226, 219, 196]]
+  };
+  const DARK = {
+    seam: '#0d2117', edge: 'rgba(0,0,0,.25)', speck: [8, 20, 14], grainA: 0.05, hi: 'rgba(255,255,255,.035)', lo: 'rgba(0,0,0,.12)',
+    plates: [[28, 66, 46], [34, 76, 53], [24, 58, 40], [43, 86, 61], [31, 62, 45], [38, 70, 52]]
+  };
+  function paint(ctx, plates, W, H, pal, seed) {
+    const r = rng(seed);
+    ctx.fillStyle = pal.seam; ctx.fillRect(0, 0, W, H);
+    for (const pl of plates) {
+      const base = pal.plates[pl.ci % pal.plates.length], [x0, y0, x1, y1] = pl.bbox, w = x1 - x0, h = y1 - y0;
+      ctx.save();
+      ctx.fillStyle = rgba(base, 1); ctx.fill(pl.drawn); ctx.clip(pl.drawn);
+      const g = ctx.createLinearGradient(x0, y0, x0 + w * (0.4 + r() * 0.6), y1);
+      g.addColorStop(0, pal.hi); g.addColorStop(1, pal.lo); ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h);
+      const n = 2 + Math.floor(r() * 4);
+      for (let k = 0; k < n; k++) {
+        const c = pal.plates[Math.floor(r() * pal.plates.length)], mx = x0 + r() * w, my = y0 + r() * h, rad = 10 + r() * Math.max(w, h) * 0.38;
+        const rg = ctx.createRadialGradient(mx, my, 0, mx, my, rad);
+        rg.addColorStop(0, rgba(c, 0.55)); rg.addColorStop(0.6, rgba(c, 0.25)); rg.addColorStop(1, rgba(c, 0));
+        ctx.fillStyle = rg; ctx.fillRect(mx - rad, my - rad, rad * 2, rad * 2);
+      }
+      ctx.fillStyle = rgba(pal.speck, 0.2);
+      const sp = 4 + Math.floor(r() * 10);
+      for (let k = 0; k < sp; k++) ctx.fillRect(x0 + r() * w, y0 + r() * h, 1.5 + r() * 3, 1 + r() * 0.6);
+      ctx.restore();
+      ctx.lineWidth = 1; ctx.strokeStyle = pal.edge; ctx.stroke(pl.drawn);
+    }
+    ctx.save(); ctx.globalAlpha = pal.grainA; ctx.globalCompositeOperation = 'overlay';
+    ctx.fillStyle = ctx.createPattern(grain(), 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore();
+  }
+
+  /* ── Hero: the peel ─────────────────────────────────────────────────── */
+  const hero = document.querySelector('.hero');
+  const cv = hero && hero.querySelector('.bark');
+  if (cv && cv.getContext) {
+    const ctx = cv.getContext('2d');
+    const copyEl = document.getElementById('hero-under'), recEl = document.getElementById('hero-rec'), headEl = document.getElementById('rec-head');
+    let W = 0, H = 0, dpr = 1, plates = [], plateAt = null, tex = null, R = 160, last = 0, running = false, built = false, cell = 100;
+    const ptr = { x: 0, y: 0, on: false, px: 0, py: 0 };
+    let recOpen = !FINE || RM; // touch and reduced motion: the whole record shows
+
+    function pinRect(el, pad, set) {
+      if (!el) return;
+      const c = cv.getBoundingClientRect(), b = el.getBoundingClientRect();
+      const x0 = b.left - c.left - pad, y0 = b.top - c.top - pad, x1 = b.right - c.left + pad, y1 = b.bottom - c.top + pad;
+      for (let y = y0; y <= y1; y += 10) for (let x = x0; x <= x1; x += 10) { const pl = plateAt(x, y); if (pl) set.add(pl); }
+    }
+    function pins(entrance) {
+      const set = new Set();
+      pinRect(copyEl, 20, set);
+      pinRect(recOpen ? recEl : headEl, recOpen ? 6 : 28, set);
+      const t0 = performance.now(), ox = copyEl.getBoundingClientRect().left - cv.getBoundingClientRect().left;
+      for (const pl of plates) {
+        const was = pl.pin; pl.pin = set.has(pl);
+        if (pl.pin && !was && entrance) { pl.p = 0; pl.enterAt = t0 + 180 + Math.min(900, Math.abs(pl.cx - ox) * 0.55 + pl.seedR * 260); pl.dir = -Math.PI / 2 + (pl.seedR - 0.5) * 1.6; }
+        else if (pl.pin && !entrance) { pl.enterAt = 0; }
+      }
+    }
+    function build(entrance) {
+      const b = cv.getBoundingClientRect();
+      W = Math.round(b.width); H = Math.round(b.height); if (!W || !H) return;
+      dpr = Math.min(window.devicePixelRatio || 1, FINE ? 2 : 1.5);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cell = Math.max(58, Math.min(112, W / 14)); R = cell * 1.55;
+      const f = field(W, H, cell, 1207, 1.4, LIGHT.plates.length); plates = f.plates; plateAt = f.plateAt;
+      tex = document.createElement('canvas'); tex.width = cv.width; tex.height = cv.height;
+      const t = tex.getContext('2d'); t.setTransform(dpr, 0, 0, dpr, 0, 0); paint(t, plates, W, H, LIGHT, 1207);
+      pins(entrance && !RM);
+      if (!entrance || RM) for (const pl of plates) pl.p = pl.pin ? 1 : 0;
+      built = true; render(); kick();
+    }
+    function render() {
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(tex, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const holes = new Path2D(); let any = false;
+      for (const pl of plates) if (pl.p > 0.02) { holes.addPath(pl.hole); any = true; }
+      if (any) { ctx.globalCompositeOperation = 'destination-out'; ctx.fill(holes); ctx.globalCompositeOperation = 'source-over'; }
+      for (const pl of plates) {
+        const p = pl.p; if (p <= 0.02 || p >= 0.995) continue;
+        const a = 1 - smooth(0.62, 1, p); if (a < 0.01) continue;
+        const lift = 26 * p, ox = Math.cos(pl.dir) * lift, oy = Math.sin(pl.dir) * lift - 8 * p, rot = pl.spin * 0.2 * p, sc = 1 + 0.09 * p;
+        const [x0, y0, x1, y1] = pl.bbox, w = x1 - x0, h = y1 - y0; if (w < 1 || h < 1) continue;
+        // cast shadow on the pale layer below
+        ctx.save(); ctx.globalAlpha = 0.3 * a; ctx.translate(ox * 0.5 + 8 * p, oy * 0.5 + 18 * p); ctx.fillStyle = '#3d3520'; ctx.fill(pl.drawn); ctx.globalAlpha = 0.16 * a; ctx.translate(4 * p, 8 * p); ctx.fill(pl.drawn); ctx.restore();
+        // the lifted plate itself, tilted toward the viewer
+        ctx.save(); ctx.globalAlpha = a;
+        ctx.translate(pl.cx + ox, pl.cy + oy); ctx.rotate(rot); ctx.scale(sc, sc); ctx.translate(-pl.cx, -pl.cy);
+        ctx.clip(pl.drawn);
+        ctx.drawImage(tex, x0 * dpr, y0 * dpr, w * dpr, h * dpr, x0, y0, w, h);
+        ctx.fillStyle = `rgba(255,251,238,${0.16 * p})`; ctx.fillRect(x0, y0, w, h);
+        ctx.lineWidth = 3; ctx.strokeStyle = `rgba(250,244,226,${0.9 * p})`; ctx.stroke(pl.drawn);
+        ctx.restore();
+      }
+    }
+    function step(now) {
+      const dt = last ? Math.min(3, (now - last) / 16.67) : 1; last = now;
+      const up = 1 - Math.pow(1 - 0.16, dt), down = 1 - Math.pow(1 - 0.05, dt);
+      let busy = false;
+      const mvx = ptr.x - ptr.px, mvy = ptr.y - ptr.py; ptr.px = ptr.x; ptr.py = ptr.y;
+      for (const pl of plates) {
+        let tgt;
+        if (pl.pin) {
+          if (pl.enterAt && now < pl.enterAt) { tgt = 0; busy = true; }
+          else tgt = 1;
+        } else {
+          if (ptr.on) {
+            const dx = pl.cx - ptr.x, dy = pl.cy - ptr.y, d = Math.hypot(dx, dy);
+            if (d < R) { const k = 1 - smooth(R * 0.3, R, d); if (k > pl.peak) pl.peak = k; pl.hold = now + 1500; pl.dir = Math.atan2(dy + mvy * 4, dx + mvx * 4); }
+          }
+          if (now < pl.hold) { tgt = pl.peak; busy = true; } else { pl.peak = 0; tgt = 0; }
+        }
+        const rate = tgt > pl.p ? (pl.pin && pl.enterAt ? 0.11 : up) : down;
+        pl.p += (tgt - pl.p) * (tgt > pl.p && pl.pin && pl.enterAt ? 1 - Math.pow(1 - rate, dt) : rate);
+        if (Math.abs(tgt - pl.p) < 0.002) pl.p = tgt; else busy = true;
+      }
+      render();
+      if (busy) schedule(step); else { running = false; last = 0; }
+    }
+    function kick() { if (RM || !built) return; if (!running) { running = true; last = 0; schedule(step); } }
+
+    if (FINE && !RM) {
+      hero.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+        const b = cv.getBoundingClientRect(); ptr.x = e.clientX - b.left; ptr.y = e.clientY - b.top;
+        if (!ptr.on) { ptr.px = ptr.x; ptr.py = ptr.y; } ptr.on = true; kick();
+      }, { passive: true });
+      hero.addEventListener('pointerleave', () => { ptr.on = false; kick(); });
+    }
+    // Keyboard: focus inside the record peels it open, so the focus ring is never under bark.
+    recEl.addEventListener('focusin', () => { if (recOpen) return; recOpen = true; pins(false); for (const pl of plates) if (pl.pin) pl.p = Math.max(pl.p, .99); render(); kick(); });
+
+    build(true);
+    let lastW = 0, lastH = 0, t;
+    new ResizeObserver(() => {
+      const b = cv.getBoundingClientRect(); if (Math.abs(b.width - lastW) < 2 && Math.abs(b.height - lastH) < 48) return;
+      lastW = b.width; lastH = b.height; clearTimeout(t); t = setTimeout(() => build(false), 140);
+    }).observe(hero);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { pins(false); for (const pl of plates) if (pl.pin && !pl.enterAt) pl.p = 1; render(); kick(); });
+  }
+
+  /* ── Closing band: the same bark, in canopy greens, drawn once ───────── */
+  const dk = document.querySelector('.bark-dark');
+  if (dk && dk.getContext) {
+    const drawDark = () => {
+      const b = dk.getBoundingClientRect(), W = Math.round(b.width), H = Math.round(b.height); if (!W || !H) return;
+      const d = Math.min(window.devicePixelRatio || 1, 1.5); dk.width = Math.round(W * d); dk.height = Math.round(H * d);
+      const c = dk.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+      const f = field(W, H, Math.max(58, Math.min(112, W / 14)), 77, 1.4, DARK.plates.length); paint(c, f.plates, W, H, DARK, 77);
+    };
+    let w0 = 0; new ResizeObserver(() => { const w = dk.getBoundingClientRect().width; if (Math.abs(w - w0) > 2) { w0 = w; drawDark(); } }).observe(dk);
+  }
+
+  /* ── Below-the-fold moments: only reset what nobody has seen yet ─────── */
+  const below = (el) => el.getBoundingClientRect().top > innerHeight;
+  function count(el) {
+    const to = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0), dur = 1100, t0 = performance.now();
+    const tick = (now) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = k < 1 ? (to * e).toFixed(dec) : to.toFixed(dec); if (k < 1) schedule(tick); };
+    schedule(tick);
+  }
+  if (!RM && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((ents) => {
+      for (const en of ents) {
+        if (!en.isIntersecting) continue; const el = en.target; io.unobserve(el);
+        if (el.dataset.count) count(el);
+        if (el.id === 'trust-seal') el.classList.remove('wait');
+        if (el.id === 'verify') setTimeout(() => {
+          el.dataset.state = 'fixed';
+          const tot = document.getElementById('v-total'), t0 = performance.now();
+          const tick = (now) => { const k = Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - k, 3); tot.textContent = (19.9 + 3 * e).toFixed(1); if (k < 1) schedule(tick); else tot.textContent = '22.9'; };
+          schedule(tick);
+        }, 700);
+      }
+    }, { threshold: 0.45 });
+    document.querySelectorAll('[data-count]').forEach((el) => { if (below(el)) { el.textContent = (0).toFixed(+(el.dataset.dec || 0)); io.observe(el); } });
+    const seal = document.getElementById('trust-seal'); if (seal && below(seal)) { seal.classList.add('wait'); io.observe(seal); }
+    const vf = document.getElementById('verify'); if (vf && below(vf)) { vf.dataset.state = 'open'; document.getElementById('v-total').textContent = '19.9'; io.observe(vf); }
+  }
+
+  /* ── Opposing marquee, scrubbed by scroll ───────────────────────────── */
+  const mq = document.getElementById('mq');
+  if (mq) {
+    mq.querySelectorAll('.mq-row').forEach((row) => {
+      const set = row.querySelector('.mq-set');
+      for (let i = 0; i < 2; i++) { const c = set.cloneNode(true); c.setAttribute('aria-hidden', 'true'); row.appendChild(c); }
+    });
+    if (!RM) {
+      const rows = [...mq.querySelectorAll('.mq-row')]; let on = false;
+      const upd = () => { const off = (innerHeight - mq.getBoundingClientRect().top) * 0.28; rows.forEach((r) => { r.style.transform = `translate3d(calc(-33.333% + ${(off * +r.dataset.dir).toFixed(1)}px),0,0)`; }); };
+      new IntersectionObserver((e) => { on = e[0].isIntersecting; if (on) schedule(upd); }, { rootMargin: '200px 0px' }).observe(mq);
+      addEventListener('scroll', () => { if (on) schedule(upd); }, { passive: true });
+      addEventListener('resize', () => schedule(upd));
+      upd();
+    }
+  }
+
+  /* ── Record toggle ──────────────────────────────────────────────────── */
+  const btns = document.querySelectorAll('.toggle button');
+  const show = (id) => { btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === id))); document.querySelectorAll('.recs .record').forEach((r) => { r.hidden = r.id !== id; }); };
+  btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.show)));
+  if (btns.length) show('r-valid');
+
+  /* ── Mobile menu closes after a pick ────────────────────────────────── */
+  document.querySelectorAll('.menu a').forEach((a) => a.addEventListener('click', () => a.closest('details').removeAttribute('open')));
+})();
+</script>
+</body>
+</html>

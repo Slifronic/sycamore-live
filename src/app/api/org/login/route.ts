@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { RateLimitError } from '@/lib/rate-limit';
-import { pinSignIn, PIN_MISMATCH } from '@/lib/pin-login';
-import { setOrgCookie } from '@/lib/session';
+import { pinSignIn, PIN_MISMATCH, startPinSession } from '@/lib/pin-login';
 
 // Contract: { email, pin } → { org } and sets the org session cookie.
 //
@@ -16,8 +15,7 @@ export async function POST(req: Request) {
   if (code.length !== 6) return NextResponse.json({ error: 'Your PIN is 6 digits.' }, { status: 400 });
   try {
     const found = await pinSignIn(String(email ?? ''), code);
-    if (!found) return NextResponse.json({ error: PIN_MISMATCH }, { status: 401 });
-    await setOrgCookie(found.id);
+    if (!found || !(await startPinSession(found.id, code))) return NextResponse.json({ error: PIN_MISMATCH }, { status: 401 });
     const [org] = await sql`select id, name, coordinator_name from org where id = ${found.id}`;
     return NextResponse.json({ org });
   } catch (e) {
