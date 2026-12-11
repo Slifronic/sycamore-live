@@ -1,0 +1,1650 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SycaMore: volunteer hours, verified before everyone goes home (mockup)</title>
+<meta name="description" content="Design mockup of SycaMore's site and full journey: QR check-in, a two-minute verify, and a public record anyone can check. Demo data, made-up names.">
+<meta name="theme-color" content="#f7f6f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1712" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231b4632'/%3E%3Cpath transform='translate(9 9) scale(.72)' d='M32 4 L37 15 L43 12 L41 24 L53 17 L50 28 L59 30 L49 38 L52 45 L38 42 L34 47 L33.2 47 L33.2 60 L30.8 60 L30.8 47 L30 47 L26 42 L12 45 L15 38 L5 30 L14 28 L11 17 L23 24 L21 12 L27 15 Z' fill='%23e9f3ec'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=erode@500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────────────────────────────────────
+   SycaMore: a botanical field journal for verified service.
+   Concept: each event is a journal page; closing it presses a seal onto the record.
+   The one memorable moment on this page: the seal stamping down at "Verify & close".
+   Everything else holds still or moves 150–250 ms on transform/opacity.
+
+   Type (three roles, each with a job):
+   · Erode (Fontshare, ITF): headings. A sharp, slightly calligraphic text serif that reads
+     like the printed labels on herbarium sheets. Chosen over Fraunces so Fraunces can keep
+     its one existing job in the brand.
+   · Fraunces: numbers only (hours, headcounts, totals), tabular lining figures, as in the app.
+   · Plus Jakarta Sans: body and UI. The product's own UI face, so the page and the live
+     demos inside it speak the same language.
+
+   Colour is information: meadow = verified, butter = needs you, blush = problem.
+   The primary action is ink, never a colour. Tokens come from src/app/globals.css.
+   ───────────────────────────────────────────────────────────────────────────── */
+:root{
+  --parchment:#f7f6f1; --paper:#ffffff; --ink:#0f261b; --ink-2:#46564c; --ink-3:#66726a;
+  --line:#e2e0d6; --line-2:#d6d3c7; --rule-soft:#edebe3; --canopy:#1b4632;
+  --primary:#1f6e45; --sap:#2c8a57; --moss:#edf4ee;
+  --meadow:#d9efe0; --meadow-ink:#155030;
+  --butter:#f9eecd; --butter-ink:#6b4c07;
+  --blush:#f8e0dd; --blush-ink:#8a2b21;
+  --surface-2:#f0eee4; --hover:#fbfaf6; --chip:#edf0ec; --on-ink:#ffffff;
+  --glass:rgba(247,246,241,.96);
+  --shadow:0 1px 1px rgba(15,38,27,.03),0 10px 24px -14px rgba(15,38,27,.16),0 0 0 1px rgba(15,38,27,.055);
+  --shadow-hi:0 1px 1px rgba(15,38,27,.03),0 30px 60px -24px rgba(15,38,27,.28),0 0 0 1px rgba(15,38,27,.07);
+  --band:linear-gradient(150deg,#215a3d,#0f261b);
+  --grain:.05; --grain-blend:multiply;
+  --stamp-blend:multiply;
+
+  --display:"Erode",ui-serif,Georgia,serif;
+  --sans:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,sans-serif;
+  --num:"Fraunces",ui-serif,Georgia,serif;
+
+  /* type: a 1.2 → 1.25 ratio for the page, hand-picked sizes for the UI demos */
+  --t-xs:.75rem;                                  /* 12  chips, table heads */
+  --t-sm:.875rem;                                 /* 14  UI text, captions */
+  --t-body:1rem;                                  /* 16  body, inputs */
+  --t-lg:clamp(1.125rem,1.07rem + .28vw,1.3125rem);/* 18–21 lede */
+  --t-h3:clamp(1.25rem,1.16rem + .42vw,1.5rem);   /* 20–24 */
+  --t-h2:clamp(1.875rem,1.45rem + 1.8vw,2.875rem);/* 30–46 */
+  --t-h1:clamp(2.5rem,1.6rem + 3.6vw,4.25rem);    /* 40–68 */
+  --t-fig:clamp(2.25rem,2rem + 1vw,2.75rem);      /* 36–44 Fraunces figures */
+
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:64px;--s-9:96px;--s-10:128px;
+  --gutter:clamp(20px,5vw,64px); --section:clamp(64px,10vw,128px); --content:1200px;
+  --r-1:8px; --r-2:14px; --r-pill:999px;           /* controls, cards, pills */
+  --ease:cubic-bezier(.23,1,.32,1); --ease-move:cubic-bezier(.77,0,.175,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --parchment:#0c1712; --paper:#15241c; --ink:#e8efe9; --ink-2:#b3c2b8; --ink-3:#909f95;
+    --line:#2a3d32; --line-2:#374c40; --rule-soft:#1e3027; --canopy:#d3e8da;
+    --primary:#6fcf97; --sap:#5cbf86; --moss:#183326;
+    --meadow:#17392a; --meadow-ink:#93ddb0; --butter:#3a3014; --butter-ink:#f1cd74;
+    --blush:#41201b; --blush-ink:#f4aba1;
+    --surface-2:#111f18; --hover:#1a2b22; --chip:#1f3128; --on-ink:#0c1712;
+    --glass:rgba(12,23,18,.96);
+    --shadow:0 0 0 1px rgba(232,239,233,.07),0 12px 28px -20px rgba(0,0,0,.7);
+    --shadow-hi:0 0 0 1px rgba(232,239,233,.14),0 24px 48px -24px rgba(0,0,0,.8);
+    --band:linear-gradient(150deg,#1d4a33,#0a1a12);
+    --grain:.035; --grain-blend:soft-light; --stamp-blend:normal;
+    color-scheme:dark;
+  }
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scrollbar-color:var(--line-2) transparent;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:var(--s-9)}
+body{background:var(--parchment);color:var(--ink);font:400 var(--t-body)/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;font-kerning:normal;overflow-x:clip}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:var(--grain);mix-blend-mode:var(--grain-blend);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+::selection{background:var(--meadow);color:var(--meadow-ink)}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.2em}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;color:var(--canopy)}
+p,li,dd{text-wrap:pretty}
+button,input,select,textarea{font:inherit;color:inherit}
+svg{display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:4px}
+.wrap{max-width:calc(var(--content) + 2*var(--gutter));margin:0 auto;padding:0 var(--gutter)}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums lining-nums;font-weight:500;letter-spacing:-.02em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:var(--s-4);top:-80px;z-index:60;background:var(--ink);color:var(--on-ink);font-weight:600;
+  padding:var(--s-3) var(--s-4);border-radius:var(--r-1);text-decoration:none;transition:top .15s var(--ease)}
+.skip:focus{top:var(--s-3)}
+
+/* ── buttons: ink is the only primary ───────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:48px;padding:0 var(--s-5);
+  border-radius:var(--r-pill);border:0;background:var(--ink);color:var(--on-ink);font-weight:600;font-size:var(--t-body);
+  text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .12s var(--ease),background-color .15s var(--ease),box-shadow .15s var(--ease)}
+.btn:hover{background:var(--canopy)}
+@media (prefers-color-scheme:dark){.btn:hover{background:#fff}}
+.btn:active{transform:scale(.97)}
+.btn.quiet{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line-2)}
+.btn.quiet:hover{background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--ink-3)}
+.btn.sm{min-height:44px;padding:0 var(--s-4);font-size:var(--t-sm)}
+.btn[aria-disabled="true"],.btn:disabled{background:var(--surface-2);color:var(--ink-3);cursor:not-allowed;box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn[aria-disabled="true"]:active,.btn:disabled:active{transform:none}
+.btn.is-verified[aria-disabled="true"]{background:var(--meadow);color:var(--meadow-ink);box-shadow:none;cursor:default}
+.btn svg{width:18px;height:18px;flex:none}
+.textlink{color:var(--primary);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.25em}
+
+/* ── chips: tinted fills only, never a stripe ───────────────────────────────── */
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:2px 10px;border-radius:var(--r-pill);
+  font-size:var(--t-xs);font-weight:700;line-height:1.3;white-space:nowrap;background:var(--chip);color:var(--ink-2)}
+.chip.ok{background:var(--meadow);color:var(--meadow-ink)}
+.chip.need{background:var(--butter);color:var(--butter-ink)}
+.chip.bad{background:var(--blush);color:var(--blush-ink)}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* ── demo strip + header (the one glass surface) ───────────────────────────── */
+.demo-strip{background:var(--canopy);color:#e9f3ec;font-size:var(--t-xs);font-weight:600;letter-spacing:.02em}
+@media (prefers-color-scheme:dark){.demo-strip{background:#10261b}}
+.demo-strip .wrap{display:flex;gap:var(--s-2) var(--s-4);flex-wrap:wrap;align-items:center;min-height:32px;padding-block:var(--s-1)}
+.demo-strip span+span{color:#b9d3c3;font-weight:500}
+header.site{position:sticky;top:0;z-index:40;background:var(--glass);backdrop-filter:saturate(1.2) blur(14px);-webkit-backdrop-filter:saturate(1.2) blur(14px);
+  border-bottom:1px solid var(--rule-soft)}
+.nav{display:flex;align-items:center;gap:var(--s-4);min-height:64px}
+.brand{display:inline-flex;align-items:center;gap:var(--s-2);font-weight:700;font-size:1.0625rem;text-decoration:none;color:var(--canopy);min-height:44px;margin-right:auto}
+.brand svg{width:30px;height:30px}
+.links{display:flex;gap:var(--s-1)}
+.links a,.nav-act .signin{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s-3);border-radius:var(--r-1);
+  font-size:var(--t-sm);font-weight:500;color:var(--ink-2);text-decoration:none;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.links a:hover,.nav-act .signin:hover{background:var(--surface-2);color:var(--ink)}
+.nav-act{display:flex;align-items:center;gap:var(--s-2)}
+.menu{display:none;position:relative}
+.menu summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--r-1);cursor:pointer}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary:hover{background:var(--surface-2)}
+.menu summary svg{width:22px;height:22px}
+.menu .sheet{position:absolute;right:0;top:52px;width:min(280px,calc(100vw - 40px));background:var(--paper);border-radius:var(--r-2);box-shadow:var(--shadow-hi);
+  padding:var(--s-2);display:grid}
+.menu .sheet a{display:flex;align-items:center;min-height:44px;padding:0 var(--s-3);border-radius:var(--r-1);text-decoration:none;font-weight:500}
+.menu .sheet a:hover{background:var(--surface-2)}
+@media (max-width:1040px){.links{display:none}.menu{display:block}}
+@media (max-width:520px){.nav-act .signin{display:none}}
+
+/* ── hero ───────────────────────────────────────────────────────────────────── */
+.hero{padding:clamp(48px,7vw,96px) 0 var(--section)}
+.hero-grid{display:grid;gap:var(--s-8) var(--s-8);grid-template-columns:1fr}
+.hero h1{font-size:var(--t-h1);line-height:1.02;letter-spacing:-.025em;max-width:15ch}
+.hero .lede{font-size:var(--t-lg);line-height:1.5;color:var(--ink-2);max-width:36ch;margin-top:var(--s-5)}
+.hero .cta{display:flex;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-6)}
+@media (max-width:480px){.hero .cta .btn{flex:1 1 100%}.hero{padding-top:var(--s-6)}.hero .side{border-top:0;padding-top:0;margin-top:var(--s-3)}.hero-grid{gap:var(--s-6)}.hero .cta{margin-top:var(--s-5)}}
+.hero .fine{margin-top:var(--s-4);font-size:var(--t-sm);color:var(--ink-3)}
+.hero .side{margin-top:var(--s-6);padding-top:var(--s-4);border-top:1px solid var(--line);font-size:var(--t-sm);color:var(--ink-2);max-width:40ch}
+@media (min-width:1000px){
+  .hero-grid{grid-template-columns:minmax(0,6fr) minmax(0,6fr);align-items:start}
+}
+/* the four labelled tiles: a 2×2 with the right column dropped a step (the page's grid break) */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-5) var(--s-5);list-style:none;align-items:start}
+.tiles li:nth-child(even){transform:translateY(var(--s-7))}
+.tile{display:grid;gap:var(--s-2);text-decoration:none;color:inherit}
+.tile .lbl{font-size:var(--t-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);display:flex;justify-content:space-between;gap:var(--s-2)}
+.tile .lbl i{font-style:normal;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-3)}
+.tile .face{background:var(--paper);border-radius:var(--r-2);box-shadow:var(--shadow);padding:var(--s-4);display:grid;align-content:start;gap:var(--s-2);
+  transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.tile:hover .face{transform:translateY(-2px);box-shadow:var(--shadow-hi)}
+.tile .t-title{font-weight:700;font-size:var(--t-sm)}
+.tile .t-meta{font-size:var(--t-xs);color:var(--ink-3)}
+.tile .big{font-size:var(--t-fig);line-height:1;color:var(--canopy)}
+.t-qr{display:flex;gap:var(--s-3);align-items:center}
+.t-qr svg{width:72px;height:72px;flex:none;color:var(--ink)}
+.t-row{display:flex;justify-content:space-between;align-items:center;gap:var(--s-2);padding:var(--s-2) var(--s-3);border-radius:var(--r-1);font-size:var(--t-xs);font-weight:600}
+.t-row{background:var(--surface-2);color:var(--ink-2)}
+.t-row.need{background:var(--butter);color:var(--butter-ink)}
+.t-row.ok{background:var(--meadow);color:var(--meadow-ink)}
+.t-rec{position:relative}
+.t-rec .seal{position:absolute;right:-20px;bottom:-24px;width:76px;height:76px;transform:rotate(-12deg)}
+@media (max-width:999px){
+  .tiles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:var(--s-4);padding:var(--s-2) var(--gutter) var(--s-6);margin:0 calc(-1*var(--gutter));
+    scroll-padding:0 var(--gutter);overscroll-behavior-x:contain}
+  .tiles li{flex:0 0 min(240px,70%);scroll-snap-align:start}
+  .tiles li:nth-child(even){transform:none}
+}
+
+/* ── section heads ──────────────────────────────────────────────────────────── */
+section.s{padding:var(--section) 0}
+.head{max-width:62ch;margin-bottom:var(--s-7)}
+.head h2{font-size:var(--t-h2);line-height:1.06;letter-spacing:-.02em}
+.head p{margin-top:var(--s-4);font-size:var(--t-lg);line-height:1.5;color:var(--ink-2);max-width:52ch}
+.eyebrow{font-size:var(--t-xs);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);margin-bottom:var(--s-3)}
+
+/* ── the journey band ───────────────────────────────────────────────────────── */
+.band{background:var(--band);color:#e8efe9;
+  --b-text:#e8efe9;--b-text-2:#b9cbbf;--b-line:rgba(232,239,233,.16)}
+.band .head h2{color:#f2f6f2}
+.band .head p{color:var(--b-text-2)}
+.band .eyebrow{color:#9fdcb7}
+.band :focus-visible{outline-color:#9fdcb7}
+.journey{display:grid;gap:var(--s-6) var(--s-7);grid-template-columns:1fr}
+@media (min-width:1000px){.journey{grid-template-columns:minmax(0,4fr) minmax(0,8fr);align-items:start}}
+.steps{list-style:none;display:grid;gap:var(--s-1);counter-reset:st}
+@media (min-width:1000px){.steps{position:sticky;top:96px}}
+.step-tab{display:grid;grid-template-columns:32px 1fr;gap:2px var(--s-3);align-items:baseline;padding:var(--s-3) var(--s-4);border-radius:var(--r-2);
+  text-decoration:none;color:var(--b-text-2);cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.step-tab .n{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:1.25rem;line-height:1;color:#9fdcb7;grid-row:span 2;align-self:start;padding-top:2px}
+.step-tab b{font-weight:600;color:var(--b-text)}
+.step-tab span:last-child{font-size:var(--t-sm)}
+.step-tab:hover{background:rgba(232,239,233,.06)}
+.step-tab[aria-selected="true"]{background:#f7f6f1;color:#46564c}
+.step-tab[aria-selected="true"] b{color:#0f261b}
+.step-tab[aria-selected="true"] .n{color:#1f6e45}
+.step-tab .done{display:none}
+.step-tab.is-done .n{color:transparent;position:relative}
+.step-tab.is-done .n::after{content:"";position:absolute;left:2px;top:4px;width:12px;height:7px;border-left:2.5px solid #9fdcb7;border-bottom:2.5px solid #9fdcb7;transform:rotate(-45deg)}
+.step-tab.is-done[aria-selected="true"] .n::after{border-color:#1f6e45}
+@media (max-width:999px){
+  .steps{display:flex;overflow-x:auto;gap:var(--s-2);margin:0 calc(-1*var(--gutter));padding:0 var(--gutter) var(--s-2);scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+  .steps li{flex:none;scroll-snap-align:start}
+  .step-tab{grid-template-columns:auto auto;padding:var(--s-2) var(--s-4);min-height:44px;align-items:center;border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--b-line)}
+  .step-tab .n{grid-row:auto;font-size:1rem;padding:0;align-self:center}
+  .step-tab span:last-child{display:none}
+}
+.stage{display:grid;gap:var(--s-5);min-width:0}
+.panel{display:grid;gap:var(--s-5);min-width:0}
+.panel+.panel{margin-top:var(--s-8)} /* no-JS: every step stacked */
+.js .panel+.panel{margin-top:0}
+.panel-cap{display:grid;gap:var(--s-2);max-width:60ch}
+.panel-cap h3{font-size:var(--t-h3);line-height:1.2;color:#f2f6f2;letter-spacing:-.01em}
+.panel-cap p{color:var(--b-text-2)}
+.js .panel:not([hidden]){animation:pane .22s var(--ease)}
+@keyframes pane{from{opacity:0;transform:translateY(8px)}}
+.stepper-nav{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);padding-bottom:var(--s-4);border-bottom:1px solid var(--b-line)}
+.stepper-nav .where{font-size:var(--t-sm);color:var(--b-text-2)}
+.stepper-nav .btns{display:flex;gap:var(--s-2)}
+.stepper-nav .btn{background:#f7f6f1;color:#0f261b}
+.stepper-nav .btn:hover{background:#ffffff}
+.stepper-nav .btn.quiet{background:transparent;color:#e8efe9;box-shadow:inset 0 0 0 1.5px rgba(232,239,233,.32)}
+.stepper-nav .btn.quiet:hover{box-shadow:inset 0 0 0 1.5px rgba(232,239,233,.6);background:rgba(232,239,233,.06)}
+.stepper-nav .btn[aria-disabled="true"]{background:transparent;color:rgba(232,239,233,.62);box-shadow:inset 0 0 0 1.5px rgba(232,239,233,.16)}
+.nojs-note{font-size:var(--t-sm);color:var(--b-text-2)}
+.js .nojs-note{display:none}
+
+/* the demo surfaces inside the band are the product itself: paper, parchment, ink */
+.app{background:var(--parchment);color:var(--ink);border-radius:var(--r-2);box-shadow:var(--shadow-hi);overflow:hidden;min-width:0}
+.app .chrome{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-4);background:var(--surface-2);border-bottom:1px solid var(--line);min-height:40px}
+.app .chrome .dots{display:flex;gap:6px}
+.app .chrome .dots i{width:10px;height:10px;border-radius:50%;background:var(--line-2)}
+.app .chrome .url{font-size:var(--t-xs);color:var(--ink-2);background:var(--paper);border-radius:var(--r-pill);padding:2px var(--s-3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-body{padding:var(--s-5);display:grid;gap:var(--s-5)}
+.app-body>*,.crm-list>*{min-width:0}
+@media (max-width:560px){.app-body{padding:var(--s-4) var(--s-3)}}
+.card{background:var(--paper);color:var(--ink);border-radius:var(--r-2);box-shadow:var(--shadow);padding:var(--s-5);min-width:0}
+@media (max-width:560px){.card{padding:var(--s-4)}}
+.card h4{font-family:var(--sans);font-size:var(--t-body);font-weight:700;color:var(--ink)}
+.sub{font-size:var(--t-sm);color:var(--ink-3)}
+.two{display:grid;gap:var(--s-5);grid-template-columns:1fr}
+@media (min-width:760px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* forms */
+.field{display:grid;gap:var(--s-2)}
+.field label,.field .label{font-size:var(--t-sm);font-weight:600;color:var(--ink)}
+.field .hint{font-size:var(--t-xs);color:var(--ink-3)}
+.input{width:100%;min-height:44px;padding:var(--s-2) var(--s-3);border-radius:var(--r-1);border:1px solid var(--line-2);background:var(--paper);font-size:var(--t-body);
+  transition:background-color .2s var(--ease),border-color .15s var(--ease)}
+.input:hover{border-color:var(--ink-3)}
+.input:focus-visible{outline:2px solid var(--primary);outline-offset:1px;border-color:var(--primary)}
+.input[aria-invalid="true"]{border-color:var(--blush-ink)}
+textarea.input{min-height:96px;resize:vertical;line-height:1.5}
+select.input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+.input.imported{background:var(--moss);border-color:color-mix(in srgb,var(--sap) 45%,var(--line-2))}
+.form{display:grid;gap:var(--s-4)}
+.form .row2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
+.err{font-size:var(--t-sm);color:var(--blush-ink);font-weight:600}
+.err:empty{display:none}
+.or{display:flex;align-items:center;gap:var(--s-3);font-size:var(--t-xs);color:var(--ink-3)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:var(--s-3);width:100%;min-height:48px;border-radius:var(--r-pill);border:1px solid var(--line-2);background:var(--paper);font-weight:600;cursor:pointer;transition:background-color .15s var(--ease)}
+.gbtn:hover{background:var(--hover)}
+.gbtn svg{width:18px;height:18px}
+.tag{font-size:var(--t-xs);font-weight:700;color:var(--meadow-ink);margin-left:var(--s-2)}
+
+/* step 1: the checklist */
+.check{list-style:none;display:grid;gap:var(--s-2);margin-top:var(--s-4)}
+.check li{display:grid;grid-template-columns:24px 1fr auto;gap:var(--s-3);align-items:start;padding:var(--s-3);border-radius:var(--r-1);background:var(--hover)}
+.check .box{width:20px;height:20px;border-radius:4px;border:1.5px solid var(--line-2);margin-top:2px}
+.check b{font-weight:600;font-size:var(--t-sm);display:block}
+.check span{font-size:var(--t-xs);color:var(--ink-3)}
+.check .chip{align-self:center}
+.orghead{display:flex;align-items:center;gap:var(--s-3)}
+.orgtile{width:44px;height:44px;border-radius:12px;background:var(--band);color:#e9f3ec;display:grid;place-items:center;font-weight:700;font-size:var(--t-sm);flex:none}
+.empty{display:grid;place-items:center;align-content:center;text-align:center;gap:var(--s-2);min-height:200px;padding:var(--s-5);border:1.5px dashed var(--line-2);border-radius:var(--r-2);color:var(--ink-3);font-size:var(--t-sm)}
+.empty b{color:var(--ink-2)}
+
+/* phone frame: outer 40 = inner 30 + 10 padding (concentric) */
+.phone{width:min(300px,100%);margin-inline:auto;background:#0b1510;border-radius:40px;padding:10px;box-shadow:var(--shadow-hi)}
+.phone .screen{position:relative;background:var(--parchment);color:var(--ink);border-radius:30px;overflow:hidden;min-height:520px;display:flex;flex-direction:column}
+.phone .island{position:absolute;left:50%;top:10px;width:84px;height:24px;margin-left:-42px;background:#0b1510;border-radius:var(--r-pill);z-index:2}
+.phone .sbar{display:flex;justify-content:space-between;align-items:center;padding:12px 24px 0;font-size:var(--t-xs);font-weight:700;min-height:40px}
+.phone .pbody{padding:var(--s-4);display:grid;gap:var(--s-3);align-content:start;flex:1}
+
+/* step 3: QR card */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border-radius:var(--r-pill);padding:4px;gap:4px}
+.seg button{min-height:40px;border:0;border-radius:var(--r-pill);background:transparent;font-weight:600;font-size:var(--t-sm);color:var(--ink-2);cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.seg button[aria-selected="true"]{background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+.qrcard{background:var(--paper);border-radius:var(--r-2);padding:var(--s-4);display:grid;gap:var(--s-3);justify-items:center;text-align:center;box-shadow:var(--shadow)}
+.qrcard svg.qr{width:176px;height:176px;color:#0f261b;background:#fff;padding:8px;border-radius:12px}
+.qrcard .code{font-family:var(--num);font-size:1.25rem;letter-spacing:.12em;color:var(--canopy)}
+.qrcard p{font-size:var(--t-sm);color:var(--ink-2)}
+.evline{font-size:var(--t-xs);color:var(--ink-3);text-align:center}
+.evline b{display:block;font-size:var(--t-sm);color:var(--ink)}
+.newhere{display:grid;gap:var(--s-2);text-align:left;width:100%}
+.newhere .ph{min-height:40px;border-radius:var(--r-1);border:1px solid var(--line-2);background:var(--paper);padding:var(--s-2) var(--s-3);font-size:var(--t-sm);color:var(--ink-3)}
+
+/* step 3: live roster */
+.roster-head{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s-4);flex-wrap:wrap}
+.count{display:flex;align-items:baseline;gap:var(--s-2)}
+.count .num{font-size:var(--t-fig);line-height:1;color:var(--canopy)}
+.count span:last-child{font-size:var(--t-sm);color:var(--ink-3)}
+.roster{list-style:none;display:grid;gap:2px;margin-top:var(--s-4)}
+.roster li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:var(--s-3);align-items:center;padding:var(--s-2) var(--s-2);border-radius:var(--r-1)}
+.roster li+li{border-top:1px solid var(--rule-soft);border-radius:0}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:var(--t-xs);font-weight:700;background:var(--chip);color:var(--ink-2);position:relative;flex:none}
+.roster li.fresh .av::after{content:"";position:absolute;right:-1px;top:-1px;width:10px;height:10px;border-radius:50%;background:var(--sap);box-shadow:0 0 0 2px var(--paper)}
+.who{min-width:0}
+.who b{display:block;font-weight:600;font-size:var(--t-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who span{font-size:var(--t-xs);color:var(--ink-3)}
+.roster .t{font-size:var(--t-xs);color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.roster-act{display:flex;gap:var(--s-3);align-items:center;flex-wrap:wrap;margin-top:var(--s-4)}
+.roster-card{align-self:start}
+@media (max-width:759px){.roster-card{order:-1}}
+.roster-act .sub{flex:1;min-width:160px}
+
+/* step 4: verify table */
+.goal{font-family:var(--display);font-size:var(--t-h3);color:var(--canopy);line-height:1.2}
+.tablewrap{overflow-x:auto;border-radius:var(--r-1);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:var(--t-sm)}
+.vt{min-width:560px}
+th{font-size:var(--t-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:var(--s-2) var(--s-3);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:var(--s-3);border-bottom:1px solid var(--rule-soft);vertical-align:middle}
+td.r,th.r{text-align:right}
+td .num{font-size:1.0625rem}
+tr.flag td{background:var(--butter)}
+tr.flag td:first-child{border-radius:var(--r-1) 0 0 var(--r-1)}
+tr.flag td:last-child{border-radius:0 var(--r-1) var(--r-1) 0}
+tr.fixrow td{background:var(--butter);padding-top:0}
+.fixbox{display:grid;gap:var(--s-3);padding:var(--s-3);background:var(--paper);border-radius:var(--r-1)}
+.fixbox{border:0;min-width:0}
+.fixbox legend{float:left;width:100%;padding:0;font-size:var(--t-sm);font-weight:700;margin-bottom:var(--s-1)}
+.fixbox legend+*{clear:both}
+.fixbox legend span{display:block;font-weight:400;font-size:var(--t-xs);color:var(--ink-2)}
+@media (max-width:560px){.reasons label{flex:1 1 100%}}
+.reasons{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.reasons label{display:inline-flex;align-items:center;gap:var(--s-2);min-height:40px;padding:0 var(--s-3);border-radius:var(--r-pill);border:1px solid var(--line-2);font-size:var(--t-sm);cursor:pointer;background:var(--paper)}
+.reasons input{accent-color:var(--primary)}
+.reasons input{accent-color:var(--ink)}
+.reasons label:has(input:checked){background:var(--surface-2);border-color:var(--ink)}
+.fixbox .acts{display:flex;gap:var(--s-2);flex-wrap:wrap;align-items:center}
+.edited{display:block;font-size:var(--t-xs);color:var(--ink-3);margin-top:2px}
+.vname b{font-weight:600}
+.vt td{white-space:nowrap}
+@media (min-width:641px){.vt th.act{width:15.5rem}}
+.vt td.vname,.vt tr.fixrow td{white-space:normal}
+.vt .io{display:none;font-size:var(--t-xs);color:var(--ink-3)}
+.vt .miss{display:none;font-size:var(--t-xs);font-weight:700;color:var(--butter-ink)}
+#dev-act{white-space:normal}
+#dev-act{display:table-cell}
+@media (max-width:640px){
+  .vt{min-width:0}
+  .vt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .vt,.vt tbody{display:block}
+  .vt tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-2) var(--s-3);align-items:center;padding:var(--s-3);border-bottom:1px solid var(--rule-soft)}
+  .vt tbody td{display:block;padding:0;border:0;background:none!important}
+  .vt tbody tr.flag{background:var(--butter);border-radius:var(--r-1);border-bottom:0}
+  .vt tbody tr.fixrow{display:block;background:var(--butter);margin-top:-4px;border-radius:0 0 var(--r-1) var(--r-1);padding:0 var(--s-3) var(--s-3)}
+  .vt td.actc{grid-column:1/-1}
+  .vt td.actc:empty{display:none}
+  .vt #fix-btn{width:100%;min-height:44px;font-size:var(--t-sm)}
+  .vt td.vname b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .vt .tio{display:none!important}
+  .vt .io,.vt .miss{display:block}
+  .vt tr:not(.flag) .miss{display:none}
+  #dev-act .chip{display:none}
+}
+.minibtn{min-height:40px;padding:0 var(--s-4);border-radius:var(--r-pill);border:0;background:var(--ink);color:var(--on-ink);font-size:var(--t-sm);font-weight:700;cursor:pointer;white-space:nowrap;position:relative}
+.minibtn::before{content:"";position:absolute;inset:-4px}
+.minibtn[aria-expanded="true"]{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink-3)}
+.vbar.done{background:var(--meadow)}
+.vbar{display:flex;flex-wrap:wrap;gap:var(--s-3);align-items:center;justify-content:space-between;padding:var(--s-3) var(--s-4);background:var(--surface-2);border-radius:var(--r-2)}
+.blocker{display:inline-flex;align-items:center;gap:var(--s-2);min-height:44px;border:0;background:var(--butter);color:var(--butter-ink);font-weight:700;font-size:var(--t-sm);padding:0 var(--s-4);border-radius:var(--r-pill);cursor:pointer;text-align:left}
+.clear{font-size:var(--t-sm);color:var(--meadow-ink);font-weight:700;display:inline-flex;align-items:center;gap:var(--s-2)}
+.totals{font-size:var(--t-sm);color:var(--ink-2)}
+
+/* the memorable moment: the seal presses onto the closed record */
+.verified-sheet{position:relative;display:grid;gap:var(--s-4);padding:var(--s-6) var(--s-5) var(--s-5);border-radius:var(--r-2);background:var(--paper);box-shadow:var(--shadow);overflow:hidden}
+.verified-sheet h4{font-family:var(--display);font-size:var(--t-h3);font-weight:600;color:var(--canopy)}
+.facts4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4) var(--s-5);max-width:560px}
+@media (max-width:560px){.facts4{grid-template-columns:repeat(2,minmax(0,1fr))}.facts4 div:last-child{grid-column:1/-1}}
+.facts4 dt{font-size:var(--t-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.facts4 dd{font-size:var(--t-fig);line-height:1.05;color:var(--canopy)}
+.facts4 dd.word{font-family:var(--sans);font-size:var(--t-body);font-weight:600;line-height:1.4;padding-top:var(--s-2)}
+.locked{font-size:var(--t-sm);color:var(--ink-2)}
+.seal{color:var(--primary);mix-blend-mode:var(--stamp-blend)}
+.seal{--seal-disc:color-mix(in srgb,var(--meadow) 55%,transparent)}
+.verified-sheet .seal{position:absolute;right:clamp(12px,4vw,40px);top:clamp(12px,3vw,28px);width:clamp(104px,18vw,140px);height:auto;transform:rotate(-10deg)}
+.verified-sheet .ring{position:absolute;right:clamp(12px,4vw,40px);top:clamp(12px,3vw,28px);width:clamp(104px,18vw,140px);aspect-ratio:1;border-radius:50%;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 40%,transparent);opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .stamped .seal{animation:stamp .56s cubic-bezier(.2,.85,.25,1) both}
+  .stamped .ring{animation:ring .7s .3s var(--ease) both}
+  .stamped{animation:press .5s .24s var(--ease) both}
+}
+@keyframes stamp{0%{opacity:0;transform:translateY(-28px) scale(1.5) rotate(-22deg)}55%{opacity:1;transform:scale(.94) rotate(-9deg)}100%{opacity:1;transform:scale(1) rotate(-10deg)}}
+@keyframes ring{0%{opacity:.7;transform:scale(.92)}100%{opacity:0;transform:scale(1.22)}}
+@keyframes press{0%,100%{transform:none}30%{transform:translateY(2px) scale(.995)}}
+@media (max-width:560px){.verified-sheet{box-shadow:none;background:transparent;padding-inline:0;border-top:1px solid var(--line);border-radius:0}.p-acts .btn{flex:1 1 100%}.verified-sheet .seal,.verified-sheet .ring{width:72px;right:0;top:var(--s-3)}.verified-sheet>div:first-of-type{padding-right:80px}.verified-sheet{padding-top:var(--s-5)}}
+
+/* step 5: record lands on the phone */
+.handoff{display:grid;gap:var(--s-6);align-items:center;grid-template-columns:1fr}
+@media (min-width:760px){.handoff{grid-template-columns:minmax(0,1fr) 300px}}
+.mini-rec{display:grid;gap:var(--s-3)}
+.mini-rec .code{font-size:var(--t-xs);font-weight:700;letter-spacing:.06em;color:var(--ink-3)}
+.rcard{background:var(--paper);border-radius:var(--r-2);padding:var(--s-3) var(--s-4);box-shadow:var(--shadow);display:grid;gap:var(--s-1);position:relative}
+.rcard .top{display:flex;justify-content:space-between;align-items:center;gap:var(--s-2)}
+.rcard .num{font-size:1.5rem;color:var(--canopy);line-height:1}
+.rcard b{font-size:var(--t-sm);font-weight:700}
+.rcard span{font-size:var(--t-xs);color:var(--ink-3)}
+.rcard.pending{background:var(--surface-2);box-shadow:none}
+.rcard.pending span{color:var(--ink-2)}
+.rcard.pending .chip{background:var(--paper)}
+.rcard.arrive{animation:arrive .32s var(--ease) both}
+@keyframes arrive{from{opacity:0;transform:translateY(-14px) scale(.97)}}
+.phone .hello{font-size:var(--t-xs);color:var(--ink-3)}
+.phone .tot{display:flex;align-items:baseline;gap:var(--s-2)}
+.phone .tot .num{font-size:var(--t-fig);line-height:1;color:var(--canopy)}
+.phone .tot span{font-size:var(--t-xs);color:var(--ink-3)}
+.phone .pbtn{min-height:44px;border-radius:var(--r-pill);border:0;background:var(--ink);color:var(--on-ink);font-weight:600;font-size:var(--t-sm);cursor:pointer}
+.phone .toast{font-size:var(--t-xs);color:var(--meadow-ink);background:var(--meadow);border-radius:var(--r-1);padding:var(--s-2) var(--s-3)}
+.phone .toast:empty{display:none}
+.phone .sec{font-size:var(--t-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-top:var(--s-2)}
+
+/* step 6: public record */
+.check-bar{display:flex;gap:var(--s-2);align-items:center;flex-wrap:wrap;padding:var(--s-3) var(--s-4);background:var(--surface-2);border-bottom:1px solid var(--line)}
+.check-bar label{font-size:var(--t-sm);color:var(--ink-2);font-weight:600;white-space:nowrap}
+.check-bar .input{flex:1 1 180px;width:auto;font-family:var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.tries{display:flex;gap:var(--s-2);flex-wrap:wrap;align-items:center;font-size:var(--t-xs);color:var(--ink-3)}
+.tries button{min-height:36px;border-radius:var(--r-pill);border:1px solid var(--line-2);background:var(--paper);padding:0 var(--s-3);font-size:var(--t-xs);font-weight:600;cursor:pointer;color:var(--ink-2);position:relative}
+.tries button::before{content:"";position:absolute;inset:-4px 0}
+.banner{display:flex;gap:var(--s-3);align-items:flex-start;padding:var(--s-3) var(--s-4);border-radius:var(--r-2);font-size:var(--t-sm)}
+.banner b{display:block;font-size:var(--t-body)}
+.banner.ok{background:var(--meadow);color:var(--meadow-ink)}
+.banner.bad{background:var(--blush);color:var(--blush-ink)}
+.banner .dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none;margin-top:6px}
+.cert{position:relative;background:var(--paper);border-radius:var(--r-2);box-shadow:var(--shadow);padding:var(--s-6) var(--s-5) var(--s-5);display:grid;gap:var(--s-5)}
+.cert.revoked{opacity:.72}
+.cert .seal{position:absolute;right:var(--s-5);top:var(--s-5);width:96px;transform:rotate(-10deg)}
+.cert .revstamp{position:absolute;right:var(--s-5);top:var(--s-6);transform:rotate(-8deg);border:2.5px solid var(--blush-ink);color:var(--blush-ink);font-weight:800;letter-spacing:.14em;font-size:var(--t-sm);padding:var(--s-1) var(--s-3);border-radius:var(--r-1)}
+.cert .k{font-size:var(--t-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.cert h4{font-family:var(--display);font-size:clamp(1.5rem,1.3rem + 1vw,2rem);font-weight:600;color:var(--canopy);line-height:1.1}
+.cert .k,.cert h4{padding-right:112px}
+@media (max-width:560px){.cert .seal{width:72px;right:var(--s-4);top:var(--s-4)}.cert .k,.cert h4{padding-right:80px}}
+.cert dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s-2) var(--s-5);font-size:var(--t-sm)}
+.cert dt{color:var(--ink-3)}
+.cert dd{color:var(--ink);font-weight:500}
+.cert dd .num{font-size:1.25rem}
+.capt{display:grid;gap:var(--s-2);font-size:var(--t-xs);color:var(--ink-2)}
+.capt .bar{height:10px;border-radius:var(--r-pill);background:var(--surface-2);overflow:hidden}
+.capt .bar i{display:block;height:100%;border-radius:inherit;background:var(--sap)}
+.sign{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:var(--s-3);font-size:var(--t-xs);color:var(--ink-3)}
+.sign b{font-family:var(--display);font-size:1.125rem;color:var(--ink)}
+.issuer{display:flex;gap:var(--s-4);align-items:flex-start;flex-wrap:wrap}
+.issuer .txt{flex:1;min-width:200px;display:grid;gap:var(--s-2)}
+.issuer .txt p{font-size:var(--t-sm);color:var(--ink-2)}
+.issuer .acts{display:flex;gap:var(--s-2);flex-wrap:wrap}
+.notfound{display:grid;gap:var(--s-2);padding:var(--s-6) var(--s-5);background:var(--paper);border-radius:var(--r-2);box-shadow:var(--shadow)}
+.notfound h4{font-family:var(--display);font-size:var(--t-h3);color:var(--canopy)}
+.notfound p{font-size:var(--t-sm);color:var(--ink-2);max-width:52ch}
+
+/* ── volunteers block ───────────────────────────────────────────────────────── */
+.vol{display:grid;gap:var(--s-8);grid-template-columns:1fr;align-items:start}
+@media (min-width:1000px){.vol{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.vol .phone{position:sticky;top:96px}}
+.vol-copy{display:grid;gap:var(--s-6)}
+.vol-copy .head{margin-bottom:0}
+.rules{display:flex;flex-wrap:wrap;gap:var(--s-2);list-style:none}
+.rules li{font-size:var(--t-sm);font-weight:600;padding:var(--s-2) var(--s-4);border-radius:var(--r-pill);background:var(--surface-2);color:var(--ink-2)}
+.join{max-width:520px}
+.join .note{font-size:var(--t-sm);padding:var(--s-3) var(--s-4);border-radius:var(--r-1)}
+.join .note.need{background:var(--butter);color:var(--butter-ink)}
+.join .note.bad{background:var(--blush);color:var(--blush-ink)}
+.join .note.ok{background:var(--meadow);color:var(--meadow-ink)}
+.join .note b{display:block}
+.badges{display:flex;gap:var(--s-2);flex-wrap:wrap}
+
+/* ── CRM ────────────────────────────────────────────────────────────────────── */
+.crm{display:grid;grid-template-columns:1fr;min-height:560px}
+@media (min-width:1000px){.crm.open{grid-template-columns:minmax(0,1fr) 380px}}
+.crm-list{padding:var(--s-5);display:grid;gap:var(--s-4);align-content:start;min-width:0}
+@media (max-width:560px){.crm-list{padding:var(--s-4)}}
+.crm-top{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s-3);flex-wrap:wrap}
+.crm-top h4{font-family:var(--display);font-size:var(--t-h3);color:var(--canopy);font-weight:600}
+.crm-top .sub{font-size:var(--t-sm);color:var(--ink-3)}
+.crm-tools{display:flex;gap:var(--s-3);flex-wrap:wrap;align-items:center}
+.search{position:relative;flex:1 1 220px;max-width:340px}
+.search svg{position:absolute;left:12px;top:50%;width:16px;height:16px;margin-top:-8px;color:var(--ink-3)}
+.search .input{padding-left:36px}
+.filters{display:inline-flex;justify-self:start;gap:4px;background:var(--surface-2);padding:4px;border-radius:var(--r-pill);overflow-x:auto;max-width:100%}
+.filters button{min-height:36px;border:0;background:transparent;border-radius:var(--r-pill);padding:0 var(--s-3);font-size:var(--t-sm);font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.filters button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+.filters .n{font-family:var(--num);font-variant-numeric:tabular-nums;margin-left:6px;color:var(--ink-3)}
+.vtab{min-width:600px}
+.vtab .lc{display:none}
+@media (max-width:640px){
+  .vtab{min-width:0}
+  .vtab th.last,.vtab td.last,.vtab .who .em{display:none}
+  .vtab .who .lc{display:block}
+  .vtab td.name{max-width:none}
+  .vtab .who b{max-width:150px}
+  .vtab td{padding:var(--s-3) var(--s-2)}
+  .vtab .av{display:none}
+  .filters button{min-height:44px}
+  .vtab th button{min-height:44px}
+}
+.vtab th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:32px;border-radius:4px;letter-spacing:inherit;text-transform:inherit}
+.vtab th button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.vtab th button[data-on] {color:var(--ink)}
+.vtab th .mark{width:10px;display:inline-block}
+.vtab tbody tr{position:relative;cursor:pointer;transition:background-color .12s var(--ease)}
+.vtab tbody tr:hover td{background:var(--hover)}
+.vtab tbody tr[aria-current="true"] td{background:var(--surface-2)}
+.vtab tbody tr[aria-current="true"] .who b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}
+.vtab .open-row{all:unset;cursor:pointer;display:flex;align-items:center;gap:var(--s-3);min-width:0}
+.vtab .open-row:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:4px}
+.vtab .open-row::after{content:"";position:absolute;inset:0}
+.vtab td.name{max-width:280px}
+.vtab .who b{max-width:220px}
+.profile{border-top:1px solid var(--line);background:var(--paper);padding:var(--s-5);display:grid;gap:var(--s-5);align-content:start;min-width:0}
+@media (min-width:1000px){.profile{border-top:0;border-left:1px solid var(--line)}}
+.profile[hidden]{display:none}
+.p-head{display:flex;gap:var(--s-3);align-items:center}
+.p-head .av{width:52px;height:52px;font-size:var(--t-sm)}
+.p-head h5{font-family:var(--display);font-size:1.375rem;font-weight:600;color:var(--canopy);line-height:1.15}
+.p-head span{font-size:var(--t-xs);color:var(--ink-3)}
+.p-head .x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--ink-2);flex:none}
+.p-head .x:hover{background:var(--surface-2)}
+.p-head .x svg{width:18px;height:18px}
+.p-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4)}
+.p-facts dt{font-size:var(--t-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.p-facts dd{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:1.75rem;line-height:1.1;color:var(--canopy)}
+.p-facts dd.txt{font-family:var(--sans);font-size:var(--t-sm);font-weight:600;color:var(--ink);padding-top:var(--s-2)}
+.bars{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--s-2);align-items:end;height:112px}
+.bars div{display:grid;gap:4px;justify-items:center;align-content:end;height:100%}
+.bars i{display:block;width:100%;max-width:28px;border-radius:4px 4px 0 0;background:var(--sap);min-height:3px}
+.bars i.zero{background:var(--line)}
+.bars span{font-size:var(--t-xs);color:var(--ink-3)}
+.bars .bv{font-family:var(--num);font-weight:500;font-size:var(--t-xs);color:var(--ink-2);font-variant-numeric:tabular-nums;min-height:16px}
+.ledger{list-style:none;display:grid}
+.ledger li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:var(--s-3);align-items:center;padding:var(--s-2) 0;border-bottom:1px solid var(--rule-soft);font-size:var(--t-sm)}
+.ledger li>span:first-child span{font-size:var(--t-xs);color:var(--ink-3);display:block}
+.ledger .num{font-size:1rem}
+.p-sec{font-size:var(--t-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:var(--s-2)}
+.p-acts{display:flex;gap:var(--s-2);flex-wrap:wrap}
+
+/* ── trust ──────────────────────────────────────────────────────────────────── */
+.trust{display:grid;gap:var(--s-8);grid-template-columns:1fr}
+@media (min-width:1000px){.trust{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.facts{display:grid;gap:0}
+.facts div{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:var(--s-2) var(--s-5);padding:var(--s-4) 0;border-top:1px solid var(--line)}
+.facts dt{font-weight:700}
+.facts dd{color:var(--ink-2)}
+@media (max-width:560px){.facts div{grid-template-columns:1fr;gap:var(--s-1)}}
+.log{list-style:none;display:grid}
+.log li{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:var(--s-4);padding:var(--s-3) 0;border-bottom:1px solid var(--rule-soft);font-size:var(--t-sm)}
+.log time{font-variant-numeric:tabular-nums;color:var(--ink-3);font-weight:600}
+.log b{font-weight:600}
+.log .why{display:inline-block;margin-top:var(--s-1);font-size:var(--t-xs);padding:2px var(--s-2);border-radius:var(--r-1);background:var(--surface-2);color:var(--ink-2)}
+.log .chip{margin-top:var(--s-1)}
+
+/* ── pricing ────────────────────────────────────────────────────────────────── */
+.plans{display:grid;gap:var(--s-5);grid-template-columns:1fr}
+@media (min-width:900px){.plans{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.plan{background:var(--paper);border-radius:var(--r-2);box-shadow:var(--shadow);padding:var(--s-6);display:grid;gap:var(--s-4);align-content:start}
+.plan.alt{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-2)}
+.plan h3{font-size:var(--t-h3);line-height:1.2}
+.price{display:flex;align-items:baseline;gap:var(--s-2)}
+.price .num{font-size:var(--t-fig);line-height:1;color:var(--canopy)}
+.price .ph{font-family:var(--num);font-size:var(--t-fig);line-height:1;letter-spacing:-.02em;color:var(--ink-3)}
+.price span:last-child{font-size:var(--t-sm);color:var(--ink-3)}
+.plan ul{list-style:none;display:grid;gap:var(--s-2)}
+.plan li{display:grid;grid-template-columns:20px 1fr;gap:var(--s-2);font-size:var(--t-sm);color:var(--ink-2)}
+.plan li svg{width:16px;height:16px;margin-top:3px;color:var(--sap)}
+.plan .btn{justify-self:start;margin-top:var(--s-2)}
+.plan .sub{font-size:var(--t-sm);color:var(--ink-2)}
+.plan.main .pl{display:grid;gap:var(--s-4);align-content:start}
+@media (min-width:640px){.plan.main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-6)}.plan.main ul{padding-top:var(--s-2)}}
+.ph-note{font-size:var(--t-sm);color:var(--butter-ink);background:var(--butter);padding:var(--s-2) var(--s-3);border-radius:var(--r-1);justify-self:start}
+.free-line{margin-top:var(--s-5);font-size:var(--t-sm);color:var(--ink-2)}
+
+/* ── FAQ ────────────────────────────────────────────────────────────────────── */
+.faq{display:grid;gap:var(--s-7);grid-template-columns:1fr}
+@media (min-width:1000px){.faq{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}.faq .head{position:sticky;top:96px}}
+.qs details{border-top:1px solid var(--line)}
+.qs details:last-child{border-bottom:1px solid var(--line)}
+.qs summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:var(--s-4);min-height:64px;padding:var(--s-4) 0;cursor:pointer;font-weight:600;font-size:var(--t-lg)}
+.qs summary::-webkit-details-marker{display:none}
+.qs summary::after{content:"";width:12px;height:12px;flex:none;border-right:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2);transform:translateY(-3px) rotate(45deg);transition:transform .2s var(--ease)}
+.qs details[open] summary::after{transform:translateY(3px) rotate(-135deg)}
+.qs details p{padding:0 0 var(--s-5);color:var(--ink-2);max-width:62ch}
+
+/* ── closing band + footer ──────────────────────────────────────────────────── */
+.close{background:var(--band);color:#e8efe9;text-align:center}
+.close .inner{display:grid;justify-items:center;gap:var(--s-5);padding-block:var(--section)}
+.close h2{color:#f2f6f2;font-size:var(--t-h2);line-height:1.06;letter-spacing:-.02em;max-width:18ch}
+.close p{color:#b9cbbf;max-width:46ch}
+.close .cta{display:flex;gap:var(--s-3);flex-wrap:wrap;justify-content:center}
+.close .btn{background:#f7f6f1;color:#0f261b}
+.close .btn:hover{background:#fff}
+.close .btn.quiet{background:transparent;color:#e8efe9;box-shadow:inset 0 0 0 1.5px rgba(232,239,233,.32)}
+.close :focus-visible{outline-color:#9fdcb7}
+footer.site{padding:var(--s-7) 0 var(--s-8);font-size:var(--t-sm);color:var(--ink-2)}
+footer .row{display:flex;justify-content:space-between;gap:var(--s-4) var(--s-6);flex-wrap:wrap;align-items:flex-start}
+footer nav{display:flex;flex-wrap:wrap;gap:0 var(--s-1)}
+footer nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s-2);text-decoration:none;color:var(--ink-2)}
+footer nav a:hover{color:var(--ink);text-decoration:underline}
+footer .fine{margin-top:var(--s-4);font-size:var(--t-xs);color:var(--ink-3)}
+
+/* scroll lift (snippet:scroll-lift): transform only, so nothing is ever hidden */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .lift{animation:lift linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+  }
+}
+@keyframes lift{from{transform:translateY(32px)}}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="qr" viewBox="0 0 25 25"><path fill="currentColor" d="M0 0h7v1h-7zM8 0h2v1h-2zM11 0h1v1h-1zM13 0h2v1h-2zM16 0h1v1h-1zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h4v1h-4zM13 1h2v1h-2zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM13 2h4v1h-4zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM14 3h3v1h-3zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h2v1h-2zM12 4h2v1h-2zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM12 5h1v1h-1zM14 5h2v1h-2zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM8 7h1v1h-1zM10 7h1v1h-1zM15 7h1v1h-1zM2 8h1v1h-1zM5 8h2v1h-2zM8 8h1v1h-1zM13 8h2v1h-2zM16 8h5v1h-5zM22 8h3v1h-3zM1 9h2v1h-2zM8 9h3v1h-3zM13 9h4v1h-4zM19 9h4v1h-4zM4 10h1v1h-1zM6 10h1v1h-1zM10 10h3v1h-3zM14 10h11v1h-11zM2 11h4v1h-4zM7 11h1v1h-1zM10 11h1v1h-1zM12 11h4v1h-4zM17 11h2v1h-2zM21 11h1v1h-1zM23 11h1v1h-1zM3 12h4v1h-4zM10 12h2v1h-2zM18 12h1v1h-1zM20 12h5v1h-5zM2 13h1v1h-1zM7 13h5v1h-5zM15 13h1v1h-1zM18 13h1v1h-1zM23 13h2v1h-2zM1 14h1v1h-1zM4 14h3v1h-3zM9 14h3v1h-3zM14 14h1v1h-1zM18 14h1v1h-1zM20 14h2v1h-2zM1 15h1v1h-1zM4 15h2v1h-2zM7 15h2v1h-2zM10 15h3v1h-3zM14 15h2v1h-2zM18 15h1v1h-1zM23 15h2v1h-2zM0 16h2v1h-2zM3 16h2v1h-2zM6 16h1v1h-1zM8 16h1v1h-1zM12 16h1v1h-1zM14 16h7v1h-7zM9 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM20 17h2v1h-2zM0 18h7v1h-7zM9 18h1v1h-1zM13 18h4v1h-4zM18 18h1v1h-1zM20 18h4v1h-4zM0 19h1v1h-1zM6 19h1v1h-1zM10 19h1v1h-1zM13 19h1v1h-1zM16 19h1v1h-1zM20 19h2v1h-2zM23 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM10 20h2v1h-2zM13 20h8v1h-8zM22 20h1v1h-1zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM8 21h2v1h-2zM12 21h1v1h-1zM16 21h3v1h-3zM20 21h3v1h-3zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h2v1h-2zM13 22h2v1h-2zM16 22h2v1h-2zM21 22h1v1h-1zM23 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h2v1h-2zM12 23h2v1h-2zM15 23h7v1h-7zM23 23h1v1h-1zM0 24h7v1h-7zM8 24h5v1h-5zM15 24h2v1h-2zM18 24h1v1h-1zM20 24h1v1h-1zM23 24h1v1h-1z"/></symbol>
+    <symbol id="leaf" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1b4632"/><g transform="translate(9 9) scale(0.72)"><path d="M32 4 L37 15 L43 12 L41 24 L53 17 L50 28 L59 30 L49 38 L52 45 L38 42 L34 47 L33.2 47 L33.2 60 L30.8 60 L30.8 47 L30 47 L26 42 L12 45 L15 38 L5 30 L14 28 L11 17 L23 24 L21 12 L27 15 Z" fill="#e9f3ec" stroke="#e9f3ec" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 47 V13 M32 40 L47 23 M32 40 L17 23 M32 44 L46 40 M32 44 L18 40" fill="none" stroke="#1d4b35" stroke-opacity=".6" stroke-width="1.8" stroke-linecap="round"/></g></symbol>
+    <symbol id="seal" viewBox="0 0 120 120"><path id="sealpath" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0" fill="none"/><circle cx="60" cy="60" r="57" style="fill:var(--seal-disc)"/><circle cx="60" cy="60" r="53" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="60" cy="60" r="35" fill="none" stroke="currentColor" stroke-width="1.4"/><text style="font:700 8.6px/1 var(--sans);letter-spacing:.1em;fill:currentColor"><textPath href="#sealpath" textLength="276" lengthAdjust="spacingAndGlyphs">VERIFIED · RIVERSIDE RESTORATION CREW · ON THE RECORD ·</textPath></text><path d="M45 61l10 10 20-22" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="tick" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="demo-strip"><div class="wrap"><span>Design mockup</span><span>Demo data, made-up names. Prices are placeholders.</span></div></div>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="SycaMore home"><svg aria-hidden="true"><use href="#leaf"/></svg>SycaMore</a>
+    <nav class="links" aria-label="Main">
+      <a href="#journey">Product</a>
+      <a href="#crm">For nonprofits</a>
+      <a href="#volunteers">For volunteers</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#step-6" data-goto="5">Check a record</a>
+    </nav>
+    <div class="nav-act">
+      <a class="signin" href="#signin">Sign in</a>
+      <a class="btn sm" href="#journey" data-goto="0">Start free</a>
+      <details class="menu">
+        <summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <div class="sheet">
+          <a href="#journey">Product</a>
+          <a href="#crm">For nonprofits</a>
+          <a href="#volunteers">For volunteers</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#step-6" data-goto="5">Check a record</a>
+          <a href="#signin">Sign in</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+<span id="top"></span>
+
+<!-- ═══ HERO ═══════════════════════════════════════════════════════════════ -->
+<section class="hero" aria-labelledby="hero-h">
+  <div class="wrap hero-grid">
+    <div>
+      <h1 id="hero-h">Volunteer hours, verified before everyone goes&nbsp;home.</h1>
+      <p class="lede">Volunteers scan a QR in and out. You sign the roster in two minutes. Anyone can check&nbsp;it.</p>
+      <div class="cta">
+        <a class="btn" href="#journey" data-goto="0">Start free</a>
+        <a class="btn quiet" href="#step-6" data-goto="5">See a verified record</a>
+      </div>
+      <p class="fine">Free for small organizations. No card to start.</p>
+      <p class="side">Volunteering, not organizing? <a class="textlink" href="#volunteers">I’m a volunteer</a></p>
+    </div>
+
+    <ul class="tiles" aria-label="The four parts of SycaMore">
+      <li><a class="tile" href="#step-3" data-goto="2">
+        <span class="lbl">Check-in <i>at the table</i></span>
+        <span class="face">
+          <span class="t-qr"><svg aria-hidden="true"><use href="#qr"/></svg>
+            <span><span class="t-title">Creek cleanup</span><br><span class="t-meta">Sat, Dec 12 · 9:00–12:00</span></span></span>
+          <span class="t-row"><span>Checked in</span><span class="num">8 of 10</span></span>
+        </span></a></li>
+      <li><a class="tile" href="#volunteers">
+        <span class="lbl">Volunteer app <i>on a phone</i></span>
+        <span class="face">
+          <span class="t-meta">Marisol’s verified hours</span>
+          <span class="big num">41.5</span>
+          <span class="t-row ok"><span>+3.0 · Creek cleanup</span><span>Verified</span></span>
+        </span></a></li>
+      <li><a class="tile" href="#step-4" data-goto="3">
+        <span class="lbl">Coordinator dashboard</span>
+        <span class="face">
+          <span class="t-title">Needs you</span>
+          <span class="t-row need"><span>Creek cleanup · verify 8</span><span>1 to fix</span></span>
+          <span class="t-meta">Verified this month</span>
+          <span class="big num">112.5<span class="t-meta"> hrs</span></span>
+        </span></a></li>
+      <li><a class="tile" href="#step-6" data-goto="5">
+        <span class="lbl">Public record <i>/v/ link</i></span>
+        <span class="face t-rec">
+          <span class="t-row ok"><span>Verified</span><span>Dec 12</span></span>
+          <span class="t-title">Marisol Quintero</span>
+          <span class="t-meta">Riverside Restoration Crew</span>
+          <span class="big num">3.0<span class="t-meta"> hrs</span></span>
+          <svg class="seal" aria-hidden="true"><use href="#seal"/></svg>
+        </span></a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══ THE JOURNEY ═══════════════════════════════════════════════════════ -->
+<section id="journey" class="s band" aria-labelledby="journey-h">
+  <div class="wrap">
+    <div class="head">
+            <h2 id="journey-h">From sign-up to a record anyone can check</h2>
+      <p>Six steps, the way a coordinator meets them. Every screen below works: type, tap, break it.</p>
+    </div>
+
+    <div class="journey">
+      <ol class="steps" role="tablist" aria-label="The SycaMore journey" aria-orientation="vertical">
+        <li><a class="step-tab" id="tab-1" href="#step-1"><span class="n">1</span><b>Set up</b><span>Create the organization in a minute.</span></a></li>
+        <li><a class="step-tab" id="tab-2" href="#step-2"><span class="n">2</span><b>First event</b><span>Paste a sentence; the form fills in.</span></a></li>
+        <li><a class="step-tab" id="tab-3" href="#step-3"><span class="n">3</span><b>Event day</b><span>Volunteers scan the QR at the table.</span></a></li>
+        <li><a class="step-tab" id="tab-4" href="#step-4"><span class="n">4</span><b>Verify</b><span>Fix one row, then close.</span></a></li>
+        <li><a class="step-tab" id="tab-5" href="#step-5"><span class="n">5</span><b>The record</b><span>It lands on the volunteer’s phone.</span></a></li>
+        <li><a class="step-tab" id="tab-6" href="#step-6"><span class="n">6</span><b>Anyone checks</b><span>A public link says who vouches.</span></a></li>
+      </ol>
+
+      <div class="stage">
+        <p class="nojs-note">Turn on JavaScript to click through these. Every step is shown below.</p>
+
+        <div class="stepper-nav" id="stepper-nav" hidden>
+          <span class="where" id="where">Step 1 of 6</span>
+          <span class="btns"><button class="btn quiet sm" type="button" id="prev">Back</button><button class="btn sm" type="button" id="next">Next step</button></span>
+        </div>
+
+        <!-- 1 · Set up -->
+        <div class="panel" id="step-1" role="tabpanel" aria-labelledby="tab-1" tabindex="-1">
+          <div class="panel-cap"><h3>Create the organization</h3>
+            <p>Email or Google, a name, a type. A checklist takes it from there.</p></div>
+          <div class="app">
+            <div class="chrome" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="url">sycamore.live/start</span></div>
+            <div class="app-body two">
+              <form class="card form" id="org-form" novalidate>
+                <button type="button" class="gbtn" id="g-btn"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>Continue with Google</button>
+                <div class="or">or with email</div>
+                <div class="field"><label for="org-email">Work email</label>
+                  <input class="input" id="org-email" type="email" autocomplete="email" value="maya.okafor@riversiderestoration.org">
+                  <span class="hint" id="email-hint">We send a sign-in link. No password.</span></div>
+                <div class="field"><label for="org-name">Organization name</label>
+                  <input class="input" id="org-name" type="text" value="Riverside Restoration Crew" aria-describedby="org-err"></div>
+                <div class="field"><label for="org-type">Type</label>
+                  <select class="input" id="org-type">
+                    <option>Environmental restoration</option><option>Food bank or pantry</option><option>Youth program</option>
+                    <option>Animal shelter</option><option>Library or school</option><option>Something else</option>
+                  </select></div>
+                <p class="err" id="org-err" role="alert"></p>
+                <button class="btn" type="submit">Create organization</button>
+              </form>
+
+              <div class="card" id="org-done" aria-live="polite">
+                <div class="orghead"><span class="orgtile" id="org-initials">RR</span>
+                  <div><h4 id="org-title">Riverside Restoration Crew</h4><span class="sub" id="org-sub">Environmental restoration · 1 coordinator</span></div></div>
+                <ul class="check">
+                  <li><span class="box" aria-hidden="true"></span><div><b>Add your first event</b><span>Paste the details from anywhere.</span></div><span class="chip need">Next</span></li>
+                  <li><span class="box" aria-hidden="true"></span><div><b>Print the check-in QR</b><span>One sheet for the sign-in table.</span></div></li>
+                  <li><span class="box" aria-hidden="true"></span><div><b>Add a contact phone</b><span>Shown on every public record.</span></div></li>
+                </ul>
+              </div>
+              <div class="empty" id="org-empty" hidden><b>Your checklist shows up here</b><span>Three things to do before the first event.</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 · First event -->
+        <div class="panel" id="step-2" role="tabpanel" aria-labelledby="tab-2" tabindex="-1">
+          <div class="panel-cap"><h3>Make the first event</h3>
+            <p>Paste a sentence from an email or a flyer. The form fills itself; tinted fields came from your text.</p></div>
+          <div class="app">
+            <div class="chrome" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="url">sycamore.live/org/events/new</span></div>
+            <div class="app-body two">
+              <div class="card form">
+                <div class="field"><label for="paste">Paste anything</label>
+                  <textarea class="input" id="paste" rows="3">Saturday 9–12 creek cleanup at Berryessa Creek</textarea>
+                  <span class="hint">An email, a text, a flyer line. Edit it and try again.</span></div>
+                <button class="btn" type="button" id="fill-btn">Fill the form</button>
+                <p class="err" id="fill-err" role="alert"></p>
+                <p class="sub">Drafted for you. Nothing saves until you check it.</p>
+              </div>
+              <form class="card form" id="ev-form" aria-live="polite">
+                <div class="field"><label for="ev-title">Title <span class="tag" data-for="ev-title">From your text</span></label><input class="input imported" id="ev-title" value="Creek cleanup"></div>
+                <div class="row2">
+                  <div class="field"><label for="ev-date">Date <span class="tag" data-for="ev-date">From your text</span></label><input class="input imported" id="ev-date" value="Sat, Dec 12, 2026"></div>
+                  <div class="field"><label for="ev-place">Place <span class="tag" data-for="ev-place">From your text</span></label><input class="input imported" id="ev-place" value="Berryessa Creek"></div>
+                </div>
+                <div class="row2">
+                  <div class="field"><label for="ev-start">Starts <span class="tag" data-for="ev-start">From your text</span></label><input class="input imported" id="ev-start" value="9:00 AM"></div>
+                  <div class="field"><label for="ev-end">Ends <span class="tag" data-for="ev-end">From your text</span></label><input class="input imported" id="ev-end" value="12:00 PM"></div>
+                </div>
+                <div class="field"><label for="ev-slots">Volunteers needed</label><input class="input" id="ev-slots" inputmode="numeric" placeholder="Not in your text: add it or leave open"></div>
+                <button class="btn quiet" type="button" id="save-ev">Save event</button>
+                <p class="sub" id="ev-saved" role="status"></p>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 · Event day -->
+        <div class="panel" id="step-3" role="tabpanel" aria-labelledby="tab-3" tabindex="-1">
+          <div class="panel-cap"><h3>Event day: the QR at the sign-in table</h3>
+            <p>Regulars scan to check in. First-timers flip to “New here” and join in about thirty seconds.</p></div>
+          <div class="two">
+            <div class="phone" aria-label="The check-in screen on a phone at the sign-in table" role="group">
+              <div class="screen">
+                <span class="island" aria-hidden="true"></span>
+                <div class="sbar" aria-hidden="true"><span>8:58</span><svg width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><rect x=".75" y=".75" width="19.5" height="10.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="currentColor"/><rect x="21.5" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".5"/></svg></div>
+                <div class="pbody">
+                  <p class="evline"><b>Creek cleanup</b>Sat, Dec 12 · 9:00 AM–12:00 PM · Berryessa Creek</p>
+                  <div class="seg" role="tablist" aria-label="Check-in card side">
+                    <button type="button" role="tab" id="qr-in" aria-selected="true" aria-controls="qr-in-p">Check in</button>
+                    <button type="button" role="tab" id="qr-new" aria-selected="false" aria-controls="qr-new-p" tabindex="-1">New here</button>
+                  </div>
+                  <div class="qrcard" id="qr-in-p" role="tabpanel" aria-labelledby="qr-in">
+                    <svg class="qr" role="img" aria-label="Check-in QR code"><use href="#qr"/></svg>
+                    <p>Point your phone camera here. Scan again when you leave.</p>
+                    <span class="code">RVR7</span>
+                  </div>
+                  <div class="qrcard" id="qr-new-p" role="tabpanel" aria-labelledby="qr-new" hidden>
+                    <p><b>First time with us?</b><br>Scan, then add three things.</p>
+                    <div class="newhere" aria-hidden="true">
+                      <span class="ph">Your name</span><span class="ph">Email</span><span class="ph">Birth date</span>
+                    </div>
+                    <p>Under 13? Ask the coordinator for the paper sheet.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card roster-card">
+              <div class="roster-head">
+                <div><h4>Checked in</h4><span class="sub">Newest first · updates as people scan</span></div>
+                <div class="count" aria-live="polite" aria-atomic="true"><span class="num" id="headcount">3</span><span>of 10 signed up</span></div>
+              </div>
+              <div class="roster-act">
+                <button class="btn" type="button" id="scan-btn">Simulate a scan</button>
+                <button class="btn quiet sm" type="button" id="scan-reset">Start over</button>
+              </div>
+              <ul class="roster" id="roster" aria-label="Checked-in volunteers">
+                <li class="fresh"><span class="av">HK</span><span class="who"><b>Hana Kobayashi-Reyes</b><span>First time</span></span><span class="t">8:57 AM</span></li>
+                <li><span class="av">DR</span><span class="who"><b>Dev Ramaswamy</b><span>8 events with you</span></span><span class="t">8:55 AM</span></li>
+                <li><span class="av">MQ</span><span class="who"><b>Marisol Quintero</b><span>11 events with you</span></span><span class="t">8:52 AM</span></li>
+              </ul>
+              <div class="empty" id="roster-empty" hidden><b>No one yet</b><span>The first scan shows up here, newest on top.</span></div>
+              <p class="sr" id="roster-live" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 · Verify -->
+        <div class="panel" id="step-4" role="tabpanel" aria-labelledby="tab-4" tabindex="-1">
+          <div class="panel-cap"><h3>Verify in about two minutes</h3>
+            <p>Hours arrive filled in from the scans. Only one row needs you. Verify stays locked until it’s fixed.</p></div>
+          <div class="app">
+            <div class="chrome" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="url">sycamore.live/org/events/creek-cleanup/verify</span></div>
+            <div class="app-body" id="verify-body">
+              <div>
+                <p class="sub">Creek cleanup · Sat, Dec 12 · <span style="white-space:nowrap">9:00 AM–12:00 PM</span></p>
+                <p class="goal">Did these eight people serve these hours?</p>
+                <p class="sub" style="margin-top:var(--s-2)">Hours count inside the event window, 9:00 AM to 12:00 PM.</p>
+              </div>
+              <div class="tablewrap" tabindex="0" role="region" aria-label="Roster to verify">
+                <table class="vt" role="table">
+                  <thead><tr><th scope="col">Volunteer</th><th scope="col" class="tio">In</th><th scope="col" class="tio">Out</th><th scope="col" class="r">Hours</th><th scope="col" class="act"><span class="sr">Status</span></th></tr></thead>
+                  <tbody id="vt-body">
+                    <tr><td class="vname"><b>Marisol Quintero</b><span class="io">In 8:52 AM · Out 12:04 PM</span></td><td class="tio">8:52 AM</td><td class="tio">12:04 PM</td><td class="r"><span class="num">3.0</span></td><td class="actc"></td></tr>
+                    <tr class="flag" id="dev-row"><td class="vname"><b>Dev Ramaswamy</b><span class="io">In 8:55 AM · Out <span id="dev-out-m">—</span></span><span class="miss" id="dev-miss">No check-out</span><span class="edited" id="dev-note"></span></td><td class="tio">8:55 AM</td><td class="tio" id="dev-out">—</td><td class="r"><span class="num" id="dev-hrs">—</span></td>
+                      <td class="r actc" id="dev-act"><span class="chip need">No check-out</span> <button class="minibtn" type="button" id="fix-btn" aria-expanded="false" aria-controls="fix-row">Set out to 12:00 PM</button></td></tr>
+                    <tr class="fixrow" id="fix-row"><td colspan="5">
+                      <fieldset class="fixbox">
+                        <legend>Why change Dev’s check-out?<span>Required. The reason shows on the record.</span></legend>
+                        <div class="reasons">
+                          <label><input type="radio" name="why" value="Left with the group at close"> Left with the group at close</label>
+                          <label><input type="radio" name="why" value="Phone died"> Phone died</label>
+                          <label><input type="radio" name="why" value="Forgot to scan out"> Forgot to scan out</label>
+                        </div>
+                        <div class="acts"><button class="btn sm" type="button" id="fix-apply" aria-disabled="true">Apply change</button>
+                          <button class="btn quiet sm" type="button" id="fix-cancel">Cancel</button>
+                          <span class="sub" id="fix-hint">Pick a reason first.</span></div>
+                      </fieldset></td></tr>
+                    <tr><td class="vname"><b>Hana Kobayashi-Reyes</b><span class="io">In 8:57 AM · Out 12:01 PM</span></td><td class="tio">8:57 AM</td><td class="tio">12:01 PM</td><td class="r"><span class="num">3.0</span></td><td class="actc"></td></tr>
+                    <tr><td class="vname"><b>Tomás Echeverría</b><span class="io">In 9:03 AM · Out 12:02 PM</span></td><td class="tio">9:03 AM</td><td class="tio">12:02 PM</td><td class="r"><span class="num">3.0</span></td><td class="actc"></td></tr>
+                    <tr><td class="vname"><b>Priya Raman</b><span class="io">In 9:05 AM · Out 11:31 AM</span></td><td class="tio">9:05 AM</td><td class="tio">11:31 AM</td><td class="r"><span class="num">2.4</span></td><td class="actc"></td></tr>
+                    <tr><td class="vname"><b>Jonah Feldstein</b><span class="io">In 9:06 AM · Out 12:05 PM</span></td><td class="tio">9:06 AM</td><td class="tio">12:05 PM</td><td class="r"><span class="num">2.9</span></td><td class="actc"></td></tr>
+                    <tr><td class="vname"><b>Aaliyah Brooks</b><span class="io">In 9:11 AM · Out 12:03 PM</span></td><td class="tio">9:11 AM</td><td class="tio">12:03 PM</td><td class="r"><span class="num">2.8</span></td><td class="actc"></td></tr>
+                    <tr><td class="vname"><b>Wen Li Zhou</b><span class="io">In 9:14 AM · Out 12:00 PM</span></td><td class="tio">9:14 AM</td><td class="tio">12:00 PM</td><td class="r"><span class="num">2.8</span></td><td class="actc"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="vbar">
+                <span id="vbar-status"><button class="blocker" type="button" id="blocker-btn">1 to fix: Dev Ramaswamy has no check-out</button></span>
+                <span class="totals"><span class="num" id="vt-total">19.9</span> hrs · 8 people</span>
+                <button class="btn" type="button" id="verify-btn" aria-disabled="true" aria-describedby="vbar-status">Verify &amp; close</button>
+              </div>
+
+              <div class="verified-sheet" id="verified" tabindex="-1">
+                <svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><use href="#seal"/></svg>
+                <span class="ring" aria-hidden="true"></span>
+                <div><h4>On the record now</h4>
+                  <p class="sub" style="margin-top:var(--s-1)">Verified 12:14 PM by Maya Okafor, Riverside Restoration Crew</p></div>
+                <dl class="facts4">
+                  <div><dt>Hours added</dt><dd class="num">22.9</dd></div>
+                  <div><dt>Volunteers</dt><dd class="num">8</dd></div>
+                  <div><dt>Closed</dt><dd class="word">14 min after the event ended</dd></div>
+                </dl>
+                <p class="locked">Rows are locked. A later change needs a revoke and a reason, and the public page shows it.</p>
+                <div class="p-acts"><button class="btn quiet sm" type="button" data-goto="4">See Marisol’s record</button>
+                  <button class="btn quiet sm" type="button" id="verify-reset">Reset this step</button></div>
+              </div>
+              <p class="sr" id="verify-live" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 · The record -->
+        <div class="panel" id="step-5" role="tabpanel" aria-labelledby="tab-5" tabindex="-1">
+          <div class="panel-cap"><h3>The record lands on the volunteer’s phone</h3>
+            <p>No hours typed by anyone. Marisol gets a record with its own link to share.</p></div>
+          <div class="handoff">
+            <div class="mini-rec">
+              <div class="card">
+                <p class="code">SERVICE RECORD · SYC-RVR7-PLNT</p>
+                <h4 style="font-family:var(--display);font-size:var(--t-h3);color:var(--canopy);margin-top:var(--s-2)">Marisol Quintero</h4>
+                <p class="sub">Creek cleanup · Sat, Dec 12, 2026 · Berryessa Creek</p>
+                <p style="margin-top:var(--s-3)"><span class="num" style="font-size:var(--t-fig);color:var(--canopy)">3.0</span> <span class="sub">verified hours</span></p>
+              </div>
+              <p style="color:var(--b-text-2);font-size:var(--t-sm)">Under 18? The share button waits for a guardian’s OK.</p>
+            </div>
+            <div class="phone" role="group" aria-label="Marisol’s phone, My hours screen">
+              <div class="screen">
+                <span class="island" aria-hidden="true"></span>
+                <div class="sbar" aria-hidden="true"><span>12:15</span><svg width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><rect x=".75" y=".75" width="19.5" height="10.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="currentColor"/><rect x="21.5" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".5"/></svg></div>
+                <div class="pbody" id="my-hours">
+                  <p class="hello">My hours · Marisol</p>
+                  <div class="tot"><span class="num" id="my-total">41.5</span><span>verified hours</span></div>
+                  <p class="sec">Latest</p>
+                  <div class="rcard" id="new-rec">
+                    <div class="top"><span class="chip ok"><span class="dot"></span>Verified</span><span class="num">3.0</span></div>
+                    <b>Riverside Restoration Crew</b><span>Creek cleanup · Sat, Dec 12</span>
+                  </div>
+                  <div class="rcard pending" id="pend-rec" hidden>
+                    <div class="top"><span class="chip">Waiting</span><span class="num">3.0</span></div>
+                    <b>Riverside Restoration Crew</b><span>Captured from your scans. The coordinator hasn’t verified yet.</span>
+                  </div>
+                  <button class="pbtn" type="button" id="share-btn">Share this record</button>
+                  <p class="toast" id="share-toast" role="status"></p>
+                  <p class="sec">Earlier</p>
+                  <div class="rcard"><div class="top"><span class="chip ok"><span class="dot"></span>Verified</span><span class="num">2.5</span></div><b>Riverside Restoration Crew</b><span>Native plant nursery · Nov 21</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 · Anyone checks -->
+        <div class="panel" id="step-6" role="tabpanel" aria-labelledby="tab-6" tabindex="-1">
+          <div class="panel-cap"><h3>Anyone can check it</h3>
+            <p>A school, an employer, a scholarship committee. No account. The page says who vouches and who to call.</p></div>
+          <div class="app">
+            <form class="check-bar" id="check-form" role="search" aria-label="Check a record by code">
+              <label for="code">sycamore.live/v/</label>
+              <input class="input" id="code" value="SYC-RVR7-PLNT" autocomplete="off" spellcheck="false" aria-describedby="code-hint">
+              <button class="btn sm" type="submit">Check</button>
+            </form>
+            <div class="app-body">
+              <div class="tries" id="code-hint">Try:
+                <button type="button" data-code="SYC-RVR7-PLNT">The real one</button>
+                <button type="button" data-code="SYC-RVR7-PLMT">A typo</button>
+                <button type="button" data-code="SYC-RVR7-WTHD">A revoked record</button></div>
+              <div id="check-out" aria-live="polite">
+                <div class="banner ok" role="status"><span class="dot" aria-hidden="true"></span><span><b>Verified · issued by Riverside Restoration Crew</b>Confirmed when the organization closed the event on December 12, 2026.</span></div>
+                <article class="cert" style="margin-top:var(--s-4)" aria-labelledby="cert-name">
+                  <svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><use href="#seal"/></svg>
+                  <div><p class="k">Service record · SYC-RVR7-PLNT</p><h4 id="cert-name">Marisol Quintero</h4></div>
+                  <dl>
+                    <dt>Hours</dt><dd><span class="num">3.0</span></dd>
+                    <dt>Role</dt><dd>Volunteer, creek crew</dd>
+                    <dt>Event</dt><dd>Creek cleanup · Saturday, December 12, 2026 · Berryessa Creek, San José</dd>
+                  </dl>
+                  <div class="capt"><span>Captured from scans: 3 h 12 m · Attested: 3.0 h, the event window</span><span class="bar"><i style="width:100%"></i></span></div>
+                  <div class="sign"><b>Riverside Restoration Crew</b><span>Issuer · attested December 12, 2026, 12:14 PM</span></div>
+                </article>
+                <div class="card issuer" style="margin-top:var(--s-4)">
+                  <span class="orgtile" aria-hidden="true">RR</span>
+                  <div class="txt"><h4>Questions about this service?</h4>
+                    <p>Riverside Restoration Crew makes this statement, not SycaMore. Call or write to confirm any detail.</p>
+                    <div class="acts"><a class="btn quiet sm" href="tel:+14085550142">Call (408) 555-0142</a><a class="btn quiet sm" href="mailto:records@riversiderestoration.org">records@riversiderestoration.org</a></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOR VOLUNTEERS ════════════════════════════════════════════════════ -->
+<section id="volunteers" class="s" aria-labelledby="vol-h">
+  <div class="wrap vol">
+    <div class="vol-copy">
+      <div class="head">
+        <p class="eyebrow">For volunteers</p>
+        <h2 id="vol-h">Serve, scan out, and the hours are yours</h2>
+        <p>Free for volunteers. Nobody types hours or chases a signature: each event you scan into becomes a record you can share.</p>
+      </div>
+      <ul class="rules" aria-label="Rules for younger volunteers">
+        <li>Under 13 can’t join</li><li>A guardian approves sharing</li><li>Announcements only, no DMs</li>
+      </ul>
+      <form class="card form join" id="join" novalidate>
+        <h4>Join in thirty seconds</h4>
+        <div class="field"><label for="j-name">Your name</label><input class="input" id="j-name" autocomplete="name" value="Hana Kobayashi-Reyes"></div>
+        <div class="field"><label for="j-email">Email</label><input class="input" id="j-email" type="email" autocomplete="email" value="hana.kr@example.com"></div>
+        <div class="field"><label for="j-dob">Birth date</label><input class="input" id="j-dob" type="date" value="2010-04-18" aria-describedby="j-note"><span class="hint">Only your age band is kept, to apply the rules above.</span></div>
+        <div id="j-note" aria-live="polite">
+          <p class="note need"><b>You’re 16, so you can join.</b>Before you share a record, a parent or guardian approves it by email.</p>
+        </div>
+        <div class="field" id="j-guard-f"><label for="j-guard">Parent or guardian’s email</label><input class="input" id="j-guard" type="email" value="r.reyes@example.com"></div>
+        <button class="btn" type="submit" id="j-btn">Join</button>
+        <p class="err" id="j-err" role="alert"></p>
+      </form>
+    </div>
+
+    <div class="phone lift" role="group" aria-label="A volunteer’s My hours screen">
+      <div class="screen">
+        <span class="island" aria-hidden="true"></span>
+        <div class="sbar" aria-hidden="true"><span>9:41</span><svg width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><rect x=".75" y=".75" width="19.5" height="10.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.5" fill="currentColor"/><rect x="21.5" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".5"/></svg></div>
+        <div class="pbody">
+          <p class="hello">My hours · Marisol</p>
+          <div class="tot"><span class="num">41.5</span><span>verified hours · 18.0 this year</span></div>
+          <div class="badges"><span class="chip ok">25 hours</span><span class="chip ok">10 hours</span><span class="chip">50 hours: 8.5 to go</span></div>
+          <p class="sec">Records</p>
+          <div class="rcard"><div class="top"><span class="chip ok"><span class="dot"></span>Verified</span><span class="num">3.0</span></div><b>Riverside Restoration Crew</b><span>Creek cleanup · Dec 12</span></div>
+          <div class="rcard"><div class="top"><span class="chip ok"><span class="dot"></span>Verified</span><span class="num">2.5</span></div><b>Riverside Restoration Crew</b><span>Native plant nursery · Nov 21</span></div>
+          <div class="rcard"><div class="top"><span class="chip ok"><span class="dot"></span>Verified</span><span class="num">4.0</span></div><b>Second Harvest Pantry, Eastside</b><span>Saturday sort shift · Nov 7</span></div>
+          <div class="rcard pending"><div class="top"><span class="chip">Upcoming</span><span class="num">3.0</span></div><b>Riverside Restoration Crew</b><span>Shoreline bird count · Dec 19</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ COORDINATOR CRM ═══════════════════════════════════════════════════ -->
+<section id="crm" class="s" aria-labelledby="crm-h" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">For nonprofits</p>
+      <h2 id="crm-h">Every volunteer, with the hours to prove it</h2>
+      <p>Nobody is typed in. People appear after a verified event, so every number traces back to a check-in.</p>
+    </div>
+    <div class="app lift">
+      <div class="chrome" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="url">sycamore.live/org/volunteers</span></div>
+      <div class="crm" id="crm-app">
+        <div class="crm-list">
+          <div class="crm-top">
+            <div><h4>Volunteers</h4><span class="sub"><span id="crm-count">12</span> with verified hours · open a name for the full record</span></div>
+            <div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5" stroke-linecap="round"/></svg>
+              <label class="sr" for="crm-q">Search by name or email</label><input class="input" id="crm-q" type="search" placeholder="Search name or email"></div>
+          </div>
+          <div class="filters" role="group" aria-label="Filter volunteers" id="crm-filters">
+            <button type="button" aria-pressed="true" data-f="all">Everyone<span class="n">12</span></button>
+            <button type="button" aria-pressed="false" data-f="regular">Regulars<span class="n">6</span></button>
+            <button type="button" aria-pressed="false" data-f="once">Came once<span class="n">3</span></button>
+            <button type="button" aria-pressed="false" data-f="away">Away 30+ days<span class="n">2</span></button>
+          </div>
+          <div class="tablewrap" tabindex="0" role="region" aria-label="Volunteer list">
+            <table class="vtab">
+              <thead><tr>
+                <th scope="col" aria-sort="none" data-sort="name"><button type="button">Name<span class="mark" aria-hidden="true"></span></button></th>
+                <th scope="col" class="r" aria-sort="descending" data-sort="hours"><button type="button" data-on>Hours<span class="mark" aria-hidden="true">↓</span></button></th>
+                <th scope="col" class="last" aria-sort="none" data-sort="last"><button type="button">Last came<span class="mark" aria-hidden="true"></span></button></th>
+                <th scope="col">Status</th>
+              </tr></thead>
+              <tbody id="crm-body">
+                <tr><td class="name"><span class="open-row"><span class="av">MQ</span><span class="who"><b>Marisol Quintero</b><span>marisol.q@example.com</span></span></span></td><td class="r"><span class="num">41.5</span></td><td>Dec 12</td><td><span class="chip">Regular</span></td></tr>
+                <tr><td class="name"><span class="open-row"><span class="av">DR</span><span class="who"><b>Dev Ramaswamy</b><span>devr@example.com</span></span></span></td><td class="r"><span class="num">27.0</span></td><td>Dec 12</td><td><span class="chip need">Badge to sign</span></td></tr>
+                <tr><td class="name"><span class="open-row"><span class="av">BO</span><span class="who"><b>Bartholomew Okonkwo-Lindqvist</b><span>bart.okonkwo.lindqvist@example.org</span></span></span></td><td class="r"><span class="num">6.0</span></td><td>Oct 30</td><td><span class="chip">Away 41 days</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="empty" id="crm-empty" hidden><b>No one matches “<span id="crm-qecho"></span>”</b><span>Search covers names and emails. People appear after their first verified event.</span><button class="btn quiet sm" type="button" id="crm-clear">Clear search</button></div>
+          <p class="sr" id="crm-live" aria-live="polite"></p>
+        </div>
+        <aside class="profile" id="profile" hidden aria-labelledby="p-name" tabindex="-1"></aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TRUST ═════════════════════════════════════════════════════════════ -->
+<section id="trust" class="s" aria-labelledby="trust-h" style="background:var(--paper)">
+  <div class="wrap trust">
+    <div>
+      <div class="head" style="margin-bottom:var(--s-6)">
+                <h2 id="trust-h">Observed facts, signed by the organization</h2>
+        <p>No score and no ranking. A record holds what the scans saw, what the coordinator signed, and why anything changed.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>The organization signs</dt><dd>The coordinator attests. Volunteers never type hours.</dd></div>
+        <div><dt>Changes carry a reason</dt><dd>Every edited hour shows who changed it and why.</dd></div>
+        <div><dt>Locked once verified</dt><dd>A revoke shows in red on the public page.</dd></div>
+        <div><dt>No location stored</dt><dd>Check-in uses the QR, never GPS.</dd></div>
+        <div><dt>Your data, your call</dt><dd>Download everything, or delete your account, any time.</dd></div>
+      </dl>
+    </div>
+    <div class="card lift" style="align-self:start">
+      <p class="p-sec">Record history · Dev Ramaswamy · SYC-RVR7-DVRM</p>
+      <ol class="log">
+        <li><time>8:55 AM</time><span><b>Scanned in</b> at the sign-in table</span></li>
+        <li><time>—</time><span><b>No scan out</b><br><span class="chip need">Flagged at close</span></span></li>
+        <li><time>12:11 PM</time><span><b>Check-out set to 12:00 PM</b> by Maya Okafor, coordinator<br><span class="why">Reason: Phone died</span></span></li>
+        <li><time>12:14 PM</time><span><b>Verified and locked</b> · 3.0 hours attested<br><span class="chip ok">Verified</span></span></li>
+      </ol>
+      <p class="sub" style="margin-top:var(--s-4)">This history prints with the record and stays on its public page.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PRICING ═══════════════════════════════════════════════════════════ -->
+<section id="pricing" class="s" aria-labelledby="price-h">
+  <div class="wrap">
+    <div class="head">
+            <h2 id="price-h">Free for small&nbsp;organizations</h2>
+      <p>Volunteers never pay. Paid prices aren’t set yet, so they show as placeholders.</p>
+    </div>
+    <div class="plans">
+      <div class="plan main">
+        <div class="pl"><h3>Free</h3>
+        <div class="price"><span class="num">$0</span><span>up to [—] volunteers a year</span></div>
+        <p class="sub">For one coordinator running regular events.</p>
+        <a class="btn" href="#journey" data-goto="0">Start free</a></div>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#tick"/></svg>QR check-in and check-out</li>
+          <li><svg aria-hidden="true"><use href="#tick"/></svg>Two-minute verify with reasons</li>
+          <li><svg aria-hidden="true"><use href="#tick"/></svg>Public records anyone can check</li>
+          <li><svg aria-hidden="true"><use href="#tick"/></svg>Volunteer list and profiles</li>
+          <li><svg aria-hidden="true"><use href="#tick"/></svg>Under-18 guardian approvals</li>
+        </ul>
+      </div>
+      <div class="plan alt">
+        <h3>Growing</h3>
+        <div class="price"><span class="ph">[$—]</span><span>a month</span></div>
+        <p class="ph-note">Placeholder: price not decided</p>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#tick"/></svg>Everything in Free, plus</li>
+          <li><svg aria-hidden="true"><use href="#tick"/></svg>Funder reports</li>
+          <li><svg aria-hidden="true"><use href="#tick"/></svg>More coordinators</li>
+          <li><svg aria-hidden="true"><use href="#tick"/></svg>CSV export</li>
+        </ul>
+        <a class="btn quiet" href="#signin">Ask about Growing</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FAQ ═══════════════════════════════════════════════════════════════ -->
+<section id="faq" class="s" aria-labelledby="faq-h" style="padding-top:0">
+  <div class="wrap faq">
+    <div class="head"><h2 id="faq-h">Questions coordinators ask first</h2></div>
+    <div class="qs">
+      <details><summary>What does “verified” mean here?</summary>
+        <p>The organization closed the event and signed the hours. SycaMore recorded the scan times; it didn’t watch the work, and the record says so.</p></details>
+      <details><summary>Do volunteers need to download an app?</summary>
+        <p>No. They scan the QR with the phone camera and it opens in the browser. Adding it to the home screen is optional.</p></details>
+      <details><summary>What if someone forgets to scan out?</summary>
+        <p>The roster flags them when you close the event. Set the time with one tap and pick a reason; the record shows the change and who made it.</p></details>
+      <details><summary>Can teenagers use it?</summary>
+        <p>Yes, from 13. Under-18s need a guardian’s OK before sharing a record, and get announcements only, never direct messages. Under-13s can’t join.</p></details>
+      <details><summary>Can a record be taken back?</summary>
+        <p>Yes. The organization can revoke it with a reason, and the public link then says Revoked in red. A record never silently disappears.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CLOSING BAND ══════════════════════════════════════════════════════ -->
+<section class="close" aria-labelledby="close-h">
+  <div class="wrap inner">
+    <h2 id="close-h">Run your next event on SycaMore</h2>
+    <p>Set up takes a minute; the first verify takes two. Free for small organizations. No card to start.</p>
+    <div class="cta"><a class="btn" href="#journey" data-goto="0">Start free</a><a class="btn quiet" href="#step-6" data-goto="5">Check a record</a></div>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="row">
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#leaf"/></svg>SycaMore</a>
+      <nav aria-label="Footer">
+        <a href="#journey">Product</a><a href="#pricing">Pricing</a><a href="#step-6" data-goto="5">Check a record</a>
+        <a href="#trust">Trust</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#data">Your data</a>
+      </nav>
+    </div>
+    <p class="fine">Design mockup, December 2026. Demo data, made-up names; phone numbers use the fictional 555 range. © 2026 SycaMore.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  document.documentElement.classList.add('js');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ── stepper ─────────────────────────────────────────────────────────── */
+  const tabs = $$('.step-tab');
+  const panels = tabs.map(t => document.getElementById(t.getAttribute('href').slice(1)));
+  const nav = $('#stepper-nav'); nav.hidden = false;
+  const done = new Set();
+  let cur = 0, userMoved = false;
+  tabs.forEach((t, i) => {
+    t.setAttribute('role', 'tab');
+    t.setAttribute('aria-controls', panels[i].id);
+    t.parentElement.setAttribute('role', 'presentation');
+  });
+  function show(i, {focus = false, scroll = false} = {}) {
+    cur = Math.max(0, Math.min(tabs.length - 1, i));
+    tabs.forEach((t, k) => {
+      const on = k === cur;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      t.classList.toggle('is-done', done.has(k));
+      panels[k].hidden = !on;
+    });
+    $('#where').textContent = `Step ${cur + 1} of ${tabs.length}`;
+    $('#prev').disabled = cur === 0;
+    if (cur === 0) $('#prev').setAttribute('aria-disabled', 'true'); else $('#prev').removeAttribute('aria-disabled');
+    $('#next').textContent = cur === tabs.length - 1 ? 'Back to step 1' : 'Next step';
+    if (cur === 4) enterRecord();
+    if (focus) tabs[cur].focus();
+    if (userMoved && window.innerWidth < 1000) { const ol = tabs[cur].closest('ol'), li = tabs[cur].parentElement; ol.scrollTo({left: li.offsetLeft - (ol.clientWidth - li.offsetWidth) / 2, behavior: reduced.matches ? 'auto' : 'smooth'}); }
+    userMoved = true;
+    if (scroll) $('#journey').scrollIntoView({behavior: reduced.matches ? 'auto' : 'smooth'});
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', e => { e.preventDefault(); show(i); });
+    t.addEventListener('keydown', e => {
+      const k = e.key;
+      if (['ArrowDown', 'ArrowRight'].includes(k)) { e.preventDefault(); show(cur + 1, {focus: true}); }
+      else if (['ArrowUp', 'ArrowLeft'].includes(k)) { e.preventDefault(); show(cur - 1, {focus: true}); }
+      else if (k === 'Home') { e.preventDefault(); show(0, {focus: true}); }
+      else if (k === 'End') { e.preventDefault(); show(tabs.length - 1, {focus: true}); }
+    });
+  });
+  $('#prev').addEventListener('click', () => show(cur - 1));
+  $('#next').addEventListener('click', () => { done.add(cur); show(cur === tabs.length - 1 ? 0 : cur + 1); panels[cur].focus({preventScroll: true}); });
+  // links anywhere on the page that open a step
+  $$('[data-goto]').forEach(a => a.addEventListener('click', e => {
+    const i = +a.dataset.goto; e.preventDefault();
+    $$('details.menu').forEach(d => d.open = false);
+    if (a.closest('#step-4')) done.add(3);
+    show(i, {scroll: !a.closest('.stage')});
+  }));
+  const fromHash = () => { const m = location.hash.match(/^#step-(\d)$/); if (m) show(+m[1] - 1, {scroll: true}); };
+
+  /* ── 1 · set up ──────────────────────────────────────────────────────── */
+  const orgForm = $('#org-form'), orgDone = $('#org-done'), orgEmpty = $('#org-empty');
+  orgDone.hidden = true; orgEmpty.hidden = false;
+  const initials = s => s.split(/[\s-]+/).filter(w => /^[A-Za-z]/.test(w) && !/^(of|the|and)$/i.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '··';
+  $('#g-btn').addEventListener('click', () => {
+    $('#org-email').value = 'maya.okafor@riversiderestoration.org';
+    $('#email-hint').textContent = 'Google-confirmed. Your domain shows on public records.';
+  });
+  orgForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#org-name').value.trim();
+    const err = $('#org-err');
+    if (!name) {
+      err.textContent = 'Add your organization’s name. Volunteers see it on every record.';
+      $('#org-name').setAttribute('aria-invalid', 'true'); $('#org-name').focus(); return;
+    }
+    err.textContent = ''; $('#org-name').removeAttribute('aria-invalid');
+    $('#org-title').textContent = name;
+    $('#org-initials').textContent = initials(name);
+    $('#org-sub').textContent = `${$('#org-type').value} · 1 coordinator`;
+    orgEmpty.hidden = true; orgDone.hidden = false; done.add(0); tabs[0].classList.add('is-done');
+  });
+
+  /* ── 2 · paste → form ────────────────────────────────────────────────── */
+  const evIds = ['ev-title', 'ev-date', 'ev-place', 'ev-start', 'ev-end'];
+  const clearEv = () => evIds.forEach(id => { const f = $('#' + id); f.value = ''; f.classList.remove('imported'); $(`.tag[data-for="${id}"]`).hidden = true; });
+  clearEv();
+  const DAYS = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+  const TODAY = new Date(2026, 11, 10); // Thu, Dec 10, 2026
+  const fmtT = (h, m = 0) => { const pm = h >= 12; const hh = ((h + 11) % 12) + 1; return `${hh}:${String(m).padStart(2, '0')} ${pm ? 'PM' : 'AM'}`; };
+  function parse(txt) {
+    const out = {}; const t = txt.trim();
+    const dm = t.toLowerCase().match(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/);
+    if (dm) {
+      const want = DAYS.findIndex(d => d.startsWith(dm[1]));
+      const d = new Date(TODAY); let add = (want - d.getDay() + 7) % 7; if (add === 0) add = 7; d.setDate(d.getDate() + add);
+      out['ev-date'] = d.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'});
+    }
+    const tm = t.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*[–—\-to]+\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);
+    if (tm) {
+      let a = +tm[1], b = +tm[4];
+      const ap = (tm[3] || '').toLowerCase(), bp = (tm[6] || '').toLowerCase();
+      if (ap === 'pm' && a < 12) a += 12; if (!ap && a < 7) a += 12;
+      if (bp === 'pm' && b < 12) b += 12; if (!bp && b <= a % 12 && b < 12) b += 12; if (!bp && b < 7) b += 12; if (b === 24) b = 12;
+      out['ev-start'] = fmtT(a, +(tm[2] || 0)); out['ev-end'] = fmtT(b, +(tm[5] || 0));
+    }
+    const pm = t.match(/\bat\s+([A-Z][\w'’.\- ]+?)(?:[,.;]|$)/);
+    if (pm) out['ev-place'] = pm[1].trim();
+    let title = t;
+    if (tm) title = title.replace(tm[0], ' ');
+    if (dm) title = title.replace(new RegExp('\\b' + dm[0] + '\\b', 'i'), ' ');
+    if (pm) title = title.replace(pm[0], ' ');
+    title = title.replace(/\s+/g, ' ').replace(/^[\s,.\-–]+|[\s,.\-–]+$/g, '');
+    if (title) out['ev-title'] = title[0].toUpperCase() + title.slice(1);
+    return out;
+  }
+  $('#fill-btn').addEventListener('click', () => {
+    clearEv(); $('#ev-saved').textContent = '';
+    const got = parse($('#paste').value);
+    const err = $('#fill-err');
+    if (!got['ev-date'] && !got['ev-start']) err.textContent = 'Couldn’t find a day or a time. Add them to the text, or fill the form by hand.';
+    else err.textContent = '';
+    Object.entries(got).forEach(([id, v], i) => {
+      setTimeout(() => { const f = $('#' + id); f.value = v; f.classList.add('imported'); $(`.tag[data-for="${id}"]`).hidden = false; }, reduced.matches ? 0 : i * 60);
+    });
+  });
+  evIds.forEach(id => $('#' + id).addEventListener('input', e => { e.target.classList.remove('imported'); $(`.tag[data-for="${id}"]`).hidden = true; }));
+  $('#save-ev').addEventListener('click', () => {
+    const missing = ['ev-title', 'ev-date', 'ev-start'].filter(id => !$('#' + id).value.trim());
+    $('#ev-saved').textContent = missing.length ? `Needs a ${missing.map(id => $('label[for="' + id + '"]').firstChild.textContent.trim().toLowerCase()).join(', ')} before it can save.` : 'Saved. Your check-in QR is ready to print.';
+    if (!missing.length) done.add(1);
+  });
+
+  /* ── 3 · event day ───────────────────────────────────────────────────── */
+  const qrIn = $('#qr-in'), qrNew = $('#qr-new');
+  const sideTo = which => {
+    [qrIn, qrNew].forEach(b => { const on = b === which; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('#' + b.getAttribute('aria-controls')).hidden = !on; });
+  };
+  [qrIn, qrNew].forEach(b => {
+    b.addEventListener('click', () => sideTo(b));
+    b.addEventListener('keydown', e => { if (['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); const o = b === qrIn ? qrNew : qrIn; sideTo(o); o.focus(); } });
+  });
+  // The same eight people as the verify roster and the CRM; counts are events before today.
+  const POOL = [
+    ['Marisol Quintero', '11 events with you'], ['Dev Ramaswamy', '8 events with you'], ['Hana Kobayashi-Reyes', 'First time'],
+    ['Tomás Echeverría', '6 events with you'], ['Priya Raman', '3 events with you'], ['Jonah Feldstein', '8 events with you'],
+    ['Aaliyah Brooks', 'First time'], ['Wen Li Zhou', '2 events with you']
+  ];
+  const TIMES = ['8:52', '8:55', '8:57', '9:03', '9:05', '9:06', '9:11', '9:14'];
+  const roster = $('#roster'), rEmpty = $('#roster-empty'), scanBtn = $('#scan-btn');
+  let scanned = 0;
+  const ini = n => n.split(/[\s-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  function renderCount() {
+    $('#headcount').textContent = scanned;
+    rEmpty.hidden = scanned > 0; roster.hidden = scanned === 0;
+    const full = scanned >= POOL.length;
+    scanBtn.textContent = full ? 'No one else in line' : 'Simulate a scan';
+    full ? scanBtn.setAttribute('aria-disabled', 'true') : scanBtn.removeAttribute('aria-disabled');
+  }
+  function resetRoster() { roster.innerHTML = ''; scanned = 0; renderCount(); }
+  resetRoster();
+  scanBtn.addEventListener('click', () => {
+    if (scanned >= POOL.length) return;
+    $$('li.fresh', roster).forEach(li => li.classList.remove('fresh'));
+    const [name, meta] = POOL[scanned];
+    const li = document.createElement('li'); li.className = 'fresh';
+    li.innerHTML = `<span class="av">${ini(name)}</span><span class="who"><b></b><span></span></span><span class="t">${TIMES[scanned]} AM</span>`;
+    li.querySelector('b').textContent = name; li.querySelector('.who span').textContent = meta;
+    roster.prepend(li); scanned++; renderCount();
+    $('#roster-live').textContent = `${name} checked in. ${scanned} here.`;
+    if (scanned >= POOL.length) { done.add(2); $('#roster-live').textContent += ' Two people who signed up haven’t come.'; }
+  });
+  $('#scan-reset').addEventListener('click', () => { resetRoster(); $('#roster-live').textContent = 'Roster cleared. No one checked in.'; });
+
+  /* ── 4 · verify ──────────────────────────────────────────────────────── */
+  const fixRow = $('#fix-row'), fixBtn = $('#fix-btn'), apply = $('#fix-apply'), vBtn = $('#verify-btn');
+  let fixed = false, verified = false;
+  const vStatus = $('#vbar-status');
+  fixRow.hidden = true; $('#verified').hidden = true;
+  function setVerifyState() {
+    if (fixed) {
+      $('.vbar').classList.add('done'); $('.totals').hidden = true;
+    vStatus.innerHTML = '<span class="clear"><svg width="16" height="16" aria-hidden="true"><use href="#tick"/></svg>Nothing left to fix. Hours lock when you verify.</span>';
+      vBtn.removeAttribute('aria-disabled');
+    } else {
+      vStatus.innerHTML = '<button class="blocker" type="button" id="blocker-btn">1 to fix: Dev Ramaswamy has no check-out</button>';
+      vBtn.setAttribute('aria-disabled', 'true');
+      $('#blocker-btn').addEventListener('click', () => { (fixRow.hidden ? fixBtn : $('input[name="why"]', fixRow)).focus(); fixBtn.scrollIntoView({block: 'center', behavior: reduced.matches ? 'auto' : 'smooth'}); });
+    }
+  }
+  function openFix(open) {
+    fixRow.hidden = !open; fixBtn.setAttribute('aria-expanded', open);
+    if (open) $('input[name="why"]', fixRow).focus();
+  }
+  fixBtn.addEventListener('click', () => openFix(fixRow.hidden));
+  $('#fix-cancel').addEventListener('click', () => { openFix(false); fixBtn.focus(); });
+  fixRow.addEventListener('change', () => { apply.removeAttribute('aria-disabled'); $('#fix-hint').textContent = 'This reason goes on Dev’s record.'; });
+  apply.addEventListener('click', () => {
+    const r = $('input[name="why"]:checked', fixRow);
+    if (!r) { $('#fix-hint').textContent = 'Pick a reason first. It shows on the record.'; return; }
+    fixed = true; openFix(false);
+    $('#dev-row').classList.remove('flag');
+    $('#dev-out').textContent = '12:00 PM'; $('#dev-out-m').textContent = '12:00 PM';
+    $('#dev-hrs').textContent = '3.0';
+    $('#dev-note').textContent = `Out set by you · ${r.value}`; $('#dev-miss').hidden = true;
+    $('#dev-act').innerHTML = '<span class="chip">Edited</span>';
+    $('#vt-total').textContent = '22.9';
+    $('#verify-live').textContent = 'Dev’s check-out set to 12:00 PM. Nothing left to fix.';
+    setVerifyState(); vBtn.focus();
+  });
+  vBtn.addEventListener('click', () => {
+    if (!fixed) {
+      $('#verify-live').textContent = 'Verify is locked: fix Dev’s check-out first.';
+      $('#blocker-btn')?.focus(); return;
+    }
+    if (verified) return;
+    verified = true; done.add(3); tabs[3].classList.add('is-done');
+    vBtn.setAttribute('aria-disabled', 'true'); vBtn.hidden = true;
+    vStatus.innerHTML = '<span class="clear"><svg width="16" height="16" aria-hidden="true"><use href="#tick"/></svg>Closed and locked at 12:14 PM.</span>';
+    const sheet = $('#verified'); sheet.hidden = false;
+    sheet.classList.remove('stamped'); void sheet.offsetWidth; sheet.classList.add('stamped');
+    $('#verify-live').textContent = 'Event verified. 22.9 hours for 8 volunteers are on the record and the rows are locked.';
+    sheet.scrollIntoView({block: 'nearest', behavior: reduced.matches ? 'auto' : 'smooth'});
+    sheet.focus({preventScroll: true});
+  });
+  function resetVerify() {
+    fixed = false; verified = false; done.delete(3);
+    const dr = $('#dev-row'); dr.classList.add('flag');
+    $('#dev-out').textContent = '—'; $('#dev-out-m').textContent = '—'; $('#dev-hrs').textContent = '—'; $('#dev-note').textContent = ''; $('#dev-miss').hidden = false;
+    $('#dev-act').innerHTML = ''; $('#dev-act').append(...[Object.assign(document.createElement('span'), {className: 'chip need', textContent: 'No check-out'}), ' ', fixBtn]);
+    $$('input[name="why"]').forEach(i => i.checked = false); apply.setAttribute('aria-disabled', 'true'); $('#fix-hint').textContent = 'Pick a reason first.';
+    $('#vt-total').textContent = '19.9'; vBtn.hidden = false; vBtn.textContent = 'Verify & close'; $('.vbar').classList.remove('done'); $('.totals').hidden = false;
+    $('#verified').hidden = true; $('#verified').classList.remove('stamped');
+    setVerifyState();
+  }
+  $('#verify-reset').addEventListener('click', () => { resetVerify(); fixBtn.focus(); });
+  setVerifyState();
+
+  /* ── 5 · the record ──────────────────────────────────────────────────── */
+  function enterRecord() {
+    const ok = verified;
+    $('#new-rec').hidden = !ok; $('#pend-rec').hidden = ok;
+    $('#my-total').textContent = ok ? '41.5' : '38.5';
+    $('#share-btn').hidden = !ok; $('#share-toast').textContent = '';
+    if (ok && !reduced.matches) { const c = $('#new-rec'); c.classList.remove('arrive'); void c.offsetWidth; c.classList.add('arrive'); }
+    if (!ok && !$('#pend-go')) {
+      const b = document.createElement('button'); b.className = 'pbtn'; b.id = 'pend-go'; b.type = 'button'; b.textContent = 'Verify it in step 4';
+      b.addEventListener('click', () => show(3)); $('#pend-rec').after(b);
+    }
+    if ($('#pend-go')) $('#pend-go').hidden = ok;
+  }
+  $('#share-btn').addEventListener('click', () => {
+    const url = 'sycamore.live/v/SYC-RVR7-PLNT';
+    navigator.clipboard?.writeText('https://' + url).catch(() => {});
+    $('#share-toast').textContent = `Link copied: ${url}`;
+  });
+
+  /* ── 6 · anyone checks ───────────────────────────────────────────────── */
+  const out = $('#check-out'), codeIn = $('#code');
+  const goodHTML = out.innerHTML;
+  function check(raw) {
+    const c = raw.trim().toUpperCase().replace(/\s+/g, '');
+    codeIn.removeAttribute('aria-invalid');
+    if (!c) { out.innerHTML = '<div class="notfound"><h4>Type a code to check</h4><p>It’s the last part of the link the volunteer shared, like SYC-RVR7-PLNT.</p></div>'; codeIn.setAttribute('aria-invalid', 'true'); return; }
+    if (c === 'SYC-RVR7-PLNT') { out.innerHTML = goodHTML; return; }
+    if (c === 'SYC-RVR7-WTHD') {
+      out.innerHTML = `<div class="banner bad" role="status"><span class="dot" aria-hidden="true"></span><span><b>Revoked · Riverside Restoration Crew has withdrawn this record</b>It no longer counts as a record of service. Contact the organization for details.</span></div>
+      <article class="cert revoked" style="margin-top:var(--s-4)"><span class="revstamp" aria-hidden="true">REVOKED</span><div><p class="k">Service record · SYC-RVR7-WTHD</p><h4>Jonah Feldstein</h4></div>
+      <dl><dt>Hours</dt><dd><span class="num">2.0</span></dd><dt>Event</dt><dd>Trail mulch day · Saturday, October 3, 2026</dd><dt>Revoked</dt><dd>October 9, 2026 · “Logged at the wrong event”</dd></dl></article>`;
+      return;
+    }
+    codeIn.setAttribute('aria-invalid', 'true');
+    const shape = /^SYC-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c);
+    out.innerHTML = `<div class="notfound"><h4>No record with that code</h4><p>${shape ? 'The code is the right shape but doesn’t match a record. Check each letter with the volunteer; a 0 and an O look alike.' : 'Codes look like SYC-XXXX-XXXX. Check the link the volunteer sent.'}</p><p>Still stuck? Ask the organization that ran the event.</p></div>`;
+  }
+  $('#check-form').addEventListener('submit', e => { e.preventDefault(); check(codeIn.value); });
+  $$('.tries button').forEach(b => b.addEventListener('click', () => { codeIn.value = b.dataset.code; check(b.dataset.code); }));
+
+  /* ── volunteers: join ────────────────────────────────────────────────── */
+  const dob = $('#j-dob'), note = $('#j-note'), gF = $('#j-guard-f'), jBtn = $('#j-btn');
+  const ageOf = v => { if (!v) return null; const d = new Date(v + 'T12:00'); let a = TODAY.getFullYear() - d.getFullYear(); const m = TODAY.getMonth() - d.getMonth(); if (m < 0 || (m === 0 && TODAY.getDate() < d.getDate())) a--; return a; };
+  function ageCheck() {
+    const a = ageOf(dob.value);
+    gF.hidden = true; jBtn.removeAttribute('aria-disabled');
+    if (a === null || isNaN(a)) { note.innerHTML = ''; return; }
+    if (a < 0 || a > 110) { note.innerHTML = '<p class="note bad"><b>That date doesn’t look right.</b>Check the year.</p>'; jBtn.setAttribute('aria-disabled', 'true'); return; }
+    if (a < 13) { note.innerHTML = '<p class="note bad"><b>SycaMore is for people 13 and older.</b>Your organization can sign you in on its paper sheet instead.</p>'; jBtn.setAttribute('aria-disabled', 'true'); return; }
+    if (a < 18) { note.innerHTML = `<p class="note need"><b>You’re ${a}, so you can join.</b>Before you share a record, a parent or guardian approves it by email.</p>`; gF.hidden = false; return; }
+    note.innerHTML = '';
+  }
+  dob.addEventListener('input', ageCheck); ageCheck();
+  $('#join').addEventListener('submit', e => {
+    e.preventDefault();
+    const err = $('#j-err'); err.textContent = '';
+    if (jBtn.getAttribute('aria-disabled') === 'true') { err.textContent = 'This birth date can’t join. Ask the coordinator about the paper sheet.'; return; }
+    const miss = [['j-name', 'your name'], ['j-email', 'an email'], ['j-dob', 'a birth date']].filter(([id]) => !$('#' + id).value.trim());
+    if (!gF.hidden && !$('#j-guard').value.trim()) miss.push(['j-guard', 'a guardian’s email']);
+    if (miss.length) { err.textContent = `Add ${miss.map(m => m[1]).join(' and ')}.`; $('#' + miss[0][0]).focus(); return; }
+    const first = $('#j-name').value.trim().split(' ')[0];
+    note.innerHTML = `<p class="note ok"><b>You’re in, ${first.replace(/[<>&]/g, '')}.</b>${gF.hidden ? 'Scan the QR at your next event and the hours land here.' : 'We emailed your guardian. You can scan in now; sharing opens once they approve.'}</p>`;
+  });
+
+  /* ── CRM ─────────────────────────────────────────────────────────────── */
+  const D = (m, d) => new Date(2026, m - 1, d);
+  const V = [
+    {n: 'Marisol Quintero', e: 'marisol.q@example.com', h: 41.5, y: 18.0, ev: 12, last: D(12, 12), s: 'regular', since: 'Mar 2025', mo: [3, 2.5, 0, 4, 2.5, 3], led: [['Creek cleanup', 'Dec 12', 3.0], ['Native plant nursery', 'Nov 21', 2.5], ['Trail mulch day', 'Oct 3', 4.0]], b: [['25 hours', 'signed'], ['10 hours', 'signed']]},
+    {n: 'Dev Ramaswamy', e: 'devr@example.com', h: 27.0, y: 27.0, ev: 9, last: D(12, 12), s: 'badge', since: 'Feb 2026', mo: [4, 3, 6, 3, 5, 3], led: [['Creek cleanup', 'Dec 12', 3.0], ['Shoreline bird count', 'Nov 14', 5.0], ['Native plant nursery', 'Oct 24', 3.0]], b: [['25 hours', 'sign'], ['10 hours', 'signed']]},
+    {n: 'Hana Kobayashi-Reyes', e: 'hana.kr@example.com', h: 3.0, y: 3.0, ev: 1, last: D(12, 12), s: 'once', since: 'Dec 2026', mo: [0, 0, 0, 0, 0, 3], led: [['Creek cleanup', 'Dec 12', 3.0]], b: [], minor: true},
+    {n: 'Tomás Echeverría', e: 'tomas.e@example.com', h: 22.5, y: 14.0, ev: 7, last: D(12, 12), s: 'regular', since: 'Jun 2025', mo: [2, 3, 0, 3, 3, 3], led: [['Creek cleanup', 'Dec 12', 3.0], ['Native plant nursery', 'Nov 21', 3.0]], b: [['10 hours', 'signed']]},
+    {n: 'Priya Raman', e: 'priya.raman@example.com', h: 11.4, y: 11.4, ev: 4, last: D(12, 12), s: 'regular', since: 'Sep 2026', mo: [0, 0, 3, 3, 3, 2.4], led: [['Creek cleanup', 'Dec 12', 2.4], ['Native plant nursery', 'Nov 21', 3.0], ['Trail mulch day', 'Oct 3', 3.0]], b: []},
+    {n: 'Jonah Feldstein', e: 'jfeld@example.com', h: 30.9, y: 19.9, ev: 9, last: D(12, 12), s: 'badge', since: 'Jan 2025', mo: [4, 0, 4, 2, 4, 2.9], led: [['Creek cleanup', 'Dec 12', 2.9], ['Shoreline bird count', 'Nov 14', 4.0]], b: [['25 hours', 'sign'], ['10 hours', 'signed']]},
+    {n: 'Aaliyah Brooks', e: 'aaliyah.b@example.com', h: 2.8, y: 2.8, ev: 1, last: D(12, 12), s: 'once', since: 'Dec 2026', mo: [0, 0, 0, 0, 0, 2.8], led: [['Creek cleanup', 'Dec 12', 2.8]], b: []},
+    {n: 'Wen Li Zhou', e: 'wenli.zhou@example.com', h: 8.8, y: 8.8, ev: 3, last: D(12, 12), s: 'regular', since: 'Sep 2026', mo: [0, 0, 3, 3, 0, 2.8], led: [['Creek cleanup', 'Dec 12', 2.8], ['Trail mulch day', 'Oct 3', 3.0]], b: []},
+    {n: 'Bartholomew Okonkwo-Lindqvist', e: 'bart.okonkwo.lindqvist@example.org', h: 16.0, y: 9.0, ev: 5, last: D(10, 30), s: 'away', since: 'Apr 2025', mo: [3, 0, 0, 6, 0, 0], led: [['Pumpkin compost drop', 'Oct 30', 3.0], ['Trail mulch day', 'Oct 3', 3.0]], b: [['10 hours', 'signed']]},
+    {n: 'Sofia Petrakis', e: 'sofia.petrakis@example.com', h: 2.5, y: 2.5, ev: 1, last: D(11, 21), s: 'once', since: 'Nov 2026', mo: [0, 0, 0, 0, 2.5, 0], led: [['Native plant nursery', 'Nov 21', 2.5]], b: []},
+    {n: 'Kai Nakamura', e: 'kai.n@example.com', h: 19.5, y: 7.5, ev: 6, last: D(10, 24), s: 'away', since: 'May 2025', mo: [2.5, 0, 0, 5, 0, 0], led: [['Native plant nursery', 'Oct 24', 3.0], ['Trail mulch day', 'Oct 3', 2.0]], b: [['10 hours', 'signed']]},
+    {n: 'Imani Wallace', e: 'imani.w@example.com', h: 36.0, y: 21.0, ev: 11, last: D(11, 21), s: 'regular', since: 'Nov 2024', mo: [3, 3, 0, 3, 6, 0], led: [['Native plant nursery', 'Nov 21', 3.0], ['Shoreline bird count', 'Nov 14', 3.0]], b: [['25 hours', 'signed'], ['10 hours', 'signed']]},
+  ];
+  const DAY = 864e5;
+  const chipOf = v => v.s === 'badge' ? ['need', 'Badge to sign'] : v.s === 'away' ? ['', `Away ${Math.round((TODAY - v.last) / DAY)} days`] : v.s === 'once' ? ['', 'Came once'] : ['', 'Regular'];
+  const fmtD = d => d.toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  let sortKey = 'hours', dir = -1, filter = 'all', q = '', openIdx = -1;
+  const body = $('#crm-body'), prof = $('#profile'), crm = $('#crm-app');
+  const FIRST = {name: 1, hours: -1, last: -1};
+  function rows() {
+    let list = V.map((v, i) => ({...v, i})).filter(v => filter === 'all' || (filter === 'regular' ? (v.s === 'regular' || v.s === 'badge') : v.s === filter));
+    if (q) list = list.filter(v => (v.n + ' ' + v.e).toLowerCase().includes(q));
+    list.sort((a, b) => {
+      const by = sortKey === 'name' ? a.n.localeCompare(b.n) : sortKey === 'hours' ? a.h - b.h : a.last - b.last;
+      return by * dir || a.n.localeCompare(b.n);
+    });
+    return list;
+  }
+  function renderCRM(announce) {
+    const list = rows();
+    body.innerHTML = list.map(v => {
+      const [tone, label] = chipOf(v);
+      return `<tr data-i="${v.i}"${v.i === openIdx ? ' aria-current="true"' : ''}><td class="name"><button class="open-row" type="button" aria-label="Open ${esc(v.n)}’s record"><span class="av">${ini(v.n)}</span><span class="who"><b>${esc(v.n)}</b><span class="em">${esc(v.e)}</span><span class="lc">Last came ${fmtD(v.last)}</span></span></button></td>
+        <td class="r"><span class="num">${v.h.toFixed(1)}</span></td><td class="last">${fmtD(v.last)}</td><td><span class="chip ${tone}">${label}</span></td></tr>`;
+    }).join('');
+    $('#crm-empty').hidden = list.length > 0;
+    $('.vtab').parentElement.hidden = list.length === 0;
+    $('#crm-qecho').textContent = q;
+    $$('.vtab th[data-sort]').forEach(th => {
+      const on = th.dataset.sort === sortKey, b = $('button', th);
+      th.setAttribute('aria-sort', on ? (dir === 1 ? 'ascending' : 'descending') : 'none');
+      on ? b.setAttribute('data-on', '') : b.removeAttribute('data-on');
+      $('.mark', th).textContent = on ? (dir === 1 ? '↑' : '↓') : '';
+    });
+    if (announce) $('#crm-live').textContent = announce + ` ${list.length} ${list.length === 1 ? 'person' : 'people'} shown.`;
+  }
+  $$('.vtab th[data-sort] button').forEach(b => b.addEventListener('click', () => {
+    const k = b.closest('th').dataset.sort;
+    if (k === sortKey) dir = -dir; else { sortKey = k; dir = FIRST[k]; }
+    renderCRM(`Sorted by ${b.firstChild.textContent.toLowerCase()}, ${dir === 1 ? 'ascending' : 'descending'}.`);
+  }));
+  $$('#crm-filters button').forEach(b => b.addEventListener('click', () => {
+    filter = b.dataset.f; $$('#crm-filters button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderCRM(`Showing ${b.firstChild.textContent.toLowerCase()}.`);
+  }));
+  let qt; $('#crm-q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { q = e.target.value.trim().toLowerCase(); renderCRM('Search updated.'); }, 120); });
+  $('#crm-clear').addEventListener('click', () => { $('#crm-q').value = ''; q = ''; renderCRM('Search cleared.'); $('#crm-q').focus(); });
+  body.addEventListener('click', e => { const tr = e.target.closest('tr[data-i]'); if (tr) openProfile(+tr.dataset.i); });
+  function openProfile(i) {
+    openIdx = i; const v = V[i];
+    const [tone, label] = chipOf(v); const max = Math.max(...v.mo, 1);
+    const months = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    prof.innerHTML = `
+      <div class="p-head"><span class="av">${ini(v.n)}</span><div style="min-width:0"><h5 id="p-name">${esc(v.n)}</h5><span style="display:block">${esc(v.e)}</span><span style="display:block">Since ${v.since}</span></div>
+        <button class="x" type="button" id="p-close" aria-label="Close ${esc(v.n)}’s record"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+      <div><span class="chip ${tone}">${label}</span>${v.minor ? ' <span class="chip">Under 18 · guardian approved</span>' : ''}</div>
+      <dl class="p-facts">
+        <div><dt>This year</dt><dd>${v.y.toFixed(1)}</dd></div><div><dt>Lifetime</dt><dd>${v.h.toFixed(1)}</dd></div>
+        <div><dt>Events with you</dt><dd>${v.ev}</dd></div><div><dt>Last came</dt><dd class="txt">${fmtD(v.last)}, 2026</dd></div>
+      </dl>
+      <div><p class="p-sec">Verified hours, July to December</p>
+        <div class="bars" role="img" aria-label="Verified hours, July to December: ${v.mo.map((h, k) => months[k] + ' ' + h).join(', ')}">
+        ${v.mo.map((h, k) => `<div><b class="bv">${h ? h : ''}</b><i class="${h ? '' : 'zero'}" style="height:${h ? Math.max(6, h / max * 64) : 3}px"></i><span>${months[k]}</span></div>`).join('')}</div></div>
+      <div><p class="p-sec">Events with you</p><ul class="ledger">
+        ${v.led.map(([t, d, h]) => `<li><span><b style="font-weight:600">${t}</b><span>${d}</span></span><span class="chip ok">Verified</span><span class="num">${h.toFixed(1)}</span></li>`).join('')}</ul></div>
+      <div><p class="p-sec">Badges</p>${v.b.length ? `<div class="badges">${v.b.map(([b, st]) => st === 'sign' ? `<span class="chip need">${b} · waiting for you</span>` : `<span class="chip ok">${b} · signed</span>`).join('')}</div>` : '<p class="sub" style="font-size:var(--t-sm);color:var(--ink-3)">None yet. The first one comes at 10 hours.</p>'}</div>
+      <div class="p-acts">${v.s === 'badge' ? '<button class="btn sm" type="button" id="p-sign">Sign the 25-hour badge</button>' : ''}<button class="btn quiet sm" type="button" id="p-thanks">${v.s === 'away' ? 'Invite back' : 'Say thanks'}</button></div>
+      <p class="sub" id="p-msg" role="status" style="font-size:var(--t-sm);color:var(--meadow-ink)"></p>`;
+    prof.hidden = false; crm.classList.add('open');
+    $$('tr[data-i]', body).forEach(tr => tr.toggleAttribute('aria-current', +tr.dataset.i === i) || tr.removeAttribute('aria-current'));
+    $$('tr[data-i]', body).forEach(tr => { if (+tr.dataset.i === i) tr.setAttribute('aria-current', 'true'); });
+    $('#p-close').addEventListener('click', closeProfile);
+    $('#p-thanks').addEventListener('click', () => { $('#p-msg').textContent = v.s === 'away' ? `An email to ${v.n.split(' ')[0]} with your next event is ready to send.` : `A two-line thank-you to ${v.n.split(' ')[0]} is ready to send.`; });
+    $('#p-sign')?.addEventListener('click', () => { v.s = 'regular'; v.b = v.b.map(([b]) => [b, 'signed']); renderCRM(`${v.n}’s badge signed.`); openProfile(i); $('#p-msg').textContent = 'Signed. It shows on their phone now.'; });
+    prof.focus({preventScroll: true});
+    if (window.innerWidth < 1000) prof.scrollIntoView({block: 'start', behavior: reduced.matches ? 'auto' : 'smooth'});
+  }
+  function closeProfile() {
+    const i = openIdx; openIdx = -1; prof.hidden = true; crm.classList.remove('open'); renderCRM();
+    $(`tr[data-i="${i}"] .open-row`, body)?.focus();
+  }
+  prof.addEventListener('keydown', e => { if (e.key === 'Escape') closeProfile(); });
+  renderCRM();
+
+  /* start */
+  show(0);
+  fromHash();
+  addEventListener('hashchange', fromHash);
+})();
+</script>
+</body>
+</html>

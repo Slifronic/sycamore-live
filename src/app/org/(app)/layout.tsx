@@ -30,6 +30,8 @@ export default async function OrgShell({ children }: LayoutProps<'/org'>) {
   const [ins, inboxUnread, chatUnread, account] = await Promise.all([loadOrgInsights(org.id), unreadCount(org.id), orgChatUnread(org.id), currentAccount()]);
   // A Google sign-in shows the person signed in; a PIN session shows the org's coordinator.
   const myName = account?.name ?? org.coordinator_name;
+  // Only the owner's session is sent the PIN (the account menu shows it, masked).
+  const isOwner = account?.role === 'owner';
   const course = courseProgress(org.course);
   const now = requestNow();
 
@@ -61,7 +63,7 @@ export default async function OrgShell({ children }: LayoutProps<'/org'>) {
         </a>
         <OrgTopBar
           org={{ name: org.name, initials: initials(org.name), kind: org.kind === 'school' ? 'School' : 'Nonprofit' }}
-          me={{ name: myName, first: myName.split(' ')[0]!, initials: initials(myName), pin: org.pin_enabled ? org.coordinator_pin : null }}
+          me={{ name: myName, first: myName.split(' ')[0]!, initials: initials(myName), pin: isOwner && org.pin_enabled ? org.coordinator_pin : null }}
           greeting={greeting}
           waiting={waiting}
           waitingCount={ins.totals.awaiting}

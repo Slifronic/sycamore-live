@@ -1,15 +1,18 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { setVolunteerCookie } from '@/lib/vol-session';
-import { join } from '@/lib/vol-data';
+import { ExistingEmailError, join } from '@/lib/vol-data';
+import { sendVolunteerCode } from '@/lib/accounts';
 import { ageOn } from '@/lib/walkin';
 import { volError } from '../_respond';
 import { acceptTerms } from '../_account';
 import { clearPending, readPending } from '@/lib/accounts';
 import { limitByIp, RateLimitError } from '@/lib/rate-limit';
 
-// Contract: POST { name, email, date_of_birth } → { volunteer, is_minor } and starts a volunteer session.
-// 403 under 13 (nothing stored). 409 { signin: true } for an email that already has an
-// account: those sign in at /signin (Google or an emailed code), never with a birth date.
+// Contract: POST { name, email, date_of_birth } → 201 { check_email: false, volunteer, is_minor, is_new }
+// and starts a volunteer session. 403 under 13 (nothing stored).
+// An email that already has an account gets 201 { check_email: true, volunteer: null, is_minor: null,
+// is_new: false } and no session: a sign-in code is emailed to it after the response (after()), and
+// the form says "check your email". Nothing else about the answer depends on whether the account exists.
 // Volunteer addition: `accept_terms: true` is required ("I agree to the Terms and
 // Privacy Policy"), and 13 to 17 also need `guardian_ok: true` ("and a parent or
 // guardian knows I'm using SycaMore"). The times are kept as terms_accepted_at
@@ -42,11 +45,18 @@ export async function POST(req: Request) {
     await acceptTerms(volunteer.id, { guardian: volunteer.is_minor && body.guardian_ok === true });
     await setVolunteerCookie(volunteer.id);
     return NextResponse.json(
-      { volunteer: { id: volunteer.id, name: volunteer.name, email: volunteer.email }, is_minor: volunteer.is_minor, is_new },
-      { status: is_new ? 201 : 200 },
+      { check_email: false, volunteer: { id: volunteer.id, name: volunteer.name, email: volunteer.email }, is_minor: volunteer.is_minor, is_new },
+      { status: 201 },
     );
   } catch (e) {
     if (e instanceof RateLimitError) return NextResponse.json({ error: e.message }, { status: 429 });
+    if (e instanceof ExistingEmailError) {
+      const email = String(body.email ?? '').trim().toLowerCase();
+      // Sent after the response, so the timing is close to a new sign-up's. Failures are
+      // swallowed: a rate limit or a mail error must not change the answer.
+      after(() => sendVolunteerCode(email).catch(() => undefined));
+      return NextResponse.json({ check_email: true, volunteer: null, is_minor: null, is_new: false }, { status: 201 });
+    }
     return volError(e);
   }
 }

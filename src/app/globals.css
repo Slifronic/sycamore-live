@@ -224,7 +224,7 @@ table.t tr:last-child td { border-bottom: 0; }
 table.t tbody tr:hover td { background: var(--hover); }
 table.t .r { text-align: right; }
 /* Newly checked-in rows get a still marker, not an animation: the check-in path never moves. */
-table.t tr.fresh td:first-child { box-shadow: inset 3px 0 0 var(--sap); }
+table.t tr.fresh td { background: var(--verified-soft); }
 
 .avatar { width: 32px; height: 32px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--primary-soft); color: var(--canopy); font-weight: 700; font-size: 12px; flex: none; }
 

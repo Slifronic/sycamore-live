@@ -123,12 +123,29 @@ export type WalkinResult = {
 
 type Vol = { id: string; name: string; date_of_birth: Date; google_sub: string | null; email_verified_at?: Date | null };
 
-export async function walkInCheckIn(token: string, who: WalkinWho): Promise<WalkinResult & { event: EventRow; org: Org }> {
+const LINK_GONE = 'This sign-up link isn’t valid any more. Ask the coordinator for the current QR code.';
+
+/**
+ * The link and the event's state, checked before anything about a person is
+ * looked up. Throws a WalkinError (404 unknown link, 410 closed) or returns the event and org.
+ */
+export async function assertWalkinOpen(token: string) {
   const found = await eventByWalkinToken(token);
-  if (!found) throw new WalkinError('This sign-up link isn’t valid any more. Ask the coordinator for the current QR code.', 404);
-  const { event, org } = found;
-  const state = walkinState(event);
-  if (state !== 'open') throw new WalkinError(STATE_MESSAGE[state](org.coordinator_name), 410);
+  if (!found) throw new WalkinError(LINK_GONE, 404);
+  const state = walkinState(found.event);
+  if (state !== 'open') throw new WalkinError(STATE_MESSAGE[state](found.org.coordinator_name), 410);
+  return found;
+}
+
+/**
+ * The message for every way an email sign-up can't be matched to a record:
+ * a different birth date, a Google-linked account, anything else. One text
+ * for all of them, so the answer doesn't show whether the email has an account.
+ */
+export const EMAIL_MISMATCH = 'That email can’t be used to sign up here. Sign in with it, or ask the coordinator to add you by name.';
+
+export async function walkInCheckIn(token: string, who: WalkinWho): Promise<WalkinResult & { event: EventRow; org: Org }> {
+  const { event, org } = await assertWalkinOpen(token);
 
   // Find or create the volunteer. An existing account is never overwritten.
   let vol: Vol | undefined;
@@ -157,15 +174,11 @@ export async function walkInCheckIn(token: string, who: WalkinWho): Promise<Walk
     } else {
       // An existing email is checked in only with the birth date it signed up
       // with, and is never signed in here (see sign_in): opening the account
-      // takes Google or an emailed code.
+      // takes Google or an emailed code. A wrong birth date gets the same
+      // answer as any other mismatch, so this can't tell who has an account.
       [vol] = (await sql`select id, name, date_of_birth, google_sub from volunteer where email = ${email}`) as unknown as Vol[];
       if (vol && isoDay(vol.date_of_birth) !== checkBirthDate(who.date_of_birth)) {
-        throw new WalkinError(
-          vol.google_sub
-            ? 'That email is already signed up with Google. Tap “Continue with Google” instead.'
-            : 'That email is already signed up, with a different date of birth. Check it, or ask the coordinator to add you by name.',
-          409,
-        );
+        throw new WalkinError(EMAIL_MISMATCH, 409);
       }
     }
     if (!vol) {

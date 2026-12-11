@@ -9,6 +9,21 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <form action={action} className="stack">
       {next !== '/org' && <input type="hidden" name="next" value={next} />}
+      <label htmlFor="org-email" className="small" style={{ fontWeight: 600 }}>Organization email</label>
+      <input
+        id="org-email"
+        name="email"
+        type="email"
+        className={`input ${s.email}`}
+        autoComplete="email"
+        autoFocus
+        inputMode="email"
+        autoCapitalize="none"
+        spellCheck={false}
+        maxLength={200}
+        required
+      />
+      <span className="hint">The organization’s contact email, or a coordinator’s.</span>
       <label htmlFor="pin" className="small" style={{ fontWeight: 600 }}>PIN</label>
       <input
         id="pin"
@@ -18,7 +33,6 @@ export function LoginForm({ next }: { next: string }) {
         autoComplete="one-time-code"
         maxLength={6}
         pattern="[0-9]{6}"
-        autoFocus
         required
       />
       {state?.error && <p className="notice notice-red">{state.error}</p>}

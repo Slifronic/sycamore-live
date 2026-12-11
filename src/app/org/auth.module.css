@@ -2,6 +2,7 @@
 .box { width: 100%; max-width: 520px; display: grid; gap: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 28px; box-shadow: var(--shadow); }
 .back { font-size: 13px; font-weight: 600; color: var(--ink-3); text-decoration: none; gap: 2px; }
 .back:hover { color: var(--ink); }
+.email { font-size: 16px; }
 .pin { font-size: 28px; letter-spacing: 0.4em; text-align: center; height: 60px; font-variant-numeric: tabular-nums; }
 /* Big tap targets: the back link, the set-up link and the org-type choice. */
 .back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; margin: -8px 0 -8px -4px; justify-self: start; }

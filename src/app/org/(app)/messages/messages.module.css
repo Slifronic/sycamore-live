@@ -52,7 +52,7 @@
   transition: background 160ms var(--ease);
 }
 .thread:hover { background: var(--hover); }
-.thread[aria-current='page'] { background: var(--primary-soft); box-shadow: inset 3px 0 0 var(--primary); }
+.thread[aria-current='page'] { background: var(--primary-soft); }
 .thread .avatar { width: 36px; height: 36px; }
 .tName { font-weight: 700; font-size: 14px; display: flex; gap: 6px; align-items: center; min-width: 0; }
 .tName span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -126,7 +126,7 @@
 .bList > li + li { border-top: 1px solid var(--rule-soft); }
 .bRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 12px 32px; align-items: center; padding: 14px 20px; text-decoration: none; color: inherit; }
 .bRow:hover { background: var(--hover); }
-.bRow[aria-current='true'] { background: var(--primary-soft); box-shadow: inset 3px 0 0 var(--sap); }
+.bRow[aria-current='true'] { background: var(--primary-soft); }
 .bText { display: grid; gap: 2px; min-width: 0; }
 .bText strong { font-size: 14.5px; }
 .bMeta { font-size: 12.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

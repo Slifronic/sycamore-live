@@ -118,15 +118,23 @@ export async function coordinatorFromGoogle(g: GoogleIdentity, next: string): Pr
 
 /**
  * "Link Google" from a PIN session: the Google account joins the org it is
- * signed in to, as owner if the org has none yet, and the session moves to it.
+ * signed in to. It becomes the owner only when the org has no owner yet and the
+ * verified Google email is the organization's contact email (case-insensitive).
+ * Anyone else joins as a coordinator, so a PIN holder who links their own Google
+ * account can't take over an organization that has no owner.
  */
 export async function linkGoogleToOrg(g: GoogleIdentity): Promise<string> {
   const s = await readSession('org');
   if (!s?.org_id) throw new AuthError('Sign in to your organization first, then link Google.');
   const accountId = await upsertAccount(g);
-  const [{ owners }] = (await sql`select count(*)::int as owners from org_member where org_id = ${s.org_id} and role = 'owner'`) as unknown as { owners: number }[];
+  const [org] = (await sql`
+    select o.contact_email,
+           (select count(*)::int from org_member m where m.org_id = o.id and m.role = 'owner') as owners
+    from org o where o.id = ${s.org_id}`) as unknown as { contact_email: string; owners: number }[];
+  const isContact = !!org && org.contact_email.trim().toLowerCase() === g.email.trim().toLowerCase();
+  const role = !org || org.owners > 0 || !isContact ? 'coordinator' : 'owner';
   await sql`
-    insert into org_member (org_id, account_id, role) values (${s.org_id}, ${accountId}, ${owners ? 'coordinator' : 'owner'})
+    insert into org_member (org_id, account_id, role) values (${s.org_id}, ${accountId}, ${role})
     on conflict do nothing`;
   await startSession('org', { org_id: s.org_id, account_id: accountId });
   return '/org/settings?linked=1';
@@ -142,6 +150,8 @@ export async function sendVolunteerCode(rawEmail: string) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) throw new AuthError('That email doesn’t look right.');
   await limitByIp('email-code', 10, 3600);
   await limit(`email-code:to:${email}`, 4, 900);
+  // A daily cap per address, counted before the lookup so it says nothing about who has an account.
+  await limit(`email-code:day:${email}`, 12, 86_400);
   const [v] = await sql`select id from volunteer where email = ${email}`;
   // Same answer either way, so the form can't be used to test who has an account.
   if (!v) return;
@@ -173,6 +183,8 @@ export async function verifyVolunteerCode(rawEmail: string, rawCode: string): Pr
   const email = rawEmail.trim().toLowerCase();
   const code = rawCode.replace(/\D/g, '');
   await limitByIp('email-verify', 30, 3600);
+  // Across every code sent to this address, not only the newest one.
+  await limit(`email-verify:${email}`, 10, 3600);
   const [c] = (await sql`
     select id, code_hash, attempts from email_code
     where email = ${email} and used_at is null and expires_at > now()

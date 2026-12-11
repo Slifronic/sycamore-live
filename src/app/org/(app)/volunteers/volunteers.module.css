@@ -1,70 +1,125 @@
 .bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
 .tiles { max-width: 100%; }
 .tileNum { font-size: 24px; }
-.tileLabel { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
-.search { position: relative; display: flex; align-items: center; }
-.search > svg { position: absolute; left: 12px; color: var(--ink-3); pointer-events: none; }
-.search input { height: 40px; width: 240px; padding-left: 36px; }
+.tileLabel { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+/* Search sits right above the Name column, where the eye already is. */
+.tools { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: -4px; }
+.search { position: relative; display: flex; align-items: center; width: min(100%, 440px); }
+.search > svg { position: absolute; left: 14px; color: var(--ink-3); pointer-events: none; }
+.search input { height: 44px; width: 100%; padding: 0 44px 0 40px; font-size: 16px; }
+.kbd { position: absolute; right: 12px; min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: 6px; font: 600 12px/1 var(--font-sans), system-ui, sans-serif; color: var(--ink-3); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+.search input:focus ~ .kbd { display: none; }
+.legend { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-3); }
+.legend .strip i { width: 12px; height: 12px; }
+.plain { font-size: 14px; color: var(--ink-3); white-space: nowrap; }
+.phoneLast, .phoneChev { display: none; }
 .tableCard { overflow-x: auto; position: relative; }
-.invited td { background: var(--amber-soft); }
-.standout { font-size: 12px; font-weight: 600; color: var(--gold); white-space: nowrap; }
-.small { height: 20px; font-size: 11px; padding: 0 8px; }
+.small { height: 24px; font-size: 12px; padding: 0 10px; }
 
-/* Desk rows: who · last six events · hours · last came · actions on hover. */
-.table td { vertical-align: middle; }
-.who { width: 40%; }
-/* Desk: the five columns share the full width (no dead band on the right);
-   the hover actions stay right-aligned in their own column. */
-@media (min-width: 721px) {
-  .table { width: 100%; }
-  .table thead th:nth-child(1) { width: 34%; }
-  .table thead th:nth-child(2) { width: 20%; }
-  .table thead th:nth-child(3) { width: 12%; padding-right: 32px; }
-  .table thead th:nth-child(4) { width: 18%; padding-left: 24px; }
-  .table thead th:nth-child(5) { width: 16%; }
-  .table tbody td:nth-child(3) { padding-right: 32px; }
-  .table tbody td:nth-child(4) { padding-left: 24px; }
-  .table td.who { width: 34%; }
-}
-.who, .whoText { min-width: 0; }
+/* One row height for everyone: avatar · name and role · status · hours · last came · strip · open. */
+.table { table-layout: fixed; }
+.table td { vertical-align: middle; height: 64px; }
+/* Fixed widths; Name is capped so Status sits next to it, the open column takes the rest. */
+.colWho { width: 380px; }
+.colStatus { width: 168px; }
+.colHours { width: 104px; }
+.colLast { width: 144px; }
+th.colLast, td.last { padding-left: 32px !important; }
+.stripCol { width: 136px; white-space: nowrap; }
+.colGo { width: auto; }
+.phoneOnly { display: none; }
+
+/* Sortable headers: the whole label is the link. */
+.sortLink { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: none; min-height: 32px; border-radius: 6px; }
+.sortLink:hover { color: var(--ink); }
+.sortLink[data-on] { color: var(--ink); }
+.sortMark { display: inline-block; width: 1ch; font-size: 13px; letter-spacing: 0; }
+:global(th.r) .sortLink { justify-content: flex-end; }
+
+.who { min-width: 0; }
 td.who { display: table-cell; }
-.who > :global(.avatar) { vertical-align: middle; margin-right: 10px; }
-.whoText { display: inline-grid; gap: 1px; vertical-align: middle; max-width: calc(100% - 46px); }
-.nameLine { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; min-width: 0; }
-.nameLine strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sub { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stripCol { white-space: nowrap; }
+.who > :global(.avatar) { vertical-align: middle; margin-right: 12px; }
+.whoText { display: inline-grid; gap: 2px; vertical-align: middle; max-width: calc(100% - 48px); min-width: 0; }
+.name { font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sub { font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* The whole row opens the record: the name link stretches over it; buttons sit above. */
+.linked { position: relative; cursor: pointer; }
+.linked .name::after { content: ''; position: absolute; inset: 0; }
+.linked .name:focus-visible { outline: none; }
+.linked:has(.name:focus-visible) td { background: var(--hover); }
+.linked:has(.name:focus-visible) td:first-child { outline: 2px solid var(--primary); outline-offset: -2px; }
+.actions :global(.btn), .phoneMenu { position: relative; z-index: 1; }
+
 .strip { display: inline-flex; gap: 4px; vertical-align: middle; }
-.strip i { width: 14px; height: 14px; border-radius: 4px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.strip i { width: 14px; height: 14px; border-radius: 4px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ink-3); }
 .strip i[data-on] { background: var(--sap); box-shadow: none; }
 .hours { white-space: nowrap; }
-.hours strong { font-size: 14px; }
-.hrs { font-size: 12.5px; color: var(--ink-3); }
+.hours strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+.hrs { font-size: 13px; color: var(--ink-3); }
 .events { display: block; font-size: 12px; color: var(--ink-3); }
 .last { white-space: nowrap; }
-.onceChip { margin-left: 8px; }
-.actionsCell { width: 1%; white-space: nowrap; text-align: right; }
-.actions { display: flex; gap: 6px; justify-content: flex-end; }
+.lastDate { display: block; font-size: 14px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.lastAgo { display: block; font-size: 12px; color: var(--ink-3); }
+.invited td { background: var(--amber-soft); }
+
+.actionsCell { white-space: nowrap; text-align: right; }
+.actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+.chev { color: var(--ink-3); flex: none; transition: transform var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out); }
+.linked:hover .chev { color: var(--ink); transform: translateX(2px); }
 .phoneMenu { display: none; }
 .rowMenu { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--ink-3); cursor: pointer; }
 .rowMenu:hover, .rowMenu[aria-expanded='true'] { background: var(--wash); color: var(--ink); }
-@media (hover: hover) and (min-width: 721px) {
-  .actions { opacity: 0; transition: opacity var(--dur-1) var(--ease-out); }
-  .table tbody tr:hover .actions, .table tbody tr:focus-within .actions, .invited .actions { opacity: 1; }
+
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.count { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pageLinks { display: inline-flex; align-items: center; gap: 4px; }
+.pageOf { font-size: 13px; color: var(--ink-2); padding: 0 8px; font-variant-numeric: tabular-nums; }
+.off { opacity: 0.4; pointer-events: none; }
+
+/* Narrow desks: drop the strip before anything gets squeezed. */
+@media (max-width: 1100px) and (min-width: 721px) {
+  .stripCol { display: none; }
+  .colStatus { width: 160px; }
+  .colGo { width: 64px; }
+  .actions :global(.btn) { display: none; }
+  .actions { display: none; }
+  .phoneMenu { display: inline-block; }
 }
 
-/* Phones: 64px rows (avatar · name and role · hours), actions behind ⋯. */
+/* Phones: two-line rows (name over status · hours), more behind ⋯. */
 @media (max-width: 720px) {
-  .search, .search input { width: 100%; }
+  .export { display: none; }
+  /* Narrower tiles so the next filter peeks past the edge: the strip reads as scrollable. */
+  .tiles :global(.seg-item) { padding: 8px 12px; }
+  .tileNum { font-size: 20px; }
+  .tileLabel { font-size: 12px; letter-spacing: 0.04em; }
+  /* Keep the help button beside the title instead of on a row of its own. */
+  .head { flex-wrap: nowrap; align-items: flex-start; }
+  .tools { order: 0; margin: 0; }
+  .bar { order: 1; }
+  .tableCard { order: 2; }
+  .search { width: 100%; }
+  .kbd, .legend { display: none; }
   .bar { align-items: stretch; }
+  .table { table-layout: auto; }
   .tableCard :global(table.t) thead { display: none; }
-  .tableCard :global(table.t) tr { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 0 8px; min-height: 64px; padding: 8px 4px 8px 14px; border-bottom: 1px solid var(--rule-soft); }
-  .tableCard :global(table.t) td { padding: 0; border: 0; }
+  .tableCard :global(table.t) tr { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; grid-template-areas: 'who hours menu' 'status hours menu'; align-items: center; gap: 4px 8px; min-height: 72px; padding: 12px 4px 12px 16px; border-bottom: 1px solid var(--rule-soft); }
+  .tableCard :global(table.t) td { padding: 0; border: 0; height: auto; }
   .tableCard :global(table.t) td[colspan] { grid-column: 1 / -1; }
-  .who { width: auto; display: flex !important; align-items: center; }
+  .who { grid-area: who; display: flex !important; align-items: center; }
+  .colStatus { grid-area: status; padding-left: 44px !important; }
+  .hours { grid-area: hours; }
+  .actionsCell { grid-area: menu; }
   .whoText { max-width: none; flex: 1; }
-  .nameLine { flex-wrap: nowrap; }
   .deskOnly, .stripCol, .last, .events { display: none !important; }
-  .actions { display: none; }
-  .phoneMenu { display: block; }
+  .actions, .phoneMenu { display: none !important; }
+  .phoneChev { display: block; color: var(--ink-3); justify-self: center; }
+  .phoneLast { display: block; font-size: 12px; color: var(--ink-3); text-align: right; font-weight: 500; }
+  .plain { font-size: 13px; }
+  .phoneOnly { display: inline; }
+  .colStatus[data-plain] { display: none !important; }
+  .tableCard :global(table.t) tr:has(td[data-plain]) { grid-template-areas: 'who hours menu'; min-height: 64px; }
+  .pager { padding: 12px; }
+  .pageOf { display: none; }
 }

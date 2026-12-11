@@ -92,7 +92,9 @@
 @media (max-width: 860px) {
   .top { flex-wrap: wrap; height: auto; min-height: 56px; padding: 8px 12px; row-gap: 8px; gap: 6px; }
   .tile { width: 36px; height: 36px; border-radius: 11px; font-size: 13px; }
-  .brandText { max-width: 34vw; }
+  /* The name gives way (ellipsis) so the actions stay on the first row. */
+  .brand { flex: 1 1 0; min-width: 0; }
+  .brandText { max-width: none; }
   .views { order: 5; flex-basis: 100%; margin: 0 -12px; padding: 0 12px 2px; overflow-x: auto; scrollbar-width: none; }
   .views::-webkit-scrollbar { display: none; }
   .views:not(:has(.configured, .slot > *)) { display: none; }

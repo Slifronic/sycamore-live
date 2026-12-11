@@ -19,9 +19,10 @@ export const metadata = {
 // required "I agree to the Terms and Privacy Policy" (13 to 17 also confirm a
 // parent or guardian knows). Under 13 is refused with nothing stored. Or "Join
 // with Google", which comes back here (?google=1) for the birth date and the
-// consent box, with the name and email from Google. An existing email is sent
-// to /signin. ?next= brings them back to
-// where they were (a QR check-in). On a phone the form is the whole screen.
+// consent box, with the name and email from Google. An existing email gets a
+// sign-in code by email instead of a session (the same message as a new one).
+// ?next= brings them back to where they were (a QR check-in). On a phone the
+// form is the whole screen.
 
 export default async function JoinPage({ searchParams }: PageProps<'/join'>) {
   const sp = await searchParams;

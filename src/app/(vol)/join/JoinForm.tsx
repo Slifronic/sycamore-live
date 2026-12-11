@@ -8,7 +8,7 @@ export function JoinForm({ next, google }: { next: string; google: { name: strin
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [signin, setSignin] = useState(false);
+  const [checkEmail, setCheckEmail] = useState(false);
   const [dob, setDob] = useState('');
   const [agreed, setAgreed] = useState(false);
 
@@ -30,7 +30,13 @@ export function JoinForm({ next, google }: { next: string; google: { name: strin
           const data = await res.json().catch(() => ({}));
           if (!res.ok) {
             setError(data.error ?? 'That didn’t go through. Try again.');
-            setSignin(!!data.signin);
+            setBusy(false);
+            return;
+          }
+          // An address with an account gets a sign-in code instead of a session; the page
+          // says the same thing whether or not the address has an account.
+          if (data.check_email) {
+            setCheckEmail(true);
             setBusy(false);
             return;
           }
@@ -68,15 +74,15 @@ export function JoinForm({ next, google }: { next: string; google: { name: strin
       {error && (
         <p className="notice notice-red" role="alert">
           {error}
-          {signin && (
-            <>
-              {' '}
-              <a href={next !== '/me' ? `/signin?next=${encodeURIComponent(next)}` : '/signin'}>Sign in</a>
-            </>
-          )}
         </p>
       )}
-      <button className="btn btn-primary btn-big" disabled={busy}>
+      {checkEmail && (
+        <p className="notice" role="status">
+          Check your email. If you already volunteer with SycaMore, a sign-in code is on its way. Enter it on the{' '}
+          <a href={next !== '/me' ? `/signin?next=${encodeURIComponent(next)}` : '/signin'}>sign-in page</a>.
+        </p>
+      )}
+      <button className="btn btn-primary btn-big" disabled={busy || checkEmail}>
         {busy ? 'One moment…' : 'Continue'}
       </button>
     </form>

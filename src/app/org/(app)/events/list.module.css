@@ -12,7 +12,7 @@
 }
 .segCount[data-tone='amber'] { background: var(--amber-soft); color: var(--amber); }
 
-.table tr[data-state='waiting'] td:first-child { box-shadow: inset 3px 0 0 var(--amber); }
+.table tr[data-state='waiting'] td { background: var(--amber-soft); }
 .eventCell { display: flex; gap: 12px; align-items: center; }
 .eventText { min-width: 0; display: grid; gap: 2px; }
 .title { font-weight: 700; color: var(--ink); text-decoration: none; }

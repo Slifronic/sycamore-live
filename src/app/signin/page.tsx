@@ -37,7 +37,7 @@ export default async function SignInPage({ searchParams }: PageProps<'/signin'>)
         {google ? (
           <details className={s.more}>
             <summary>Sign in with an organization PIN</summary>
-            <p className="small muted">For the demo organization, and organizations set up before Google sign-in.</p>
+            <p className="small muted">For the demo organization, and organizations set up before Google sign-in. Use the organization’s email with the PIN.</p>
             <LoginForm next={next} />
           </details>
         ) : (
@@ -52,7 +52,7 @@ export default async function SignInPage({ searchParams }: PageProps<'/signin'>)
           {isDemo() && (
             <>
               {' '}
-              Demo PIN: <strong>246810</strong>
+              Demo: <strong>sam@riverside.test</strong> and PIN <strong>246810</strong>
             </>
           )}
         </p>

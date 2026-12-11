@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { cookies } from 'next/headers';
-import { requireOrg } from '@/lib/session';
+import { currentAccount, requireOrg } from '@/lib/session';
 import { loadOrgInsights, weeklyTrend } from '@/lib/insights';
 import { courseProgress } from '@/lib/course';
 import { badgeByKey } from '@/lib/badges';
@@ -34,6 +34,9 @@ export default async function OrgHome({ searchParams }: PageProps<'/org'>) {
   const ins = await loadOrgInsights(org.id);
   const course = courseProgress(org.course);
   const welcome = (await searchParams).welcome === '1';
+  const account = await currentAccount();
+  // The PIN is for the owner. The one PIN session that gets it is the setup screen's, which only the person who just typed it sees.
+  const showPin = org.pin_enabled && (account?.role === 'owner' || (!account && welcome));
   const hideLesson = (await cookies()).get('sm-hide-lesson')?.value === '1';
   const now = requestNow();
 
@@ -94,7 +97,15 @@ export default async function OrgHome({ searchParams }: PageProps<'/org'>) {
             <p className={s.setup}>
               <Icon name="key" size={16} />
               <span>
-                You’re set up. Your sign-in PIN is <strong className="num">{org.coordinator_pin}</strong>; write it down. A practice event is ready to try.
+                You’re set up.{' '}
+                {showPin ? (
+                  <>
+                    Your sign-in PIN is <strong className="num">{org.coordinator_pin}</strong>; write it down.
+                  </>
+                ) : (
+                  'Ask your owner for the sign-in PIN.'
+                )}{' '}
+                A practice event is ready to try.
               </span>
             </p>
           )}

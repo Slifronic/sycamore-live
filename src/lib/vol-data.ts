@@ -77,6 +77,9 @@ export function safeNext(raw: unknown): string {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/** The email already has an account. Thrown instead of a 409, so the route can answer like a new sign-up. */
+export class ExistingEmailError extends Error {}
+
 export async function join(input: { name?: unknown; email?: unknown; date_of_birth?: unknown; google?: { sub: string; email: string } | null }) {
   const email = String(input.email ?? '').trim().toLowerCase();
   if (!EMAIL.test(email) || email.length > 200) throw new VolError('That email doesn’t look right.', 400);
@@ -92,17 +95,17 @@ export async function join(input: { name?: unknown; email?: unknown; date_of_bir
     throw e;
   }
 
-  // An existing email never signs in here: knowing someone's email and
-  // birthday isn't proof of owning the account. They sign in with Google or an
-  // emailed code instead (/signin).
-  const [existing] = await sql`select 1 from volunteer where email = ${email}`;
-  if (existing) {
-    throw new VolError('That email already has a SycaMore account. Sign in with Google or an emailed code.', 409, { signin: true });
-  }
-
+  // The name is checked before the email is looked up, so a bad name gets the same answer whatever the email.
   const name = String(input.name ?? '').trim().replace(/\s+/g, ' ');
   if (name.length < 2) throw new VolError('Add your name, the way you want it on your record.', 400);
   if (name.length > 80) throw new VolError('That name is too long.', 400);
+
+  // An existing email never signs in here: knowing someone's email and
+  // birthday isn't proof of owning the account. The route emails it a sign-in
+  // code instead, and answers as it does for a new sign-up (see the route).
+  const [existing] = await sql`select 1 from volunteer where email = ${email}`;
+  if (existing) throw new ExistingEmailError();
+
   const g = input.google ?? null;
   if (g && g.email !== email) throw new VolError('Use the email Google confirmed.', 400);
   const [v] = (await sql`
@@ -110,7 +113,7 @@ export async function join(input: { name?: unknown; email?: unknown; date_of_bir
     values (${name}, ${email}, ${dob}, 'join', ${g?.sub ?? null}, ${g ? sql`now()` : null}, ${await signupVia()})
     on conflict (email) do nothing
     returning id`) as unknown as { id: string }[];
-  if (!v) throw new VolError('That email just signed up. Sign in instead.', 409, { signin: true });
+  if (!v) throw new ExistingEmailError(); // lost a race with the same email
   return { volunteer: (await getVolunteer(v.id))!, is_new: true };
 }
 

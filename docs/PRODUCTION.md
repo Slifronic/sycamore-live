@@ -79,7 +79,7 @@ check-in or walk-in into an event that is already verified, and adds the indexes
 review found missing.
 
 After migrating:
-- **Existing organizations** keep PIN sign-in (`pin_enabled` defaults to true). Their owner links Google from **Account and team** and can then turn the PIN off.
+- **Existing organizations** keep PIN sign-in (`pin_enabled` defaults to true). Their owner links Google from **Account and team** and can then turn the PIN off, or make a new one.
 - **Mark real organizations reviewed only after checking them:**
 
   ```sql
@@ -101,9 +101,9 @@ After migrating:
 | Who | How | Notes |
 |---|---|---|
 | **Coordinator** | Google (OAuth code flow with PKCE, state and nonce) | The account owns or belongs to orgs (`org_member`). The owner adds coordinators by email in **Account and team**; they join on their first Google sign-in. |
-| **Coordinator** | PIN, for the demo org and orgs set up before Google | 8 tries per 15 minutes per IP, and 300 misses per hour site-wide. Turning the PIN off ends every PIN session. |
+| **Coordinator** | Organization email and PIN, for the demo org and orgs set up before Google | The email must be the organization's contact email or a coordinator's. 8 tries per 15 minutes per IP, and 10 wrong tries per hour per organization (correct sign-ins never count): after that the organization's PIN stops working until the hour passes (the message doesn't change). Turning the PIN off, or making a new one (owner only, Account and team), ends every PIN session. |
 | **Volunteer** | Google | A new Google volunteer adds a birth date and consent on `/join`. |
-| **Volunteer** | 6-digit emailed code | 10 minutes, 5 tries, 4 sends per 15 minutes per address. The send step answers the same way whether or not the email has an account. |
+| **Volunteer** | 6-digit emailed code | 10 minutes, 5 tries per code and 10 tries per hour per address across codes, 4 sends per 15 minutes and 12 per day per address. The send step answers the same way whether or not the email has an account. |
 | **Walk-ins** | Google or the short form | An existing account found by email and birth date is checked in but not signed in: that pair isn't proof of owning it. |
 
 **Sessions** are random 256-bit tokens in an httpOnly, Secure, SameSite=Lax cookie (`sm_org`, `sm_vol`). Only the SHA-256 is stored, in `auth_session`. Signing out deletes the row. The first verified sign-in (Google or code) to an account that was created unverified ends every other session on it.
