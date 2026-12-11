@@ -6,6 +6,11 @@ import { useRouter } from 'next/navigation';
 // Two steps on one card: the email, then the 6-digit code it was sent.
 
 const noop = () => () => {};
+function forgetSaved() {
+  try {
+    sessionStorage.removeItem('sm:code-email');
+  } catch {}
+}
 function readSaved(): string | null {
   try {
     return sessionStorage.getItem('sm:code-email');
@@ -89,6 +94,7 @@ export function EmailCodeForm({ next, codeSent = false }: { next: string; codeSe
         e.preventDefault();
         const code = String(new FormData(e.currentTarget).get('code') ?? '');
         if (await post('/api/auth/email/verify', { email: addr, code })) {
+          forgetSaved();
           router.replace(next);
           router.refresh();
         }
@@ -109,7 +115,7 @@ export function EmailCodeForm({ next, codeSent = false }: { next: string; codeSe
       <button className="btn btn-primary btn-big" disabled={busy}>
         {busy ? 'Checking…' : 'Sign in'}
       </button>
-      <button type="button" className="btn btn-quiet" onClick={() => (setSent(false), setSkipSaved(true), setError(''))}>
+      <button type="button" className="btn btn-quiet" onClick={() => (forgetSaved(), setSent(false), setSkipSaved(true), setError(''))}>
         Use a different email
       </button>
     </form>

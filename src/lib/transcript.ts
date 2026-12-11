@@ -372,12 +372,14 @@ export async function resendHourRequest(volunteerId: string, id: string) {
   if (!v) throw new VolError('Join first.', 401);
   // The same protections as the first send: a confirmed email, and the shared daily cap per recipient mailbox.
   await requireConfirmedEmail(volunteerId);
-  const [pre] = (await sql`select contact_email from hour_request where id = ${id} and volunteer_id = ${volunteerId}`) as unknown as { contact_email: string }[];
-  if (pre) {
-    // Requests made before the own-mailbox rule existed are held to it here too.
-    if (normaliseMailbox(pre.contact_email) === normaliseMailbox(v.email)) throw new VolError('Your supervisor has to confirm this, not you. Use their email.', 400);
-    await limit(`mail:to:${normaliseMailbox(pre.contact_email)}`, 3, 86_400);
-  }
+  // Only a reminder that can go out now spends the recipient's daily cap.
+  const [pre] = (await sql`
+    select contact_email from hour_request
+    where id = ${id} and volunteer_id = ${volunteerId} and status = 'pending' and sent_count < 3 and last_sent_at < now() - interval '2 days'`) as unknown as { contact_email: string }[];
+  if (!pre) throw new VolError('You can send a reminder twice, two days apart.', 409);
+  // Requests made before the own-mailbox rule existed are held to it here too.
+  if (normaliseMailbox(pre.contact_email) === normaliseMailbox(v.email)) throw new VolError('Your supervisor has to confirm this, not you. Use their email.', 400);
+  await limit(`mail:to:${normaliseMailbox(pre.contact_email)}`, 3, 86_400);
   const token = randomToken();
   const [r] = (await sql`
     update hour_request set token_hash = ${sha256(token)}, sent_count = sent_count + 1, last_sent_at = now(), expires_at = now() + interval '30 days'
