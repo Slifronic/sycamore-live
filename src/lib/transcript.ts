@@ -373,7 +373,11 @@ export async function resendHourRequest(volunteerId: string, id: string) {
   // The same protections as the first send: a confirmed email, and the shared daily cap per recipient mailbox.
   await requireConfirmedEmail(volunteerId);
   const [pre] = (await sql`select contact_email from hour_request where id = ${id} and volunteer_id = ${volunteerId}`) as unknown as { contact_email: string }[];
-  if (pre) await limit(`mail:to:${normaliseMailbox(pre.contact_email)}`, 3, 86_400);
+  if (pre) {
+    // Requests made before the own-mailbox rule existed are held to it here too.
+    if (normaliseMailbox(pre.contact_email) === normaliseMailbox(v.email)) throw new VolError('Your supervisor has to confirm this, not you. Use their email.', 400);
+    await limit(`mail:to:${normaliseMailbox(pre.contact_email)}`, 3, 86_400);
+  }
   const token = randomToken();
   const [r] = (await sql`
     update hour_request set token_hash = ${sha256(token)}, sent_count = sent_count + 1, last_sent_at = now(), expires_at = now() + interval '30 days'
