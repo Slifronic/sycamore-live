@@ -69,9 +69,9 @@ export function Pairs({ items }: { items: { label: string; text: ReactNode; icon
 }
 
 /** Depth behind a click: a native <details>, so it works without JavaScript. */
-export function More({ summary = 'More detail', children, className }: { summary?: string; children: ReactNode; className?: string }) {
+export function More({ summary = 'More detail', children, className, open }: { summary?: string; children: ReactNode; className?: string; open?: boolean }) {
   return (
-    <details className={`${s.more} ${className ?? ''}`}>
+    <details className={`${s.more} ${className ?? ''}`} open={open}>
       <summary>
         <span>{summary}</span>
         <span className={s.plus} aria-hidden="true" />

@@ -83,7 +83,7 @@ export function CoordinatorPath() {
           <Node p={p} i={i} n={STEPS.length} />
           <Reveal className={s.card} delay={i * 70}>
             <p className={s.when}>
-              <span>{String(i + 1).padStart(2, '0')}</span> {st.when}
+              {st.when}
             </p>
             <h3 className={s.title}>{st.title}</h3>
             <p className={s.text}>{st.text}</p>

@@ -1,8 +1,8 @@
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .stat { display: grid; gap: 6px; align-content: start; padding: 20px; border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); min-width: 0; }
 .label { font-size: 14px; color: var(--ink-2); }
-.value { font-family: var(--font-site), system-ui, sans-serif; font-size: clamp(34px, 4vw, 44px); font-weight: 300; letter-spacing: -0.03em; color: var(--canopy); font-variant-numeric: tabular-nums; line-height: 1.05; }
-.few { font-family: var(--font-site), system-ui, sans-serif; font-size: 20px; font-weight: 400; color: var(--ink-3); line-height: 1.6; }
+.value { font-family: var(--f-display); font-size: clamp(34px, 4vw, 44px); font-weight: 700; letter-spacing: -0.03em; color: var(--canopy); font-variant-numeric: tabular-nums; line-height: 1.05; }
+.few { font-family: var(--f-display); font-size: 20px; font-weight: 700; color: var(--ink-3); line-height: 1.6; }
 .note { font-size: 13px; color: var(--ink-3); }
 .skills { margin-top: 22px; padding: 20px; border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); display: grid; gap: 10px; max-width: 640px; }
 .skills h3 { font-size: 16px; font-weight: 600; color: var(--ink); }

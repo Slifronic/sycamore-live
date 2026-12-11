@@ -3,14 +3,11 @@ import { illo, type IlloName } from './media';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Icon } from '../shell/icons';
-import { Botanicals, SamaraFall, type BotanicalKind, type Sprig } from './Botanicals';
-import { Divider } from './Divider';
-import { Rays } from './Rays';
-import { Reveal } from './Reveal';
+import { BarkBand } from './bark/BarkBand';
 import s from './site.module.css';
 
-// Server building blocks shared by every marketing page. One rhythm
-// everywhere: eyebrow, title, a one-line lede, then the content.
+// Server building blocks shared by every marketing page, in the Bark brand.
+// One rhythm everywhere: a title, a one-line lede beside it, then the content.
 
 /** A title whose lines rise out of a mask on load (hero-entrance.md). Visible at rest. */
 export function RiseTitle({ lines, className, as: As = 'h1', id }: { lines: ReactNode[]; className?: string; as?: 'h1' | 'h2'; id?: string }) {
@@ -31,30 +28,19 @@ export function PageHero({
   lede,
   children,
   art,
-  motif = 'leaf',
 }: {
   eyebrow: string;
   title: ReactNode[];
   lede?: ReactNode;
   children?: ReactNode;
   art?: ReactNode;
-  /** The small botanical drawing that sways beside the title. */
-  motif?: BotanicalKind;
-  /** Kept for older call sites: every page hero is misty now. */
+  /** Kept for older call sites; the Bark hero has no botanical motif. */
+  motif?: string;
+  /** Kept for older call sites. */
   ambient?: boolean;
 }) {
   return (
     <section className={s.pageHero} aria-labelledby="page-title">
-      <Rays />
-      <span className={s.heroFade} aria-hidden="true" />
-      <Botanicals
-        items={[
-          art
-            ? { kind: motif, left: 'max(8px, calc((100vw - 1240px) / 2 - 70px))', bottom: '4%', size: 150, rotate: motif === 'fern' ? -18 : -24, wide: true, tone: 'soft' }
-            : { kind: motif, right: 'max(8px, calc((100vw - 1240px) / 2))', top: '14%', size: motif === 'fern' ? 210 : 280, rotate: motif === 'seed' ? 12 : 8, tone: 'soft' },
-          { kind: motif === 'seed' ? 'leaf' : 'seed', right: art ? '46%' : 'max(24px, calc((100vw - 1240px) / 2 + 260px))', top: art ? '6%' : '8%', size: 64, rotate: -30, wide: true, tone: 'soft' },
-        ]}
-      />
       <div className={`${s.wrap} ${art ? s.pageHeroGrid : ''}`}>
         <div className={s.pageHeroText}>
           <p className={`${s.eyebrow} ${s.fade}`}>{eyebrow}</p>
@@ -80,34 +66,34 @@ export function PageHero({
   );
 }
 
+/** Title on the left, the one-line lede on the right (the Bark section head).
+    `eyebrow` is kept for call sites but not shown: no label over every heading. */
 export function SectionHead({
-  eyebrow,
   title,
   lede,
   id,
   action,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: ReactNode;
   lede?: ReactNode;
   id?: string;
   action?: ReactNode;
 }) {
   return (
-    <Reveal className={`${s.head} ${action ? s.headRow : ''}`}>
+    <div className={`${s.head} ${action ? s.headRow : ''}`}>
       <div className={s.headText}>
-        <p className={s.eyebrow}>{eyebrow}</p>
         <h2 className={s.h2} id={id}>
           {title}
         </h2>
         {lede && <p className={s.lede}>{lede}</p>}
       </div>
       {action}
-    </Reveal>
+    </div>
   );
 }
 
-/** A page section with the standard head. `well` sets it on the quiet surface. */
+/** A page section with the standard head. `well` sets it on the deeper pith band. */
 export function Section({
   id,
   eyebrow,
@@ -117,7 +103,6 @@ export function Section({
   well,
   children,
   label,
-  sprigs,
 }: {
   id: string;
   eyebrow?: string;
@@ -127,10 +112,10 @@ export function Section({
   well?: boolean;
   children: ReactNode;
   label?: string;
-  /** A few botanical drawings behind the section (see Botanicals). */
-  sprigs?: Sprig[];
+  /** Kept for older call sites; ignored. */
+  sprigs?: unknown;
 }) {
-  const titled = eyebrow && title;
+  const titled = Boolean(title);
   return (
     <section
       className={`${s.section} ${well ? s.well : ''}`}
@@ -139,9 +124,6 @@ export function Section({
       aria-label={titled ? undefined : label}
       id={id}
     >
-      {well && <Divider edge="top" />}
-      {well && <Divider edge="bottom" />}
-      {sprigs && <Botanicals items={sprigs} />}
       <div className={s.wrap}>
         {titled && <SectionHead eyebrow={eyebrow} title={title} lede={lede} id={`${id}-title`} action={action} />}
         {children}
@@ -153,7 +135,7 @@ export function Section({
 export function TextLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <Link href={href} className={s.textLink}>
-      {children} <Icon name="arrow-right" size={16} />
+      {children}
     </Link>
   );
 }
@@ -172,9 +154,8 @@ export function Facts({ items }: { items: ReactNode[] }) {
   );
 }
 
-/** The closing call to action (vengeance-ui call-to-action/one: centred
-    title, one line, two buttons), on a paper card in the mist, with a few
-    sycamore seeds spinning down past it now and then. */
+/** The closing call to action: centred title, one line, two buttons, in a
+    pale window peeled out of dark bark (the home page's close, everywhere). */
 export function CtaBand({
   title = 'Put your next event on the record.',
   text = 'Set-up takes about a minute, then a practice event teaches the rest. Volunteers never pay.',
@@ -190,30 +171,23 @@ export function CtaBand({
 }) {
   return (
     <section className={s.cta} aria-labelledby="cta-title">
+      <BarkBand seed={108} window />
       <div className={s.wrap}>
-        <Reveal className={s.ctaCard}>
-          <Rays corner="center" />
-          <Botanicals
-            items={[
-              { kind: 'leaf', left: '-30px', bottom: '-36px', size: 200, rotate: 24, tone: 'soft' },
-              { kind: 'fern', right: '-10px', top: '-30px', size: 150, rotate: 200, wide: true, tone: 'soft' },
-            ]}
-          />
-          <SamaraFall />
+        <div className={s.ctaCard} data-bark-window="">
           <h2 className={s.ctaTitle} id="cta-title">
             {title}
           </h2>
           <p className={s.ctaText}>{text}</p>
           <div className={s.ctas}>
-            <Link href={primary.href} className={`btn btn-primary btn-big ${s.ctaBtn}`}>
-              {primary.label} <Icon name="arrow-right" size={20} />
+            <Link href={primary.href} className="btn btn-primary btn-big">
+              {primary.label}
             </Link>
             <Link href={secondary.href} className="btn btn-big">
               {secondary.label}
             </Link>
           </div>
           {note && <p className={s.ctaNote}>{note}</p>}
-        </Reveal>
+        </div>
       </div>
     </section>
   );

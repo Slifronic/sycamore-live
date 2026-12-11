@@ -1,9 +1,7 @@
 import Link from 'next/link';
 import { CtaBand, PageHero, Section, TextLink, siteStyles as ss } from '@/components/site/Blocks';
-import { ChipBand, Chips, StepChips } from '@/components/site/Chips';
-import { ArtWell, CardGrid, FeatureRow, MiniCard } from '@/components/site/Feature';
-import { Botanicals } from '@/components/site/Botanicals';
-import { Divider } from '@/components/site/Divider';
+import { ChipBand, Chips, Pairs, StepChips } from '@/components/site/Chips';
+import { ArtWell, FeatureRow } from '@/components/site/Feature';
 import { CheckInMock, MyHoursMock } from '@/components/site/Drawings';
 import { Statement } from '@/components/site/Proof';
 import { RecordPreview } from '@/components/site/RecordPreview';
@@ -57,7 +55,7 @@ export default async function Volunteers() {
           { id: 'minors', label: 'Under 18' },
         ]}
       >
-        <Section id="path" eyebrow="Your path" title="From the QR code to the application." action={<TextLink href="/#journey">{`See ${f.first}’s whole journey`}</TextLink>}>
+        <Section id="path" eyebrow="Your path" title="From the QR code to the application." action={<TextLink href="/how-it-works">How it works, step by step</TextLink>}>
           <StepChips
             steps={[
               { icon: 'compass', label: 'Find', text: 'Pick an event on Discover.' },
@@ -69,14 +67,6 @@ export default async function Volunteers() {
         </Section>
 
         <section className={p.season} aria-label="Sustained service">
-          <Divider edge="top" />
-          <Divider edge="bottom" />
-          <Botanicals
-            items={[
-              { kind: 'fern', left: 'max(-20px, calc((100vw - 1240px) / 2 - 80px))', top: '30px', size: 170, rotate: -10, wide: true },
-              { kind: 'seed', right: 'max(8px, calc((100vw - 1240px) / 2))', bottom: '12%', size: 110, rotate: 10, tone: 'soft', wide: true },
-            ]}
-          />
           <div className={ss.wrap}>
             <Statement
               cite={
@@ -112,23 +102,29 @@ export default async function Volunteers() {
         </Section>
 
         <Section id="more" well eyebrow="And also" title="Find events, earn signed badges.">
-          <CardGrid cols={3}>
-            <MiniCard icon="compass" title="Discover">
-              <p>Public events, ranked in your browser by what you want.</p>
-              <p>
-                <Link href="/discover">Open Discover</Link>
-              </p>
-            </MiniCard>
-            <MiniCard icon="award" title="Badges">
-              <p>Signed by a coordinator. Shows the rule, signer and note.</p>
-            </MiniCard>
-            <MiniCard icon="user" title="Your data">
-              <p>Announcements off until you opt in. Download or delete anytime.</p>
-              <p>
-                <Link href="/data">How it works</Link>
-              </p>
-            </MiniCard>
-          </CardGrid>
+          <Pairs
+            items={[
+              {
+                icon: 'compass',
+                label: 'Discover',
+                text: (
+                  <>
+                    Public events, ranked in your browser by what you want. <Link href="/discover">Open Discover</Link>
+                  </>
+                ),
+              },
+              { icon: 'award', label: 'Badges', text: 'Signed by a coordinator. Shows the rule, signer and note.' },
+              {
+                icon: 'user',
+                label: 'Your data',
+                text: (
+                  <>
+                    Announcements off until you opt in. Download or delete anytime. <Link href="/data">How it works</Link>
+                  </>
+                ),
+              },
+            ]}
+          />
         </Section>
 
         <Section id="minors" label="Under 18">

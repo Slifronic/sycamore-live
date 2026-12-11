@@ -2,10 +2,9 @@ import Link from 'next/link';
 import { CtaBand, PageHero, Section, siteStyles as ss } from '@/components/site/Blocks';
 import { ChipBand, More, Pairs, ProofLine } from '@/components/site/Chips';
 import { ArtWell } from '@/components/site/Feature';
-import { Shot } from '@/components/site/Frames';
 import { CoordinatorPath } from '@/components/site/CoordinatorPath';
 import { StepBar } from '@/components/site/StepBar';
-import { VerifyMock } from '@/components/site/Drawings';
+import { NeedsYouMock, VerifyMock } from '@/components/site/Drawings';
 import { pageMeta } from '@/components/site/meta';
 import p from '../pages.module.css';
 
@@ -22,8 +21,13 @@ export default function Organizations() {
         eyebrow="For organizations"
         title={['Run the day.', <em key="e">Verify in two minutes.</em>]}
         lede="For the coordinator at the sign-in table. No card to start."
-        art={<Shot name="event-day" preload sizes="(min-width: 960px) 600px, 92vw" />}
-        motif="leaf"
+        art={
+          <ArtWell>
+            <div className={p.mockW}>
+              <VerifyMock />
+            </div>
+          </ArtWell>
+        }
       >
         <div className={ss.ctas}>
           <Link href="/org/start" className="btn btn-primary btn-big">
@@ -53,12 +57,10 @@ export default function Organizations() {
         </Section>
 
         <Section id="get" well eyebrow="What you get" title="Checking, not typing.">
-          <div className={p.split}>
-            <ArtWell>
-              <div className={p.mockW}>
-                <VerifyMock />
-              </div>
-            </ArtWell>
+          <div className={`${p.split} ${p.splitMid}`}>
+            <div className={`${p.mockW} ${p.bigMini}`}>
+              <NeedsYouMock />
+            </div>
             <div className={p.splitText}>
               <Pairs
                 items={[
@@ -88,7 +90,7 @@ export default function Organizations() {
               { label: 'Replace your sign-up tool', tone: 'no' },
             ]}
           >
-            <More summary="Why not">
+            <More summary="Why not" open>
               <p>The record is your organization’s statement. SycaMore Live records times; it doesn’t grade the work.</p>
               <p>AI drafts rows and wording. A coordinator confirms every row and every hour.</p>
               <p>Keep what you use for sign-ups. SycaMore Live starts at the sign-in table.</p>

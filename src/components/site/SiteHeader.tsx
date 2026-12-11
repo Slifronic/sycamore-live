@@ -4,25 +4,22 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BrandMark } from './BrandMark';
+import { BarkLogo } from './bark/art';
 import { MORE, NAV, activeHref } from './nav';
 import s from './header.module.css';
 
-// Sticky translucent header. The hover pill is a port of glass-dock's idea:
-// one shared pill glides (spring 380/32, the app's nav pill values) to
-// whichever link the pointer or keyboard is on, and rests on the current page.
-// Phones get a sheet that drops from the top with a focus trap and Escape.
+// The Bark header: the page's one glass surface. The canopy tile logo, the
+// site's pages (nav.ts), Sign in and the one filled action. Below 1180px the
+// links move into a sheet that drops from the top, with a focus trap and Escape.
 
 const ALL = [...NAV, ...MORE].map((l) => l.href);
 
 export function SiteHeader() {
   const path = usePathname() ?? '/';
   const active = activeHref(path, ALL);
-  const [hover, setHover] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
-  const pill = hover ?? active ?? null;
 
   const close = useCallback(() => {
     setOpen(false);
@@ -58,7 +55,7 @@ export function SiteHeader() {
         all[0].focus();
       }
     };
-    const onResize = () => window.innerWidth >= 1080 && setOpen(false);
+    const onResize = () => window.innerWidth >= 1180 && setOpen(false);
     document.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
     return () => {
@@ -71,36 +68,20 @@ export function SiteHeader() {
   return (
     <header className={s.header} data-open={open || undefined}>
       <div className={s.bar}>
-        <Link href="/" className={s.brand} aria-current={path === '/' ? 'page' : undefined}>
-          <BrandMark />
+        <Link href="/" className={s.brand} aria-current={path === '/' ? 'page' : undefined} aria-label="SycaMore Live home">
+          <BarkLogo size={32} />
+          SycaMore
         </Link>
 
-        <nav aria-label="Main" className={s.nav} onMouseLeave={() => setHover(null)}>
+        <nav aria-label="Main" className={s.nav}>
           <ul>
-            {NAV.map((l) => {
-              const current = active === l.href;
-              return (
-                <li key={l.href}>
-                  <Link
-                    href={l.href}
-                    className={s.link}
-                    aria-current={current ? 'page' : undefined}
-                    onMouseEnter={() => setHover(l.href)}
-                    onFocus={() => setHover(l.href)}
-                    onBlur={() => setHover(null)}
-                  >
-                    {pill === l.href && (
-                      <motion.span
-                        layoutId="site-nav-pill"
-                        className={`${s.pill} ${current ? s.pillCurrent : ''}`}
-                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      />
-                    )}
-                    <span className={s.linkText}>{l.label}</span>
-                  </Link>
-                </li>
-              );
-            })}
+            {NAV.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={s.link} aria-current={active === l.href ? 'page' : undefined}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
 
@@ -108,7 +89,7 @@ export function SiteHeader() {
           <Link href="/signin" className={s.signin}>
             Sign in
           </Link>
-          <Link href="/org/start" className={`btn btn-primary ${s.cta}`}>
+          <Link href="/org/start" className={s.cta}>
             Start free
           </Link>
           <button
@@ -165,17 +146,16 @@ export function SiteHeader() {
                     >
                       <Link href={l.href} className={s.sheetLink} aria-current={active === l.href ? 'page' : undefined} onClick={() => setOpen(false)}>
                         {l.label}
-                        <span aria-hidden="true">→</span>
                       </Link>
                     </motion.li>
                   ))}
                 </ul>
               </nav>
               <div className={s.sheetActions}>
-                <Link href="/org/start" className="btn btn-primary btn-big" onClick={() => setOpen(false)}>
+                <Link href="/org/start" className={s.cta} onClick={() => setOpen(false)}>
                   Start free
                 </Link>
-                <Link href="/join" className="btn btn-big" onClick={() => setOpen(false)}>
+                <Link href="/join" className={s.ghost} onClick={() => setOpen(false)}>
                   Join as a volunteer
                 </Link>
                 <Link href="/signin" className={s.sheetSignin} onClick={() => setOpen(false)}>

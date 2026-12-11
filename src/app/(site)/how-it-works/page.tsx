@@ -40,7 +40,7 @@ export default function HowItWorks() {
         ]}
       >
         <Section id="coordinators" label="For coordinators">
-          <FeatureRow id="setup" eyebrow="01 · Before" title="Four boxes, then a practice run." art={<ArtWell><div className={p.mockW}><PasteMock /></div></ArtWell>}>
+          <FeatureRow id="setup" eyebrow="Before" title="Four boxes, then a practice run." art={<ArtWell><div className={p.mockW}><PasteMock /></div></ArtWell>}>
             <p>Paste an invite. The event form fills itself.</p>
             <Chips items={['About a minute', 'Practice event', '7-minute course']} />
             <More>
@@ -54,7 +54,7 @@ export default function HowItWorks() {
             </More>
           </FeatureRow>
 
-          <FeatureRow id="event-day" eyebrow="02 · Event day" title="One QR code. A roster that fills itself." flip art={<Shot name="event-day" />}>
+          <FeatureRow id="event-day" eyebrow="Event day" title="One QR code. A roster that fills itself." flip art={<Shot name="event-day" />}>
             <p>Volunteers scan with their own phones.</p>
             <Chips items={['Walk-ins sign up here', 'No phone? Add by name']} />
             <More>
@@ -70,7 +70,7 @@ export default function HowItWorks() {
             </More>
           </FeatureRow>
 
-          <FeatureRow id="paper" eyebrow="03 · After" title="Still have a paper sheet? Photograph it." art={<Shot name="sheet-import" />}>
+          <FeatureRow id="paper" eyebrow="After" title="Still have a paper sheet? Photograph it." art={<Shot name="sheet-import" />}>
             <p>Claude drafts the rows. You confirm each one.</p>
             <Chips items={['Unsure rows in amber', 'Blanks stay blank']} />
             <More>
@@ -78,7 +78,7 @@ export default function HowItWorks() {
             </More>
           </FeatureRow>
 
-          <FeatureRow id="verify" eyebrow="04 · After" title="Verify in about two minutes." flip art={<ArtWell><div className={p.mockW}><VerifyMock /></div></ArtWell>}>
+          <FeatureRow id="verify" eyebrow="After" title="Verify in about two minutes." flip art={<ArtWell><div className={p.mockW}><VerifyMock /></div></ArtWell>}>
             <p>Hours arrive pre-filled. Every change needs a reason.</p>
             <Chips items={['One-tap fill-in', 'Rows lock on verify']} />
             <More>
@@ -92,7 +92,7 @@ export default function HowItWorks() {
             </More>
           </FeatureRow>
 
-          <FeatureRow id="letters" eyebrow="05 · After" title="Hour letters without the signing session." art={<Shot name="hour-letter" />}>
+          <FeatureRow id="letters" eyebrow="After" title="Hour letters without the signing session." art={<Shot name="hour-letter" />}>
             <p>A letter per volunteer, plus a funder report.</p>
             <Chips items={['PDF or CSV', 'Fields schools ask for']} />
           </FeatureRow>
@@ -101,7 +101,7 @@ export default function HowItWorks() {
         <Section id="volunteers" well label="For volunteers">
           <FeatureRow
             id="volunteer"
-            eyebrow="06 · The volunteer"
+            eyebrow="The volunteer"
             title="Scan in, scan out, share."
             flip
             art={

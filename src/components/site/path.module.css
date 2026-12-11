@@ -11,8 +11,8 @@
 :global([data-well]) .node { background: var(--surface-2); }
 
 .card {
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
   padding: 24px 22px 22px;
   border-radius: 26px;
@@ -26,11 +26,13 @@
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .step:hover > .card { transform: translateY(-4px); }
 }
-.when { display: inline-flex; align-items: baseline; gap: 10px; font-size: 11.5px; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; color: var(--primary); }
-.when span { font-family: var(--font-site), system-ui, sans-serif; font-size: 26px; letter-spacing: -0.04em; color: var(--canopy); font-weight: 200; }
-.title { font-family: var(--font-site), system-ui, sans-serif; font-size: 19px; line-height: 1.3; font-weight: 400; letter-spacing: -0.02em; color: var(--canopy); text-wrap: balance; }
-.text { font-size: 15px; line-height: 1.6; font-weight: 300; color: var(--ink-2); text-wrap: pretty; }
-.art { margin-top: 8px; min-width: 0; }
+.when { display: inline-flex; align-items: baseline; gap: 10px; font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--primary); }
+.when span { font-family: var(--f-display); font-size: 26px; letter-spacing: -0.035em; color: var(--canopy); font-weight: 800; }
+.title { font-family: var(--f-display); font-size: 19px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; color: var(--canopy); text-wrap: balance; }
+.text { font-size: 15px; line-height: 1.6; font-weight: 400; color: var(--ink-2); text-wrap: pretty; }
+.art { margin-top: auto; padding-top: 8px; min-width: 0; flex: 1; display: flex; flex-direction: column; }
+/* The tan wells fill the card, so all four start and end on the same lines. */
+.art > [data-frame] { flex: 1; }
 .art > [data-frame] { padding: 12px; }
 
 @media (max-width: 1100px) {
@@ -43,4 +45,9 @@
   .rail i { transform-origin: 50% 0; transform: scaleY(var(--p, 1)); }
   .step { grid-template-rows: auto; }
   .node { position: absolute; left: -36px; top: 20px; }
+}
+.when { font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); }
+/* Cards side by side: every text block holds two lines, so the wells line up. */
+@media (min-width: 641px) {
+  .path .text { min-height: 3.2em; }
 }

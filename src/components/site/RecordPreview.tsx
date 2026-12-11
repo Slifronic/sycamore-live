@@ -1,7 +1,7 @@
 import { fmtHours } from '@/lib/hours';
 import { ROLE_LABEL, type RecordView } from '@/lib/types';
 import { RecordWording, longDate } from '@/components/vol/RecordWording';
-import s from './record.module.css';
+import s from './record-preview.module.css';
 
 // A real record, drawn the way the public /v/ page draws it: the VERIFIED
 // banner, the code, the facts and the contract's wording. The demo seed's
@@ -15,8 +15,8 @@ export function RecordPreview({ r, compact }: { r: RecordView | null; compact?: 
     return (
       <article className={`${s.card} ${compact ? s.compact : ''}`}>
         <p className={s.banner}>
-          <strong>VERIFIED</strong>
-          <span>· issued by the organization</span>
+          <strong>Verified</strong>
+          <span>Issued by the organization</span>
         </p>
         <p className={s.eyebrow}>Service record SYC-XXXX-XXXX</p>
         <p className={s.wording}>
@@ -31,8 +31,8 @@ export function RecordPreview({ r, compact }: { r: RecordView | null; compact?: 
     <article className={`${s.card} ${compact ? s.compact : ''}`} aria-label={`Service record ${r.code ?? ''} from ${r.org.name}`}>
       <div className={s.top}>
         <p className={s.banner}>
-          <strong>VERIFIED</strong>
-          <span>· issued by {r.org.name}</span>
+          <strong>Verified</strong>
+          <span>Issued by {r.org.name}</span>
         </p>
         <span className={s.demo}>Demo · made-up names</span>
       </div>
