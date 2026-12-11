@@ -103,11 +103,12 @@ export async function join(input: { name?: unknown; email?: unknown; date_of_bir
   // An existing email never signs in here: knowing someone's email and
   // birthday isn't proof of owning the account. The route emails it a sign-in
   // code instead, and answers as it does for a new sign-up (see the route).
-  const [existing] = await sql`select 1 from volunteer where email = ${email}`;
-  if (existing) throw new ExistingEmailError();
-
+  // Checked before the lookup too, so a mismatched Google payload is a 400 whether or not the email exists.
   const g = input.google ?? null;
   if (g && g.email !== email) throw new VolError('Use the email Google confirmed.', 400);
+
+  const [existing] = await sql`select 1 from volunteer where email = ${email}`;
+  if (existing) throw new ExistingEmailError();
   const [v] = (await sql`
     insert into volunteer (name, email, date_of_birth, signup_method, google_sub, email_verified_at, signup_via)
     values (${name}, ${email}, ${dob}, 'join', ${g?.sub ?? null}, ${g ? sql`now()` : null}, ${await signupVia()})

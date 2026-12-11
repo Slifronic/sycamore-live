@@ -61,10 +61,13 @@ export default async function VolunteerProfile({ params }: PageProps<'/org/volun
   if (!vol) notFound();
 
   const now = requestNow();
-  const [ins, minor, unread] = await Promise.all([
+  const [ins, minor, unread, awards] = await Promise.all([
     loadOrgInsights(org.id),
     isMinor(id),
     sql`select count(*)::int as n from message where org_id = ${org.id} and volunteer_id = ${id} and direction = 'in' and read_at is null` as unknown as Promise<{ n: number }[]>,
+    sql`select badge, evidence_note, signed_at from badge_award where org_id = ${org.id} and volunteer_id = ${id} order by signed_at desc` as unknown as Promise<
+      { badge: BadgeKey; evidence_note: string | null; signed_at: Date }[]
+    >,
   ]);
   const summary = ins.volunteers.find((v) => v.volunteer_id === id);
   const verified = rows.filter((r) => r.status === 'attested');
@@ -74,11 +77,6 @@ export default async function VolunteerProfile({ params }: PageProps<'/org/volun
   const last = verified.length ? verified[0].starts_at : null;
   const next = ins.events.find((e) => !e.is_practice && new Date(e.starts_at).getTime() > now && !e.attested_at);
 
-  const awards = (await sql`select badge, evidence_note, signed_at from badge_award where org_id = ${org.id} and volunteer_id = ${id} order by signed_at desc`) as unknown as {
-    badge: BadgeKey;
-    evidence_note: string | null;
-    signed_at: Date;
-  }[];
   const earned = new Set(awards.map((a) => a.badge));
   const ready = summary?.badgesReady ?? [];
   const inProgress = BADGES.filter((b) => !earned.has(b.key) && !ready.includes(b.key) && summary).map((b) => ({ b, p: b.progress(summary!.stats) })).filter((x) => x.p > 0);

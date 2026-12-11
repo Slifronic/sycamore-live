@@ -6,6 +6,7 @@ import { endOtherVolunteerSessions, readSession, startSession, sweepExpired } fr
 import { setVolunteerCookie } from './vol-session';
 import { MailError, sendEmail } from './mailer';
 import { limit, limitByIp } from './rate-limit';
+import { normaliseMailbox } from './mail-address';
 import type { GoogleIdentity } from './google';
 
 // Who someone is once Google (or an emailed code) has vouched for an email,
@@ -149,9 +150,11 @@ export async function sendVolunteerCode(rawEmail: string) {
   const email = rawEmail.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) throw new AuthError('That email doesn’t look right.');
   await limitByIp('email-code', 10, 3600);
-  await limit(`email-code:to:${email}`, 4, 900);
+  // Keyed on the mailbox, so plus tags (ana+1@, ana+2@) share one inbox's caps.
+  const mailbox = normaliseMailbox(email);
+  await limit(`email-code:to:${mailbox}`, 4, 900);
   // A daily cap per address, counted before the lookup so it says nothing about who has an account.
-  await limit(`email-code:day:${email}`, 12, 86_400);
+  await limit(`email-code:day:${mailbox}`, 12, 86_400);
   const [v] = await sql`select id from volunteer where email = ${email}`;
   // Same answer either way, so the form can't be used to test who has an account.
   if (!v) return;
@@ -184,7 +187,7 @@ export async function verifyVolunteerCode(rawEmail: string, rawCode: string): Pr
   const code = rawCode.replace(/\D/g, '');
   await limitByIp('email-verify', 30, 3600);
   // Across every code sent to this address, not only the newest one.
-  await limit(`email-verify:${email}`, 10, 3600);
+  await limit(`email-verify:${normaliseMailbox(email)}`, 10, 3600);
   const [c] = (await sql`
     select id, code_hash, attempts from email_code
     where email = ${email} and used_at is null and expires_at > now()

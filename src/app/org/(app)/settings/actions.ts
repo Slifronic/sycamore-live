@@ -83,15 +83,18 @@ export async function rotatePin(_: SettingsState, form: FormData): Promise<Setti
   for (let i = 0; i < 5 && !fresh; i++) {
     const next = pin();
     try {
-      await sql`update org set coordinator_pin = ${next} where id = ${org.id}`;
+      // One transaction: the new PIN and the end of every PIN session land together or not at all.
+      await sql.begin(async (tx) => {
+        await tx`update org set coordinator_pin = ${next} where id = ${org.id}`;
+        await tx`delete from auth_session where org_id = ${org.id} and account_id is null`;
+      });
       fresh = next;
     } catch (e) {
-      // coordinator_pin is unique across organizations; a collision is rare, so draw again.
-      if (!String(e).includes('coordinator_pin')) throw e;
+      // coordinator_pin is unique across organizations; a collision (23505) is rare, so draw again.
+      if ((e as { code?: string })?.code !== '23505') throw e;
     }
   }
   if (!fresh) return { error: 'We couldn’t make a new PIN just now. Try again.' };
-  await sql`delete from auth_session where org_id = ${org.id} and account_id is null`;
   revalidatePath('/org', 'layout');
   return { ok: 'New PIN made. The old one no longer works.' };
 }

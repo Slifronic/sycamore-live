@@ -170,7 +170,7 @@ export default async function VolunteersPage({ searchParams }: PageProps<'/org/v
       </div>
 
       <div className={s.tools}>
-        <SearchBox q={q} tab={tab} sort={sort} />
+        <SearchBox q={q} tab={tab} sort={sort} dir={dir !== SORTS[sort].first ? dir : null} />
         {recent.length > 0 && (
           <p className={s.legend}>
             <span className={s.strip} aria-hidden>

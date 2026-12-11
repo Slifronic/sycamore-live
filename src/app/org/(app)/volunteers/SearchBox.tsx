@@ -9,7 +9,7 @@ import s from './volunteers.module.css';
  * focuses it from anywhere on the page, the way `/` opens ⌘K. A plain GET
  * form, so it works before hydration and without JavaScript.
  */
-export function SearchBox({ q, tab, sort }: { q: string; tab: string; sort: string }) {
+export function SearchBox({ q, tab, sort, dir }: { q: string; tab: string; sort: string; dir: string | null }) {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -27,6 +27,7 @@ export function SearchBox({ q, tab, sort }: { q: string; tab: string; sort: stri
     <form className={s.search} role="search" action="/org/volunteers">
       {tab !== 'all' && <input type="hidden" name="tab" value={tab} />}
       {sort !== 'recent' && <input type="hidden" name="sort" value={sort} />}
+      {dir && <input type="hidden" name="dir" value={dir} />}
       <Icon name="search" size={16} />
       <input
         ref={ref}
