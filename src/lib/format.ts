@@ -6,8 +6,10 @@ export const fmtDate = (d: Date | string) =>
 export const fmtDay = (d: Date | string) =>
   new Date(d).toLocaleDateString('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' });
 
+// Non-breaking space before AM/PM, so "4:00 PM" never splits across lines.
+// (ICU emits a plain or a narrow no-break space depending on the runtime.)
 export const fmtTime = (d: Date | string) =>
-  new Date(d).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+  new Date(d).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).replace(/\s/g, '\u00a0');
 
 export const initials = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('');

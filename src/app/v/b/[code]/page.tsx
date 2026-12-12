@@ -6,7 +6,7 @@ import { badgeByCode } from '@/lib/vol-badges';
 import { initials } from '@/lib/format';
 import { appUrl } from '@/lib/event-intake';
 import { BadgeEmblem } from '@/components/vol/BadgeEmblem';
-import { Seal } from '@/components/media/Seal';
+import { Illustration } from '@/components/art/Illustration';
 import { Leaf } from '@/components/media/Leaf';
 import { PrintButton } from '@/app/org/(app)/reports/PrintButton';
 import s from '../../[code]/verify.module.css';
@@ -59,7 +59,9 @@ export default async function BadgeVerifyPage({ params }: PageProps<'/v/b/[code]
         </section>
 
         <article className={`${s.sheet} force-light`} aria-labelledby="badge-name">
-          <Seal state="verified" label="Signed badge · verified by the organization · " size={112} className={s.seal} />
+          <span className={s.seal}>
+            <Illustration name="seal" alt="Signed badge seal" width={112} />
+          </span>
           <div className={s.sheetHead}>
             <p className={s.eyebrow}>
               Badge · <span className={s.code}>{b.code}</span>

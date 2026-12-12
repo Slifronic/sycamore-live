@@ -43,3 +43,6 @@ next-env.d.ts
 
 # event story media (voice notes, videos)
 /.media/
+
+# e2e screenshots
+tests/e2e/out/

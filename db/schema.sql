@@ -30,6 +30,7 @@ drop table if exists campaign cascade;
 drop table if exists story_clip cascade;
 drop table if exists story_note cascade;
 drop table if exists badge_award cascade;
+drop table if exists kudos cascade;
 drop table if exists record cascade;
 drop table if exists attendance cascade;
 drop table if exists volunteer cascade;
@@ -389,3 +390,16 @@ create table opportunity (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Crew and kudos (the lively round). Same statements as db/migrations-lively.sql.
+alter table volunteer add column if not exists crew_share boolean not null default false;
+alter table volunteer add column if not exists crew_share_at timestamptz;
+
+create table if not exists kudos (
+  id uuid primary key default gen_random_uuid(),
+  record_id uuid not null references record(id) on delete cascade,
+  from_volunteer_id uuid not null references volunteer(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  unique (record_id, from_volunteer_id)
+);
+create index if not exists kudos_record_idx on kudos (record_id);

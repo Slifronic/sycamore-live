@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useMemo } from 'react';
-import { Icon } from '@/components/shell/icons';
 import { matchListings, matchReason } from '@/lib/discover/listing-match';
 import { useDiscover } from './DiscoverState';
 import s from './more-places.module.css';
@@ -28,7 +27,7 @@ export function MorePlacesList({ all, picks, total }: { all: PlaceCard[]; picks:
           {!matches.length ? 'More places to serve' : matches.some((m) => m.learn.length) ? 'Places that build your skills' : 'Places that use your skills'}
         </h2>
         <Link href="/opportunities" className={s.all}>
-          See all {total} <Icon name="arrow-right" size={16} />
+          See all {total}
         </Link>
       </div>
       <p className="small muted">
@@ -38,7 +37,7 @@ export function MorePlacesList({ all, picks, total }: { all: PlaceCard[]; picks:
       <ul className={s.list}>
         {shown.map(({ card, why }) => (
           <li key={card.slug}>
-            <Link href={`/opportunities/${card.slug}`} className={`card hover-lift ${s.item}`}>
+            <Link href={`/opportunities/${card.slug}`} className={s.item}>
               <span className={s.cat}>{card.category}</span>
               <strong className={s.name}>{card.title}</strong>
               <span className="small muted">

@@ -51,9 +51,11 @@ There is no Settings page yet, so More holds Badges and Learn.
 
 ## Volunteer shell (`app/(vol)/layout.tsx`)
 
-- Phones: a greeting bar (first name, Check in button, avatar) and a bottom tab bar: **Home** `/me`, **Discover** `/discover`, **Messages** `/me/messages`, **Me** `/me/account`.
-- Desktop: one sticky top bar with the brand, the same four tabs as a sliding pill, Check in and the avatar, over a centred column (max 980px).
-- The Me tab is active on `/me/account`, `/me/badges` and `/me/journey`. Home is active on `/me`, `/me/records/*` and `/checkin`.
+- Phones: a greeting bar (first name, Messages icon with its unread dot, Check in button, avatar) and a bottom tab bar: **Home** `/me`, **Discover** `/discover`, **Crew** `/crew`, **Me** `/me/account`. The tab bar carries no counts.
+- Desktop: one sticky top bar with the brand, the same four tabs as a sliding pill, the Messages icon, Check in and the avatar, over a centred column (max 980px).
+- Messages is an icon button (`/me/messages`, 44px, aria-label with the unread count) in the top bar on both layouts. It is active on `/me/messages`.
+- The Me tab is active on `/me/account`, `/me/badges`, `/me/journey` and `/me/transcript`. Home is active on `/me`, `/me/records/*` and `/checkin`. Crew is active on `/crew`.
+- `/crew` (Your crew): verified shifts from people you have volunteered with, if you both share. Kudos are a heart on each shift (optimistic, one per person per record). Sharing is opt-in and off until you turn it on; the same switch is a row in `/me/account`.
 - `/me/account` (titled Account) holds the name and email, the theme switch, the announcements opt-in (off until the volunteer turns it on), Download my data (JSON), Delete my account (type DELETE), links to Badges, Journey, Privacy, Terms and Deletion and retention (`/data`), and Sign out on this device.
 - Sign out lives on `/me/account`; the shell has no sign-out button.
 
@@ -109,3 +111,29 @@ There is no Settings page yet, so More holds Badges and Learn.
 ## Utilities in globals.css
 
 `.kbd` (a key hint), `.hover-lift`, `.stagger`, `.force-light`, `.seg-sm`, `.page-head-side`, plus the existing `.btn*`, `.card*`, `.chip-*`, `.tag-*`, `.notice-*`, `.skel*`, `.figure`, `.eyebrow`.
+
+## Lively foundation (APP-LIVELY.md)
+
+Sam, the celebration burst and the illustrations. Showcase every state at `/me/lab` (dev only; it returns 404 in production unless `SYCAMORE_DEMO=1`).
+
+**Tokens** (globals.css, both themes): `--sprout` (action accent, text on it is `--on-sprout`), `--sprout-soft`, `--sun` / `--sun-soft` (growth, celebration), `--berry` / `--berry-soft` (kudos, hearts), `--sky`, `--seed` (mascot tan). Palettes do not change them. **Caveat** is `--font-hand`, used only through `.hand` for short notes, never body text.
+
+**Sam** (`components/sam/Sam.tsx`, client):
+```tsx
+<Sam pose="wave" size={120} say="you did this!" />   // size = rendered height in px; width follows the pose's ratio
+<Sam pose="cheer" bump={n} />                        // change n to cheer
+const sam = useRef<SamHandle>(null); <Sam ref={sam} pose="proud" />; sam.current?.cheer();
+```
+`pose` is `wave | cheer | sleepy | proud | highfive | float` (export `SamPose`). Cheering also runs when `pose` changes to `cheer`. `idle` (default true) is the 3s, 3px bob. `alt` defaults to `''` (decorative). Under reduced motion everything is still.
+
+**Celebrate** (`components/celebrate/Celebrate.tsx`, client): a one-shot burst of 14–20 hand-drawn leaves or hearts that lasts about 900ms.
+```tsx
+const anchor = useRef<HTMLButtonElement>(null);
+<button ref={anchor}>…</button>
+<Celebrate fire={n} origin={anchor} kind="hearts" />  // bump n to fire; origin is a ref or {x, y}; kind is leaves (default) or hearts
+```
+It calls `navigator.vibrate?.(12)`. Under reduced motion it shows one still sparkle instead.
+
+**Counting numbers**: reuse `CountUp` (`components/motion/CountUp.tsx`), with `decimals` and `suffix=" hrs"`. No separate hours counter.
+
+**Illustration** (`components/art/Illustration.tsx`, server-safe): `<Illustration name="scene-empty-events" alt="" width={320} height={240} />`. `name` is the path under `public/art` without `.webp`. The box is reserved from the file's pixel size. When a new scene lands, add its size to the `SIZE` table in that file.

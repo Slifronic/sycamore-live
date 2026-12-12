@@ -5,12 +5,16 @@ import { useRouter } from 'next/navigation';
 import { SessionCard, type SessionAttendance } from '@/components/vol/SessionCard';
 import type { ActiveSession } from '@/lib/vol-data';
 import { Icon } from '@/components/shell/icons';
+import { CODE_LENGTH, isCompleteCode, normalizeCode } from './code';
+import { CheckinMoment } from './Moment';
+import { Sam } from '@/components/sam/Sam';
 import c from './checkin.module.css';
 
-export function LiveSession({ session, name, isMinor, leave }: { session: ActiveSession; name: string; isMinor: boolean; leave: { available: boolean; opted_in: boolean } }) {
+export function LiveSession({ session, name, isMinor, leave, welcome = false }: { session: ActiveSession; name: string; isMinor: boolean; leave: { available: boolean; opted_in: boolean }; welcome?: boolean }) {
   const [att, setAtt] = useState<SessionAttendance>(session);
   return (
     <>
+      {welcome && <CheckinMoment title={session.event.title} orgName={session.org.name} />}
       <SessionCard
         att={att}
         name={name}
@@ -79,7 +83,7 @@ function LeaveAreaToggle({ attendanceId, orgName, initialOn, onCheckedOut }: { a
 
   return (
     <section className="card card-pad stack" aria-labelledby="leave-check">
-      <label className="row between" style={{ gap: 14, alignItems: 'flex-start', cursor: 'pointer' }}>
+      <label className="row between" style={{ gap: 16, alignItems: 'flex-start', cursor: 'pointer' }}>
         <span className="stack" style={{ gap: 4 }}>
           <strong id="leave-check">Help {orgName} see if I leave early</strong>
           <span className="small muted">
@@ -90,7 +94,7 @@ function LeaveAreaToggle({ attendanceId, orgName, initialOn, onCheckedOut }: { a
       </label>
       {on && !error && <p className="small muted">{result?.tracking ? (result.inside === false ? 'You look outside the event area.' : 'You’re inside the event area.') : 'On. Checking about once a minute while this page is open.'}</p>}
       {on && result?.suggest_checkout && !dismissed && (
-        <div className="notice notice-amber stack" role="alert" style={{ gap: 10 }}>
+        <div className="notice notice-amber stack" role="alert" style={{ gap: 12 }}>
           <span>Looks like you’ve left the event. Check out now?</span>
           <span className="row wrap" style={{ gap: 8 }}>
             <button
@@ -134,12 +138,18 @@ export function CheckinForm({ initialCode, fromQr, ready }: { initialCode: strin
   const [error, setError] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const oneTap = fromQr && ready && code === initialCode;
+  const complete = isCompleteCode(code);
+  const partial = code.length > 0 && !complete;
 
   return (
     <div className={c.stack}>
-      {!oneTap && <ScanButton onTypeInstead={() => input.current?.focus()} />}
+      {!oneTap && (
+        <div className={c.guide}>
+          <Sam pose="float" size={96} say="type it in, I’ll wait" />
+        </div>
+      )}
       <form method="post"
-        className={oneTap ? c.form : `${c.form} ${c.formQuiet}`}
+        className={c.form}
         aria-busy={busy}
         onSubmit={async (e) => {
           e.preventDefault();
@@ -149,13 +159,18 @@ export function CheckinForm({ initialCode, fromQr, ready }: { initialCode: strin
             const res = await fetch('/api/vol/checkin', {
               method: 'POST',
               headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({ code, via: fromQr && code === initialCode ? 'qr' : 'code' }),
+              body: JSON.stringify({ code: normalizeCode(code), via: fromQr && code === initialCode ? 'qr' : 'code' }),
             });
             const data = await res.json().catch(() => ({}));
-            // Checked in now, or already checked in here: show the session.
+            // Checked in now: show the welcome moment. Already checked in here: show the session.
             // Still checked in at a different event is not that: say so, or the volunteer sees
             // the other event's timer, believes they are checked in here, and gets no hours.
-            if (res.ok || (res.status === 409 && data.attendance && !data.elsewhere)) {
+            if (res.ok) {
+              router.replace('/checkin?welcome=1');
+              router.refresh();
+              return;
+            }
+            if (res.status === 409 && data.attendance && !data.elsewhere) {
               router.replace('/checkin');
               router.refresh();
               return;
@@ -167,38 +182,34 @@ export function CheckinForm({ initialCode, fromQr, ready }: { initialCode: strin
           setBusy(false);
         }}
       >
-        {!oneTap && (
-          <p className={c.or} aria-hidden>
-            <span>or type the event code</span>
-          </p>
-        )}
+        {!oneTap && <p className={c.formTitle}>Type the event code</p>}
         <div className={oneTap ? c.codeBig : c.codeRow}>
           <label htmlFor="checkin-code" className="sr-only">
             Event code
           </label>
+          {/* No maxLength: it would cut a pasted "ABC-123" short. normalizeCode keeps six. */}
           <input
             ref={input}
             id="checkin-code"
             className={`input ${c.code}`}
             name="code"
             value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
+            onChange={(e) => setCode(normalizeCode(e.target.value))}
             required
-            minLength={6}
-            maxLength={6}
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
             inputMode="text"
             placeholder="ABC123"
+            aria-invalid={!!error || undefined}
             aria-describedby="checkin-code-hint"
           />
-          <button className={`btn btn-primary ${oneTap ? 'btn-big' : ''} ${c.submit}`} disabled={busy || code.length !== 6}>
+          <button className={`btn btn-primary ${oneTap ? 'btn-big' : ''} ${c.submit}`} disabled={busy || !complete}>
             {busy ? 'Checking you in…' : oneTap ? 'Check in now' : 'Check in'}
           </button>
         </div>
-        <span id="checkin-code-hint" className="sr-only">
-          6 letters and numbers, on the sign at the sign-in table
+        <span id="checkin-code-hint" className={partial ? c.hintWarn : c.hint}>
+          {partial ? `${code.length} of ${CODE_LENGTH}. Keep typing.` : complete && !oneTap ? 'That’s all six. Tap Check in.' : `${CODE_LENGTH} letters and numbers, printed under the QR.`}
         </span>
         {error && (
           <p className="notice notice-red" role="alert">
@@ -206,6 +217,14 @@ export function CheckinForm({ initialCode, fromQr, ready }: { initialCode: strin
           </p>
         )}
       </form>
+      {!oneTap && (
+        <>
+          <p className={c.or} aria-hidden>
+            <span>or</span>
+          </p>
+          <ScanButton onTypeInstead={() => input.current?.focus()} />
+        </>
+      )}
     </div>
   );
 }
@@ -304,8 +323,8 @@ function ScanButton({ onTypeInstead }: { onTypeInstead: () => void }) {
 
   return (
     <>
-      <button type="button" className={`btn btn-primary btn-big ${c.scan}`} onClick={start} aria-haspopup="dialog">
-        <Icon name="scan" size={20} className={c.scanIcon} /> Scan QR code
+      <button type="button" className={`btn ${c.scan}`} onClick={start} aria-haspopup="dialog">
+        <Icon name="scan" size={18} className={c.scanIcon} /> Scan the QR instead
       </button>
       <dialog
         ref={dialog}
