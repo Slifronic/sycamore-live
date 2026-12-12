@@ -40,6 +40,22 @@ export async function letterMeta(id: string): Promise<Metadata> {
     : { title: 'Hour letter', description: 'A printable letter of one volunteer’s verified hours, with the fields schools ask for.' };
 }
 
+/** A coordinator's view of one volunteer: named only for someone who came to one of this org's events. */
+export async function volunteerMeta(id: string): Promise<Metadata> {
+  const org = await currentOrg();
+  const [v] =
+    org && isUuid(id)
+      ? ((await sql`
+          select v.name from volunteer v
+          where v.id = ${id} and exists (
+            select 1 from attendance a join event e on e.id = a.event_id
+            where a.volunteer_id = v.id and e.org_id = ${org.id} and not e.is_practice)`) as unknown as { name: string }[])
+      : [];
+  return v
+    ? { title: v.name, description: `${v.name}’s verified hours, events, badges and milestones with ${org!.name}.` }
+    : { title: 'Volunteer', description: 'One volunteer’s verified hours, events, badges and milestones.' };
+}
+
 /** A volunteer's own record. */
 export async function recordMeta(id: string): Promise<Metadata> {
   const vid = await currentVolunteerId();

@@ -5,6 +5,7 @@ import { sql } from '@/lib/db';
 import { currentAccount, requireOrg } from '@/lib/session';
 import { limitByIp, RateLimitError } from '@/lib/rate-limit';
 import { readSession } from '@/lib/auth-session';
+import { pin } from '@/lib/codes';
 
 // Account and team: coordinators are Google accounts that belong to the org.
 // Only the owner adds or removes people and changes the PIN.
@@ -67,6 +68,35 @@ export async function setPinSignIn(on: boolean) {
   // Turning it off ends every session that came from the PIN.
   if (!on) await sql`delete from auth_session where org_id = ${org.id} and account_id is null`;
   revalidatePath('/org', 'layout');
+}
+
+/**
+ * Owner only: a new random PIN. The old PIN stops working at once, and so does
+ * every session that signed in with a PIN (sessions with no Google account).
+ * That is also how to cut off someone removed from the team who knew the PIN.
+ */
+export async function rotatePin(_: SettingsState, form: FormData): Promise<SettingsState> {
+  void form;
+  const { org, me } = await requireOwner();
+  if (!me) return { error: 'Only the organization’s owner can make a new PIN.' };
+  let fresh: string | null = null;
+  for (let i = 0; i < 5 && !fresh; i++) {
+    const next = pin();
+    try {
+      // One transaction: the new PIN and the end of every PIN session land together or not at all.
+      await sql.begin(async (tx) => {
+        await tx`update org set coordinator_pin = ${next} where id = ${org.id}`;
+        await tx`delete from auth_session where org_id = ${org.id} and account_id is null`;
+      });
+      fresh = next;
+    } catch (e) {
+      // coordinator_pin is unique across organizations; a collision (23505) is rare, so draw again.
+      if ((e as { code?: string })?.code !== '23505') throw e;
+    }
+  }
+  if (!fresh) return { error: 'We couldn’t make a new PIN just now. Try again.' };
+  revalidatePath('/org', 'layout');
+  return { ok: 'New PIN made. The old one no longer works.' };
 }
 
 /** Ends every coordinator session for this org except this one (lost laptop, departed volunteer). */

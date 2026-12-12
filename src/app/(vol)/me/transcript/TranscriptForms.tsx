@@ -2,10 +2,26 @@
 
 import { useActionState, useState, useTransition } from 'react';
 import { askGuardian, publish, requestHours, resendRequest, unpublish, type TxState } from './actions';
+import { volSignOut } from '../../actions';
 import s from './page.module.css';
 
 function Notice({ state }: { state: TxState }) {
-  if (state?.error) return <p className="notice notice-red" role="alert">{state.error}</p>;
+  if (state?.error) {
+    // An unconfirmed email is fixed by signing out and back in with Google or a code (the sign-in page
+    // redirects a signed-in volunteer, so the way there is through /join, which has the sign-in link).
+    const unconfirmed = state.error.startsWith('Confirm your email first');
+    return (
+      <div className="notice notice-red" role="alert">
+        <p>{state.error}</p>
+        {unconfirmed && (
+          // A plain button, not a form: Notice also renders inside other forms.
+          <button type="button" className="btn btn-quiet btn-sm" onClick={() => void volSignOut()}>
+            Sign out, then sign in to confirm
+          </button>
+        )}
+      </div>
+    );
+  }
   if (state?.ok) return <p className="notice" role="status">{state.ok}</p>;
   return null;
 }

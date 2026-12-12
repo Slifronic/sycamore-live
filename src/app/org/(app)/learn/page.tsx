@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { requireOrg } from '@/lib/session';
+import { currentAccount, requireOrg } from '@/lib/session';
 import { LESSONS, COURSE_MINUTES, courseProgress } from '@/lib/course';
 import { MarkDone } from './MarkDone';
 import { PageHeader } from '@/components/PageHeader';
@@ -18,6 +18,7 @@ export const metadata = {
 
 export default async function LearnPage() {
   const org = await requireOrg('/org/learn');
+  const account = await currentAccount();
   const flags = org.course;
   const p = courseProgress(flags);
   const pct = Math.round((100 * p.done) / p.total);
@@ -135,7 +136,7 @@ export default async function LearnPage() {
             practice event stays out of your numbers.
           </p>
         </div>
-        {org.pin_enabled && <PinReveal pin={org.coordinator_pin} />}
+        {org.pin_enabled && account?.role === 'owner' && <PinReveal pin={org.coordinator_pin} />}
       </Card>
     </Stagger>
   );

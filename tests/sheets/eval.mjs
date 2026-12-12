@@ -41,7 +41,7 @@ function pacificIso(ymd, hhmm) {
 async function main() {
   await sql`insert into org (name, contact_phone, contact_email, coordinator_name, coordinator_pin)
             values ('Sheet Import Eval', '000', 'eval@example.test', 'Eval', '999999') on conflict (coordinator_pin) do nothing`;
-  const login = await fetch(`${BASE}/api/org/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin: '999999' }) });
+  const login = await fetch(`${BASE}/api/org/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'eval@example.test', pin: '999999' }) });
   if (!login.ok) throw new Error(`login failed: ${login.status}`);
   const cookie = login.headers.get('set-cookie').split(';')[0];
 

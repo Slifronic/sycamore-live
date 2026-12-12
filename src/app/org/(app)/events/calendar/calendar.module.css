@@ -13,14 +13,14 @@
 .evs { display: grid; gap: 3px; align-content: start; min-width: 0; }
 /* Chips are coloured by status only (colour is information): upcoming is
    neutral, ended-and-waiting is butter, verified is green. Tags don't tint. */
-.ev { position: relative; display: flex; gap: 5px; align-items: baseline; padding: 3px 6px; border-radius: 6px; font-size: 12px; text-decoration: none; background: var(--chip-neutral); color: var(--ink); box-shadow: inset 3px 0 0 var(--line-2); min-width: 0; }
+.ev { position: relative; display: flex; gap: 5px; align-items: baseline; padding: 3px 6px; border-radius: 6px; font-size: 12px; text-decoration: none; background: var(--chip-neutral); color: var(--ink); min-width: 0; }
 .ev:hover { filter: brightness(0.97); }
-.done { background: var(--verified-soft); color: var(--verified); box-shadow: inset 3px 0 0 var(--sap); }
+.done { background: var(--verified-soft); color: var(--verified); }
 .evTime { font-weight: 700; flex: none; font-variant-numeric: tabular-nums; }
 .evTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; min-width: 0; flex: 1 1 auto; }
 /* The ✓ sits outside the title, so a long title is cut but the ✓ always shows. */
 .evDone { flex: none; margin-left: auto; display: inline-flex; align-self: center; color: var(--verified); }
-.needs { background: var(--amber-soft); color: var(--amber); box-shadow: inset 3px 0 0 var(--star); }
+.needs { background: var(--amber-soft); color: var(--amber); }
 .agenda { display: none; }
 .agendaDay { display: grid; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--rule-soft); }
 .agendaDay:last-child { border-bottom: 0; }

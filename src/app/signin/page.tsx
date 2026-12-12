@@ -37,7 +37,7 @@ export default async function SignInPage({ searchParams }: PageProps<'/signin'>)
         {google ? (
           <details className={s.more}>
             <summary>Sign in with an organization PIN</summary>
-            <p className="small muted">For the demo organization, and organizations set up before Google sign-in.</p>
+            <p className="small muted">For the demo organization, and organizations set up before Google sign-in. Use the organization’s email with the PIN.</p>
             <LoginForm next={next} />
           </details>
         ) : (
@@ -52,7 +52,7 @@ export default async function SignInPage({ searchParams }: PageProps<'/signin'>)
           {isDemo() && (
             <>
               {' '}
-              Demo PIN: <strong>246810</strong>
+              Demo: <strong>sam@riverside.test</strong> and PIN <strong>246810</strong>
             </>
           )}
         </p>
@@ -69,7 +69,7 @@ export default async function SignInPage({ searchParams }: PageProps<'/signin'>)
       <p className="muted">See your hours, records and messages.</p>
       {google && <GoogleButton intent="vol" next={next} />}
       {google && emailReady() && <div className={s.or}>or get a code by email</div>}
-      {emailReady() && <EmailCodeForm next={next} />}
+      {emailReady() && <EmailCodeForm next={next} codeSent={sp.code === '1'} />}
       <p className="small muted">
         New to SycaMore?{' '}
         <Link href={`/join${next !== '/me' ? `?next=${encodeURIComponent(next)}` : ''}`} className={s.cta}>

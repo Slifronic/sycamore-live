@@ -7,7 +7,7 @@ import { Chip } from '@/components/ui/Chip';
 import { GoogleButton, AUTH_ERRORS } from '@/components/auth/GoogleButton';
 import { ToastOnMount } from '@/components/shell/Toast';
 import { PinReveal } from '@/components/PinReveal';
-import { InviteForm, MemberButton, PinSwitch, SignOutEverywhere } from './SettingsForms';
+import { InviteForm, MemberButton, PinSwitch, RotatePin, SignOutEverywhere } from './SettingsForms';
 import s from './settings.module.css';
 
 export const metadata = {
@@ -52,7 +52,9 @@ export default async function SettingsPage({ searchParams }: PageProps<'/org/set
           <>
             <p className="muted">
               You signed in with the organization’s PIN. Link a Google account so you can sign in without it
-              {hasOwner ? ' (you’ll join as a coordinator).' : ', and become the organization’s owner.'}
+              {hasOwner
+                ? ' (you’ll join as a coordinator).'
+                : ' (if that Google email is the organization’s contact email, you become its owner; otherwise you join as a coordinator).'}
             </p>
             {googleOAuthReady() ? (
               <div className={s.narrow}>
@@ -104,14 +106,19 @@ export default async function SettingsPage({ searchParams }: PageProps<'/org/set
         {org.pin_enabled ? (
           <>
             <p className="muted">
-              Anyone with the 6-digit PIN can sign in as your organization. It’s on for organizations set up before Google sign-in. Once everyone
-              who runs events has Google, turn it off.
+              Anyone with the organization’s email and the 6-digit PIN can sign in as {org.name}. It’s on for organizations set up before Google
+              sign-in. Once everyone who runs events has Google, turn it off.
             </p>
-            <PinReveal pin={org.coordinator_pin} />
+            {owner ? (
+              <PinReveal pin={org.coordinator_pin} />
+            ) : (
+              <p className="small muted">Ask your owner for the PIN. Only the owner can see it or make a new one.</p>
+            )}
           </>
         ) : (
           <p className="muted">Off. Coordinators sign in with Google.</p>
         )}
+        {owner && org.pin_enabled && <RotatePin />}
         {owner && <PinSwitch on={org.pin_enabled} />}
       </Card>
 

@@ -1,14 +1,35 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 
 // Two steps on one card: the email, then the 6-digit code it was sent.
 
-export function EmailCodeForm({ next }: { next: string }) {
+const noop = () => () => {};
+function forgetSaved() {
+  try {
+    sessionStorage.removeItem('sm:code-email');
+  } catch {}
+}
+function readSaved(): string | null {
+  try {
+    return sessionStorage.getItem('sm:code-email');
+  } catch {
+    return null;
+  }
+}
+
+export function EmailCodeForm({ next, codeSent = false }: { next: string; codeSent?: boolean }) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
+  // Arriving from /join with a code already on its way: go straight to the code step,
+  // so the first code isn't replaced by asking for another. The address comes from
+  // this tab's storage (null on the server, so the email step renders first).
+  const saved = useSyncExternalStore(noop, readSaved, () => null);
+  const [skipSaved, setSkipSaved] = useState(false);
+  const resumed = codeSent && !!saved && !skipSaved;
+  const addr = sent ? email : resumed ? saved! : email;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -28,7 +49,7 @@ export function EmailCodeForm({ next }: { next: string }) {
     }
   }
 
-  if (!sent) {
+  if (!sent && !resumed) {
     return (
       <form method="post"
         className="stack"
@@ -72,14 +93,15 @@ export function EmailCodeForm({ next }: { next: string }) {
       onSubmit={async (e) => {
         e.preventDefault();
         const code = String(new FormData(e.currentTarget).get('code') ?? '');
-        if (await post('/api/auth/email/verify', { email, code })) {
+        if (await post('/api/auth/email/verify', { email: addr, code })) {
+          forgetSaved();
           router.replace(next);
           router.refresh();
         }
       }}
     >
       <p className="notice" role="status">
-        If <strong>{email}</strong> has a SycaMore account, a 6-digit code is on its way. It works for 10 minutes.
+        If <strong>{addr}</strong> has a SycaMore account, a 6-digit code is on its way. It works for 10 minutes.
       </p>
       <div className="field">
         <label htmlFor="signin-code">Code</label>
@@ -93,7 +115,7 @@ export function EmailCodeForm({ next }: { next: string }) {
       <button className="btn btn-primary btn-big" disabled={busy}>
         {busy ? 'Checking…' : 'Sign in'}
       </button>
-      <button type="button" className="btn btn-quiet" onClick={() => (setSent(false), setError(''))}>
+      <button type="button" className="btn btn-quiet" onClick={() => (forgetSaved(), setSent(false), setSkipSaved(true), setError(''))}>
         Use a different email
       </button>
     </form>

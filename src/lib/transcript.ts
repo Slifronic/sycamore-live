@@ -4,6 +4,7 @@ import { randomToken, sha256 } from './auth-tokens';
 import { transcriptCode, TRANSCRIPT_CODE } from './codes';
 import { MailError, sendEmail } from './mailer';
 import { limit } from './rate-limit';
+import { normaliseMailbox } from './mail-address';
 import { appUrl, getVolunteer, VolError, volunteerRecords } from './vol-data';
 import { ROLE_LABEL, type Role } from './types';
 
@@ -205,14 +206,29 @@ export async function transcriptByCode(raw: string): Promise<(Transcript & { cod
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/** Shown when a volunteer must confirm their own email before anything is mailed to someone else. */
+export const UNCONFIRMED_EMAIL = 'Confirm your email first. Sign out, then sign in with Google or an emailed code. Then try again.';
+
+/**
+ * Mail to other people goes out only from a confirmed address: one a volunteer
+ * proved by an emailed code or Google (volunteer.email_verified_at). Otherwise
+ * anyone could type anyone's address and send them requests in this site's name.
+ */
+export async function requireConfirmedEmail(volunteerId: string) {
+  const [r] = (await sql`select email_verified_at is not null as ok from volunteer where id = ${volunteerId}`) as unknown as { ok: boolean }[];
+  if (!r?.ok) throw new VolError(UNCONFIRMED_EMAIL, 403, { confirm_email: true });
+}
+
 export async function requestGuardianApproval(volunteerId: string, rawEmail: string) {
   const v = await getVolunteer(volunteerId);
   if (!v) throw new VolError('Join first.', 401);
   if (!v.is_minor) throw new VolError('Only volunteers under 18 need a guardian’s approval.', 400);
+  await requireConfirmedEmail(volunteerId);
   const email = rawEmail.trim().toLowerCase();
   if (!EMAIL.test(email) || email.length > 200) throw new VolError('That email doesn’t look right.', 400);
-  if (email === v.email.toLowerCase()) throw new VolError('Use a parent or guardian’s email, not your own.', 400);
+  if (normaliseMailbox(email) === normaliseMailbox(v.email)) throw new VolError('Use a parent or guardian’s email, not your own.', 400);
   await limit(`guardian:${volunteerId}`, 3, 86_400);
+  await limit(`mail:to:${normaliseMailbox(email)}`, 3, 86_400);
   const token = randomToken();
   await sql`update guardian_request set expires_at = now() where volunteer_id = ${volunteerId} and decided_at is null`;
   await sql`
@@ -281,6 +297,7 @@ const FREE_MAIL = /@(gmail|googlemail|yahoo|outlook|hotmail|icloud|me|aol|live|p
 export async function createHourRequest(volunteerId: string, raw: Partial<Record<keyof HourRequestInput, unknown>>) {
   const v = await getVolunteer(volunteerId);
   if (!v) throw new VolError('Join first.', 401);
+  await requireConfirmedEmail(volunteerId);
   const org_name = String(raw.org_name ?? '').trim().replace(/\s+/g, ' ');
   const contact_name = String(raw.contact_name ?? '').trim().replace(/\s+/g, ' ');
   const contact_email = String(raw.contact_email ?? '').trim().toLowerCase();
@@ -290,8 +307,8 @@ export async function createHourRequest(volunteerId: string, raw: Partial<Record
   if (org_name.length < 2 || org_name.length > 120) throw new VolError('Add the organization’s name.', 400);
   if (contact_name.length < 2 || contact_name.length > 80) throw new VolError('Add your supervisor’s name.', 400);
   if (!EMAIL.test(contact_email) || contact_email.length > 200) throw new VolError('Your supervisor’s email doesn’t look right.', 400);
-  // No self-attestation.
-  if (contact_email === v.email.toLowerCase()) throw new VolError('Your supervisor has to confirm this, not you. Use their email.', 400);
+  // No self-attestation: a plus tag or a capital letter doesn't make it someone else's inbox.
+  if (normaliseMailbox(contact_email) === normaliseMailbox(v.email)) throw new VolError('Your supervisor has to confirm this, not you. Use their email.', 400);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(served_on)) throw new VolError('Pick the date you served.', 400);
   const today = new Date().toISOString().slice(0, 10);
   const yearAgo = new Date(Date.now() - 366 * 86_400_000).toISOString().slice(0, 10);
@@ -302,6 +319,7 @@ export async function createHourRequest(volunteerId: string, raw: Partial<Record
   }
   if (description.length < 10 || description.length > 500) throw new VolError('Say what you did in a sentence or two.', 400);
   await limit(`hour-request:${volunteerId}`, 10, 86_400);
+  await limit(`mail:to:${normaliseMailbox(contact_email)}`, 3, 86_400);
 
   const token = randomToken();
   const [row] = (await sql`
@@ -352,6 +370,16 @@ export async function hourRequests(volunteerId: string): Promise<HourRequestView
 export async function resendHourRequest(volunteerId: string, id: string) {
   const v = await getVolunteer(volunteerId);
   if (!v) throw new VolError('Join first.', 401);
+  // The same protections as the first send: a confirmed email, and the shared daily cap per recipient mailbox.
+  await requireConfirmedEmail(volunteerId);
+  // Only a reminder that can go out now spends the recipient's daily cap.
+  const [pre] = (await sql`
+    select contact_email from hour_request
+    where id = ${id} and volunteer_id = ${volunteerId} and status = 'pending' and sent_count < 3 and last_sent_at < now() - interval '2 days'`) as unknown as { contact_email: string }[];
+  if (!pre) throw new VolError('You can send a reminder twice, two days apart.', 409);
+  // Requests made before the own-mailbox rule existed are held to it here too.
+  if (normaliseMailbox(pre.contact_email) === normaliseMailbox(v.email)) throw new VolError('Your supervisor has to confirm this, not you. Use their email.', 400);
+  await limit(`mail:to:${normaliseMailbox(pre.contact_email)}`, 3, 86_400);
   const token = randomToken();
   const [r] = (await sql`
     update hour_request set token_hash = ${sha256(token)}, sent_count = sent_count + 1, last_sent_at = now(), expires_at = now() + interval '30 days'

@@ -47,7 +47,10 @@ export default async function InboxPage({ searchParams }: PageProps<'/org/messag
   const f = (FILTERS.some((x) => x.key === sp.f) ? sp.f : 'all') as Filter;
   const q = typeof sp.q === 'string' ? sp.q.trim().toLowerCase() : '';
   // Only someone this org may write to opens; any other id behaves as not found.
-  const openId = isUuid(sp.v) && (await canMessage(org.id, sp.v)) ? sp.v : null;
+  // The gate comes first, so nothing about the volunteer (their name included) is read before it passes.
+  const candidate = typeof sp.v === 'string' && isUuid(sp.v) ? sp.v : null;
+  const mayOpen = !!candidate && (await canMessage(org.id, candidate));
+  const openId = mayOpen ? candidate : null;
 
   const now = requestNow();
   const ins = await loadOrgInsights(org.id);

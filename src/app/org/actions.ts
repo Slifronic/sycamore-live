@@ -7,7 +7,8 @@ import { pin } from '@/lib/codes';
 import { clearOrgCookie, requireOrg, safeOrgNext, setOrgCookie } from '@/lib/session';
 import { clearPending, readPending } from '@/lib/accounts';
 import { googleOAuthReady } from '@/lib/google-oauth';
-import { limit, limitByIp, RateLimitError } from '@/lib/rate-limit';
+import { limitByIp, RateLimitError } from '@/lib/rate-limit';
+import { pinSignIn, PIN_MISMATCH, startPinSession } from '@/lib/pin-login';
 import { addManual, attestEvent, checkOutAll, checkOutAttendance, createEvent, getEvent, markLesson, RuleError, type AttestRow } from '@/lib/org-data';
 import { loadOrgInsights } from '@/lib/insights';
 import { badgeByKey, type BadgeKey } from '@/lib/badges';
@@ -77,27 +78,19 @@ export async function startOrg(_: FormState, form: FormData): Promise<FormState>
 }
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {
+  const email = String(form.get('email') ?? '').trim();
   const code = String(form.get('pin') ?? '').replace(/\D/g, '');
   if (code.length !== 6) return { error: 'Your PIN is 6 digits.' };
-  // A 6-digit PIN is guessable, so: 8 tries per 15 minutes per address, and a
-  // site-wide ceiling on misses. Orgs that link Google turn their PIN off.
+  // 8 wrong tries per 15 minutes per address, then the per-organization lock
+  // (lib/pin-login). Correct sign-ins never count.
+  let org: { id: string } | null;
   try {
-    await limitByIp('pin', 8, 900);
+    org = await pinSignIn(email, code);
   } catch (e) {
     if (e instanceof RateLimitError) return { error: e.message };
     throw e;
   }
-  const [org] = await sql`select id from org where coordinator_pin = ${code} and pin_enabled`;
-  if (!org) {
-    try {
-      await limit('pin:misses', 300, 3600);
-    } catch (e) {
-      if (e instanceof RateLimitError) return { error: 'PIN sign-in is paused for a few minutes. Use Google instead.' };
-      throw e;
-    }
-    return { error: 'That PIN doesn’t match an organization that signs in with a PIN. Try Google, or set one up.' };
-  }
-  await setOrgCookie(org.id);
+  if (!org || !(await startPinSession(org.id, code))) return { error: PIN_MISMATCH };
   redirect(safeOrgNext(form.get('next')));
 }
 
