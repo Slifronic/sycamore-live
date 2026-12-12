@@ -37,10 +37,13 @@ let saltCache: { day: string; salt: string } | null = null;
 async function todaysSalt(): Promise<{ day: string; salt: string }> {
   const [{ day }] = (await sql`select to_char((now() at time zone ${PACIFIC})::date, 'YYYY-MM-DD') as day`) as unknown as { day: string }[];
   if (saltCache?.day === day) return saltCache;
-  await sql`insert into usage_salt (day, salt) values (${day}::date, encode(gen_random_bytes(16), 'hex')) on conflict (day) do nothing`;
+  // One statement makes or reads the row, so another instance's midnight sweep can't delete it between steps.
+  const [r] = (await sql`
+    insert into usage_salt (day, salt) values (${day}::date, encode(gen_random_bytes(16), 'hex'))
+    on conflict (day) do update set salt = usage_salt.salt
+    returning salt`) as unknown as { salt: string }[];
   await sql`delete from usage_salt where day < ${day}::date`;
-  const [r] = (await sql`select salt from usage_salt where day = ${day}::date`) as unknown as { salt: string }[];
-  saltCache = { day, salt: r!.salt };
+  saltCache = { day, salt: r.salt };
   return saltCache;
 }
 

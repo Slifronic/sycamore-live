@@ -6,8 +6,8 @@ import { APPLICATION_LABEL, allApplications, impactReport } from '@/lib/impact';
 
 const cell = (v: unknown) => {
   const t = v == null ? '' : String(v);
-  // Quote everything; a leading = + - @ is defused so a spreadsheet won't run it.
-  return `"${(/^[=+\-@]/.test(t) ? `'${t}` : t).replace(/"/g, '""')}"`;
+  // Quote everything; a leading = + - @ tab or CR (even after spaces) is defused so a spreadsheet won't run it.
+  return `"${(/^\s*[=+\-@]|^[\t\r]/.test(t) ? `'${t}` : t).replace(/"/g, '""')}"`;
 };
 const csv = (head: string[], rows: unknown[][]) => [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
 
