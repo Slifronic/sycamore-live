@@ -21,7 +21,7 @@
 .opt[aria-checked='true'] { color: var(--ink); }
 .pill { position: absolute; inset: 0; border-radius: 999px; background: var(--paper); box-shadow: var(--shadow); }
 .optText { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; }
-.save { font-size: 11px; font-weight: 500; color: var(--verified); background: var(--verified-soft); padding: 2px 8px; border-radius: 999px; }
+.save { font-size: 12px; font-weight: 500; color: var(--verified); background: var(--verified-soft); padding: 2px 8px; border-radius: 999px; }
 
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
 .card {
@@ -48,34 +48,33 @@
   position: absolute;
   top: -12px;
   left: 24px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   background: var(--canopy);
   color: var(--paper);
   padding: 6px 12px;
   border-radius: 999px;
 }
-.name { font-family: var(--font-site), system-ui, sans-serif; font-size: 26px; font-weight: 300; color: var(--canopy); letter-spacing: -0.035em; }
-.blurb { font-size: 15px; font-weight: 300; color: var(--ink-2); line-height: 1.5; min-height: 2.9em; }
+.name { font-family: var(--f-display); font-size: 26px; font-weight: 700; color: var(--canopy); letter-spacing: -0.035em; }
+.blurb { font-size: 15px; font-weight: 400; color: var(--ink-2); line-height: 1.5; min-height: 2.9em; }
 .price { display: inline-flex; align-items: baseline; gap: 2px; margin-top: 6px; }
-.currency { font-family: var(--font-site), system-ui, sans-serif; font-size: 26px; font-weight: 200; color: var(--canopy); align-self: flex-start; margin-top: 6px; }
+.currency { font-family: var(--f-display); font-size: 26px; font-weight: 800; color: var(--canopy); align-self: flex-start; margin-top: 6px; }
 .roll { display: inline-grid; overflow: hidden; padding-bottom: 0.05em; }
 .amount {
   display: inline-block;
-  font-family: var(--font-site), system-ui, sans-serif;
+  font-family: var(--f-display);
   font-size: 60px;
   line-height: 1;
-  letter-spacing: -0.06em;
-  font-weight: 200;
+  letter-spacing: -0.035em;
+  font-weight: 800;
   color: var(--canopy);
   font-variant-numeric: tabular-nums;
 }
 .unit { font-size: 14px; font-weight: 400; color: var(--ink-3); margin-left: 6px; }
-.note { font-size: 13.5px; font-weight: 300; color: var(--ink-3); min-height: 1.5em; }
+.note { font-size: 13.5px; font-weight: 400; color: var(--ink-3); min-height: 1.5em; }
 .cta { margin-top: 8px; width: 100%; }
-.features { list-style: none; margin: 10px 0 0; padding: 16px 0 0; border-top: 1px solid var(--rule-soft); display: grid; gap: 10px; font-size: 15px; font-weight: 300; color: var(--ink-2); }
+.features { list-style: none; margin: 10px 0 0; padding: 16px 0 0; border-top: 1px solid var(--rule-soft); display: grid; gap: 10px; font-size: 15px; font-weight: 400; color: var(--ink-2); }
 .features li { display: flex; gap: 10px; line-height: 1.45; }
 .features li::before {
   content: '';
@@ -98,3 +97,12 @@
   .opt { padding: 0 14px; }
   .save { display: none; }
 }
+
+/* Bark: plan cards are still (only their buttons are links). */
+.card { border-radius: var(--r3); transition: none; }
+.card:hover { transform: none; }
+.card::after { display: none; }
+.card:hover .features li:hover { transform: none; }
+.featured { box-shadow: var(--shadow-hi), inset 0 0 0 1.5px var(--canopy); }
+.flag { letter-spacing: 0; font-weight: 600; font-size: var(--t-xs); }
+.amount { letter-spacing: -0.035em; }

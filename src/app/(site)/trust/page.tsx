@@ -1,7 +1,7 @@
 import { CtaBand, Facts, PageHero, Section, TextLink } from '@/components/site/Blocks';
-import { More } from '@/components/site/Chips';
-import { CardGrid, MiniCard } from '@/components/site/Feature';
+import { More, Pairs } from '@/components/site/Chips';
 import { RecordPreview } from '@/components/site/RecordPreview';
+import { RecordStates } from '@/components/site/bark/RecordStates';
 import { Reveal, RevealGroup } from '@/components/site/Reveal';
 import { featuredRecord } from '@/components/site/featured-record';
 import { pageMeta } from '@/components/site/meta';
@@ -66,7 +66,7 @@ export default async function Trust() {
         eyebrow="Trust"
         title={['What the record says,', <em key="e">and what it doesn’t.</em>]}
         lede="A stranger can see who vouches, when, and how the hours were captured."
-        motif="leaf"
+        art={<RecordStates r={record} />}
       >
         {href && <TextLink href={href}>Open a live verified record</TextLink>}
       </PageHero>
@@ -102,7 +102,7 @@ export default async function Trust() {
 
         <Section id="rules" eyebrow="The rules" title="Who attests, what can change, what can’t.">
           <TrustBento only={['attest', 'reason', 'locked', 'revoked', 'ai']} />
-          <More summary="What AI does, and never does" className={p.afterMore}>
+          <More summary="What AI does, and never does" className={p.afterMore} open>
             <Facts
               items={[
                 'Drafts rows from a photo of a paper sign-in sheet.',
@@ -118,20 +118,14 @@ export default async function Trust() {
         </Section>
 
         <Section id="minors" well eyebrow="Minors and data" title="Collected only when needed, and kept small." action={<TextLink href="/privacy">Privacy policy</TextLink>}>
-          <CardGrid cols={4}>
-            <MiniCard icon="shield" title="Under 13">
-              <p>Can’t join. Nothing stored.</p>
-            </MiniCard>
-            <MiniCard icon="share" title="Ages 13 to 17">
-              <p>A guardian approves sharing.</p>
-            </MiniCard>
-            <MiniCard icon="message" title="Messages">
-              <p>Announcements only for minors.</p>
-            </MiniCard>
-            <MiniCard icon="pin" title="Location">
-              <p>Opt-in. No coordinates stored.</p>
-            </MiniCard>
-          </CardGrid>
+          <Pairs
+            items={[
+              { icon: 'shield', label: 'Under 13', text: 'Can’t join. Nothing stored.' },
+              { icon: 'share', label: 'Ages 13 to 17', text: 'A guardian approves sharing.' },
+              { icon: 'message', label: 'Messages', text: 'Announcements only for minors.' },
+              { icon: 'pin', label: 'Location', text: 'Opt-in. No coordinates stored.' },
+            ]}
+          />
           <More summary="The rules in full" className={p.afterMore}>
             <Facts
               items={[

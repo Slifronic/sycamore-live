@@ -3,55 +3,12 @@
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
+import { PLANS } from './pricing-data';
 import s from './pricing.module.css';
 
 // Planned pricing. The toggle is a two-option radio group; the price rolls
 // to its new value (y + opacity only). Plans with no annual price stay
 // monthly and say so, instead of inventing a discount.
-
-type Plan = {
-  name: string;
-  monthly: number;
-  annual?: number;
-  blurb: string;
-  features: string[];
-  featured?: boolean;
-  cta: { href: string; label: string };
-};
-
-const PLANS: Plan[] = [
-  {
-    name: 'Free',
-    monthly: 0,
-    annual: 0,
-    blurb: 'For a small group running its first events.',
-    features: ['1 coordinator seat', '3 events a month', '25 checked-in volunteers a month', 'Records verifiable forever'],
-    cta: { href: '/org/start', label: 'Start free' },
-  },
-  {
-    name: 'Core',
-    monthly: 49,
-    annual: 490,
-    blurb: 'For an organization with a regular calendar.',
-    features: ['Unlimited events', '2 coordinator seats', 'Roster reporting', 'CSV export'],
-    featured: true,
-    cta: { href: '/org/start', label: 'Set up your organization' },
-  },
-  {
-    name: 'Program',
-    monthly: 129,
-    blurb: 'For programs that report to funders.',
-    features: ['5 coordinator seats', 'Funder summary PDF', 'Group events by program', 'Everything in Core'],
-    cta: { href: '/org/start', label: 'Set up your organization' },
-  },
-  {
-    name: 'Multi-site',
-    monthly: 299,
-    blurb: 'For organizations with several locations.',
-    features: ['Unlimited seats', 'Locations', 'API export', 'Everything in Program'],
-    cta: { href: '/org/start', label: 'Set up your organization' },
-  },
-];
 
 function Price({ value, unit }: { value: number; unit: string }) {
   return (
