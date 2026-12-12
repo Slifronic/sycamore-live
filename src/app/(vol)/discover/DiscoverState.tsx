@@ -46,6 +46,10 @@ type Ctx = {
   unhideAll: () => void;
   saved: Set<string>;
   toggleSave: (id: string) => Promise<void>;
+  /** "N going" per event id (saved or checked in, from the server, nudged on save). */
+  going: Record<string, number>;
+  /** The end of the coming week (ms since the epoch, from the server); the header counts shown events up to it. */
+  weekEnd: number;
   notify: (msg: string) => void;
 };
 
@@ -57,7 +61,19 @@ export function useDiscover() {
   return c;
 }
 
-export function DiscoverProvider({ listings, savedIds, children }: { listings: Listing[]; savedIds: string[]; children: React.ReactNode }) {
+export function DiscoverProvider({
+  listings,
+  savedIds,
+  going: goingInit,
+  weekEnd,
+  children,
+}: {
+  listings: Listing[];
+  savedIds: string[];
+  going: Record<string, number>;
+  weekEnd: number;
+  children: React.ReactNode;
+}) {
   const [prefs, setPrefsState] = useState<Prefs>(DEFAULT_PREFS);
   const [roles, setRoles] = useState<Role[]>([]);
   const [reviewed, setReviewed] = useState(false);
@@ -65,6 +81,7 @@ export function DiscoverProvider({ listings, savedIds, children }: { listings: L
   const [tab, setTab] = useState<Ctx['tab']>('recommended');
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [saved, setSavedState] = useState<Set<string>>(() => new Set(savedIds));
+  const [going, setGoing] = useState<Record<string, number>>(goingInit);
   const [toast, setToast] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -75,29 +92,40 @@ export function DiscoverProvider({ listings, savedIds, children }: { listings: L
   }, []);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
 
+  // One request per event at a time: a fast double tap would otherwise nudge the going count twice.
+  const inFlight = useRef(new Set<string>());
   const toggleSave = useCallback(
     async (id: string) => {
-      const next = !saved.has(id);
-      setSavedState((prev) => {
-        const n = new Set(prev);
-        if (next) n.add(id);
-        else n.delete(id);
-        return n;
-      });
-      const res = await fetch('/api/vol/saved', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ event_id: id, saved: next }) }).catch(() => null);
-      if (!res?.ok) {
-        // Put it back the way it was; the server is the record.
+      if (inFlight.current.has(id)) return;
+      inFlight.current.add(id);
+      try {
+        const next = !saved.has(id);
         setSavedState((prev) => {
           const n = new Set(prev);
-          if (next) n.delete(id);
-          else n.add(id);
+          if (next) n.add(id);
+          else n.delete(id);
           return n;
         });
-        const data = await res?.json().catch(() => null);
-        notify(data?.error ?? 'Couldn’t save that just now. Check your connection and try again.');
-        return;
+        const nudge = (d: number) => setGoing((g) => ({ ...g, [id]: Math.max(0, (g[id] ?? 0) + d) }));
+        nudge(next ? 1 : -1);
+        const res = await fetch('/api/vol/saved', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ event_id: id, saved: next }) }).catch(() => null);
+        if (!res?.ok) {
+          // Put it back the way it was; the server is the record.
+          setSavedState((prev) => {
+            const n = new Set(prev);
+            if (next) n.delete(id);
+            else n.add(id);
+            return n;
+          });
+          nudge(next ? -1 : 1);
+          const data = await res?.json().catch(() => null);
+          notify(data?.error ?? 'Couldn’t save that just now. Check your connection and try again.');
+          return;
+        }
+        notify(next ? 'Saved to your list. Nothing was sent to the organization.' : 'Removed from your saved list.');
+      } finally {
+        inFlight.current.delete(id);
       }
-      notify(next ? 'Saved to your list. Nothing was sent to the organization.' : 'Removed from your saved list.');
     },
     [saved, notify],
   );
@@ -124,9 +152,11 @@ export function DiscoverProvider({ listings, savedIds, children }: { listings: L
       unhideAll: () => setHidden(new Set()),
       saved,
       toggleSave,
+      going,
+      weekEnd,
       notify,
     }),
-    [listings, prefs, roles, reviewed, draft, tab, hidden, saved, toggleSave, notify],
+    [listings, prefs, roles, reviewed, draft, tab, hidden, saved, toggleSave, going, weekEnd, notify],
   );
 
   return (

@@ -15,7 +15,9 @@ export const metadata = {
 // here with the code. Checked in, this is the active-session screen.
 
 export default async function CheckinPage({ searchParams }: PageProps<'/checkin'>) {
-  const raw = (await searchParams).code;
+  const sp = await searchParams;
+  const raw = sp.code;
+  const welcome = sp.welcome === '1';
   const code = typeof raw === 'string' ? normalizeCheckinCode(raw).slice(0, 6) : '';
   const vol = await requireVolunteer(code ? `/checkin?code=${code}` : '/checkin');
   const active = await activeSession(vol.id);
@@ -29,7 +31,7 @@ export default async function CheckinPage({ searchParams }: PageProps<'/checkin'
           title={active.event.title}
           lede={`${fmtDay(active.event.starts_at)} · ${fmtTime(active.event.starts_at)} to ${fmtTime(active.event.ends_at)}${active.event.location ? ` · ${active.event.location}` : ''}`}
         />
-        <LiveSession session={active} name={vol.name} isMinor={vol.is_minor} leave={leave} />
+        <LiveSession session={active} name={vol.name} isMinor={vol.is_minor} leave={leave} welcome={welcome} />
       </div>
     );
   }
@@ -43,7 +45,7 @@ export default async function CheckinPage({ searchParams }: PageProps<'/checkin'
       <PageHeader
         eyebrow={event ? event.org_name : undefined}
         title={event ? event.title : 'Check in to an event'}
-        lede={event ? `${fmtDay(event.starts_at)}, ${fmtTime(event.starts_at)} to ${fmtTime(event.ends_at)}${event.location ? ` · ${event.location}` : ''}` : 'The QR code is on the sign at the sign-in table.'}
+        lede={event ? `${fmtDay(event.starts_at)}, ${fmtTime(event.starts_at)} to ${fmtTime(event.ends_at)}${event.location ? ` · ${event.location}` : ''}` : 'Find the sign at the sign-in table.'}
       />
       {slow && <p className="notice notice-amber">Too many codes tried from this account. Wait a while, or ask the coordinator to add you by name.</p>}
       {code && !event && !slow && <p className="notice notice-amber">We couldn’t find an event with the code {code}. Check it with the coordinator, or type it again below.</p>}

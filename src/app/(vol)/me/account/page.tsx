@@ -6,7 +6,8 @@ import { Icon, type IconName } from '@/components/shell/icons';
 import { Stagger } from '@/components/motion/Stagger';
 import { volSignOut } from '../../actions';
 import { accountSettings } from '@/app/api/vol/_account';
-import { DeleteAccount, MarketingSwitch } from './AccountClient';
+import { CrewSwitch, DeleteAccount, MarketingSwitch } from './AccountClient';
+import { crewSharing } from '@/lib/crew';
 import s from './account.module.css';
 
 export const metadata = {
@@ -43,7 +44,7 @@ function Row({ href, icon, label, hint, external }: { href: string; icon: IconNa
 
 export default async function AccountPage() {
   const vol = await requireVolunteer('/me/account');
-  const settings = await accountSettings(vol.id);
+  const [settings, crew] = await Promise.all([accountSettings(vol.id), crewSharing(vol.id)]);
 
   return (
     <Stagger className={s.page}>
@@ -59,6 +60,7 @@ export default async function AccountPage() {
       </section>
 
       <nav className={s.list} aria-label="Your service">
+        <Row href="/me/recap" icon="star" label="Your year in service" hint="Hours, places and a story to share" />
         <Row href="/me/badges" icon="award" label="Badges" />
         <Row href="/me/journey" icon="route" label="Journey" />
         <Row href="/me/transcript" icon="clipboard" label="Transcript and hour requests" />
@@ -71,6 +73,7 @@ export default async function AccountPage() {
         <div className={s.list}>
           <ThemeToggle variant="row" className={s.themeRow} />
           <MarketingSwitch initial={settings?.marketing_opt_in ?? false} />
+          <CrewSwitch initial={crew.on} minor={crew.minor} guardianOk={crew.guardianOk} />
         </div>
       </section>
 

@@ -327,6 +327,7 @@ async function main() {
   await seedIntake(sql, org.id);
   const discoverEvents = await seedDiscover(sql);
   await seedOtherOrgsForAna(ana);
+  await seedCrew(sql, ana.id);
 
   const [t] = await sql`select count(*)::int as n, coalesce(sum(coalesce(a.hours_adjusted, a.hours_captured)),0)::float as h from attendance a join event e on e.id = a.event_id where a.status = 'attested' and e.org_id = ${org.id}`;
   console.log(`Seeded Riverside Restoration Crew (PIN 246810): ${vols.length} volunteers, ${t.n} attested attendances, ${t.h} hours.`);
@@ -405,3 +406,32 @@ main().catch(async (e) => {
   await sql.end();
   process.exit(1);
 });
+
+// Crew and kudos (db/migrations-lively.sql). About 70% of the adults opt in to crew
+// sharing, Ana always among them; under-18s stay off (src/lib/minors.ts). Kudos come
+// from someone who shared an event with the owner, on attested records from the last
+// 60 days, so every heart is one a crew member could really give.
+async function seedCrew(sql, anaId) {
+  await sql`
+    update volunteer set crew_share = true, crew_share_at = created_at
+    where date_of_birth <= (now() at time zone 'UTC')::date - interval '18 years'
+      and (id = ${anaId} or abs(hashtext(email)) % 10 < 6)`;
+  const sharing = new Set((await sql`select id from volunteer where crew_share`).map((v) => v.id));
+  const people = await sql`select a.event_id, a.volunteer_id from attendance a where a.status = 'attested' and a.volunteer_id is not null`;
+  const byEvent = new Map();
+  for (const p of people) if (sharing.has(p.volunteer_id)) byEvent.set(p.event_id, [...(byEvent.get(p.event_id) ?? []), p.volunteer_id]);
+  const recent = await sql`
+    select r.id, r.volunteer_id, a.event_id from record r
+    join attendance a on a.id = r.attendance_id join event e on e.id = a.event_id
+    where r.status = 'active' and a.status = 'attested' and not e.is_practice and r.volunteer_id is not null
+      and e.starts_at > now() - interval '60 days' and e.starts_at <= now()`;
+  for (const r of recent) {
+    if (!sharing.has(r.volunteer_id) || rand() >= 0.45) continue;
+    const givers = (byEvent.get(r.event_id) ?? []).filter((g) => g !== r.volunteer_id);
+    const n = Math.min(givers.length, 1 + Math.floor(rand() * 3));
+    for (let k = 0; k < n; k++) {
+      const g = givers.splice(Math.floor(rand() * givers.length), 1)[0];
+      await sql`insert into kudos (record_id, from_volunteer_id) values (${r.id}, ${g}) on conflict do nothing`;
+    }
+  }
+}

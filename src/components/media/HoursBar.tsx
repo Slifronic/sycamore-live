@@ -7,6 +7,13 @@ import s from './hoursbar.module.css';
 export function HoursBar({ captured, attested, adjustedBy, reason }: { captured: number; attested: number; adjustedBy?: string | null; reason?: string | null }) {
   const max = Math.max(captured, attested, 0.01);
   const changed = Math.abs(captured - attested) > 0.001;
+  // Unchanged hours: two identical bars would say the same thing twice, so one sentence does it.
+  if (!changed)
+    return (
+      <div className={s.wrap}>
+        <p className={s.note}>Captured {fmtHours(captured)} h by check-in and check-out. The coordinator attested all of it, with no change.</p>
+      </div>
+    );
   return (
     <div className={s.wrap}>
       <div className={s.row}>
