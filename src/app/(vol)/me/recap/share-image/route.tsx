@@ -21,7 +21,9 @@ const SUN = '#ffc93d';
 
 // Satori can't draw WebP, so Sam is a PNG copy of public/art/sam/sam-wave.webp,
 // read the way the Next docs read a local OG asset.
-const samArt = () => readFile(join(process.cwd(), 'src/app/(vol)/me/recap/share-image/art/sam-wave.png'));
+// Read once per server instance, not on every request.
+let samPng: Promise<Buffer> | null = null;
+const samArt = () => (samPng ??= readFile(join(process.cwd(), 'src/app/(vol)/me/recap/share-image/art/sam-wave.png')));
 
 export async function GET(request: Request) {
   const vol = await currentVolunteer();

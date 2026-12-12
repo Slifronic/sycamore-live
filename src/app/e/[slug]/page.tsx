@@ -91,6 +91,7 @@ export default async function PublicEventPage({ params }: PageProps<'/e/[slug]'>
         {/* The primary action: in the poster on a wide screen, a sticky bar at the bottom of a phone (see ActionBar's CSS). */}
         {!verified && !ended && (
           <ActionBar
+            key={e.id}
             slug={e.public_slug}
             eventId={e.id}
             title={e.title}

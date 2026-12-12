@@ -273,7 +273,7 @@ export async function loadRecap(volunteerId: string, year: number): Promise<Reca
   return aggregateRecap({ year, shifts, badges, kudos: await kudosReceived(volunteerId, year), pool });
 }
 
-/** Kudos received this year. 0 while the kudos table doesn't exist yet, and 0 if its shape isn't the one expected. */
+/** Kudos received this year. 0 while the kudos table doesn't exist yet; a failed query is logged and counts as 0. */
 async function kudosReceived(volunteerId: string, year: number): Promise<number> {
   const { sql } = await import('./db');
   try {
@@ -285,7 +285,9 @@ async function kudosReceived(volunteerId: string, year: number): Promise<number>
       where r.volunteer_id = ${volunteerId} and r.status = 'active'
         and extract(year from (k.created_at at time zone 'America/Los_Angeles'))::int = ${year}`) as unknown as { n: number }[];
     return r?.n ?? 0;
-  } catch {
+  } catch (e) {
+    // The recap still renders without kudos, but a real query failure is logged, not hidden.
+    console.error('recap: kudos count failed', e);
     return 0;
   }
 }

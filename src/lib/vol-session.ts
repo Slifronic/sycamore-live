@@ -13,11 +13,11 @@ export async function currentVolunteerId(): Promise<string | null> {
 
 // Local preview only: SYCAMORE_NO_SIGNIN=1 on `next dev` treats every visitor
 // as the seeded demo volunteer, so the app can be looked at without signing in.
-// It never turns on in a production build or on Vercel.
+// Only under NODE_ENV=development (never production, test or a custom value) and never on Vercel.
 async function noSignInVolunteerId(): Promise<string | null> {
   if (
     process.env.SYCAMORE_NO_SIGNIN !== '1' ||
-    process.env.NODE_ENV === 'production' ||
+    process.env.NODE_ENV !== 'development' ||
     process.env.VERCEL
   ) {
     return null;
