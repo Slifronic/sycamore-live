@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from '@/components/shell/Toast';
-import s from './home.module.css';
+import s from '@/components/vol/home/home.module.css';
 
 // Checked in right now: a live timer and one Check out button, on the home
 // screen. Same rule as the session screen: only the attendance id and the time

@@ -1,0 +1,139 @@
+/* Year in Service. Flat colour fields, Fraunces for the big words, art that
+   breaks the card edge. Tokens only; both themes come from globals.css. */
+
+.page { display: grid; gap: 16px; padding: 4px 8px 0; min-width: 0; }
+.back { margin: 0; }
+.backLink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-right: 8px; color: var(--ink-2); font-weight: 600; text-decoration: none; }
+.backLink:hover { color: var(--ink); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Progress: one segment per card, filled by the scroll position. */
+.deck { display: grid; gap: 12px; min-width: 0; width: min(100%, 420px); margin-inline: auto; }
+.progress { display: flex; gap: 8px; padding: 0 16px; }
+/* Each segment is a 24px-tall button (a 44px hit area with ::after) drawing a 5px bar across its middle. */
+.seg { position: relative; flex: 1 1 0; height: 44px; margin-block: -20px; padding: 0; border: 0; background: none; cursor: pointer; }
+.seg::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 5px; translate: 0 -50%; border-radius: 999px; background: var(--line); }
+.seg::after { content: ''; position: absolute; inset: 0; }
+.seg:hover::before { background: var(--line-2); }
+.segFill { position: absolute; left: 0; right: 0; top: 50%; height: 5px; translate: 0 -50%; z-index: 1; pointer-events: none; background: var(--ink); border-radius: 999px; transform-origin: left center; transform: scaleX(0); transition: transform var(--dur-1) var(--ease-out); }
+
+/* The track: native horizontal scroll with snap, one card per snap. */
+.track {
+  position: relative; display: flex; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scroll-behavior: smooth;
+  padding: 12px 16px 48px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  /* The next card peeks in from the right and fades out at the edge, so the stack reads as more to come. */
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent);
+          mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent);
+}
+.track::-webkit-scrollbar { display: none; }
+.track:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 16px; }
+
+.card {
+  position: relative; flex: 0 0 min(78vw, 340px); scroll-snap-align: center; min-height: clamp(480px, 70vh, 600px);
+  display: flex; flex-direction: column; padding: 32px 24px 24px; border-radius: 16px; box-shadow: var(--shadow);
+  overflow: visible; text-wrap: pretty;
+}
+
+/* One bold card for the peak (the year's hours). The rest are paper, with a tint of a token at low strength. */
+/* The peak card is a printed certificate, not a flat green slab: a leaf-tinted paper with
+   grain and a fine moss rule inset from the edge, and the numeral in canopy. */
+.toneSprout {
+  color: var(--ink);
+  background-color: color-mix(in srgb, var(--sprout) 26%, var(--paper));
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.2  0 0 0 0 0.12  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  box-shadow: var(--shadow), inset 0 0 0 8px color-mix(in srgb, var(--sprout) 26%, var(--paper)), inset 0 0 0 9px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+.toneSprout :is(.hugeNum, h1, h2) { color: var(--canopy); }
+.tonePaper {
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+.toneSproutMist { color: var(--ink); background: color-mix(in srgb, var(--sprout) 16%, var(--paper)); }
+.toneSkyMist { color: var(--ink); background: color-mix(in srgb, var(--sky) 20%, var(--paper)); }
+.toneSunMist { color: var(--ink); background: color-mix(in srgb, var(--sun) 16%, var(--paper)); }
+.toneBerryMist { color: var(--ink); background: color-mix(in srgb, var(--berry) 14%, var(--paper)); }
+
+.card h1, .card h2, .card h3 { color: inherit; }
+.copy { position: relative; z-index: 1; display: grid; gap: 12px; align-content: start; }
+.kicker { margin: 0; font-size: 14px; font-weight: 700; opacity: 0.8; }
+.display { margin: 0; font-family: var(--font-display), Georgia, serif; font-weight: 600; font-size: clamp(34px, 9.5vw, 44px); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+.subDisplay { margin: 0; font-family: var(--font-display), Georgia, serif; font-weight: 600; font-size: 30px; line-height: 1.1; letter-spacing: -0.01em; }
+.hugeNum { margin: 4px 0 16px; font-family: var(--font-display), Georgia, serif; font-weight: 600; font-size: clamp(96px, 32vw, 136px); line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.lede { margin: 0; font-size: 16px; line-height: 1.5; max-width: 34ch; }
+.note { margin: 16px 0 0; font-size: 24px; transform: rotate(-4deg); transform-origin: left; }
+.fine { margin: 0; font-size: 14px; }
+.fine a { color: inherit; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+.chip { padding: 8px 12px; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 600; }
+
+.badgeList { display: grid; gap: 12px; margin: 4px 0 0; padding: 0; list-style: none; }
+.badgeName { display: block; font-family: var(--font-display), Georgia, serif; font-weight: 600; font-size: 20px; line-height: 1.2; }
+.badgeOrg { display: block; font-size: 14px; opacity: 0.8; }
+
+/* Art: an absolutely placed wrapper that breaks past the card edge. */
+.art { position: absolute; z-index: 0; width: 60%; pointer-events: none; }
+.art img { display: block; }
+.artBottomRight { right: -24px; bottom: -16px; }
+.artBottomLeft { left: -24px; bottom: -16px; }
+.artRight { right: -32px; top: 44%; }
+.artTopRight { right: -16px; top: -24px; width: 46%; }
+.artScene { right: -16px; bottom: -8px; width: 68%; }
+
+.shareBtn { justify-self: start; min-height: 48px; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; }
+.shareMsg { min-height: 1.4em; margin: 0; font-size: 14px; font-weight: 600; }
+
+/* Navigation under the track. */
+.nav { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 0 16px; }
+.navBtn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.navBtn:disabled { opacity: 0.4; }
+.count { margin: 0; text-align: center; font-size: 14px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* Empty state: one card, the empty-events art, one action. */
+.empty { display: grid; gap: 16px; margin: 0 16px; padding: 32px 24px; border-radius: 16px; background: var(--sun-soft); color: var(--ink); box-shadow: var(--shadow); }
+.emptyCopy { display: grid; gap: 12px; }
+.emptyArt { justify-self: center; }
+.emptyAction { justify-self: start; min-height: 48px; display: inline-flex; align-items: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .segFill { transition: none; }
+  .track { scroll-behavior: auto; }
+}
+
+/* Desktop: the current card sits at the content edge with the progress bar and
+   Prev/Next above and below it; the next cards wait to its right, quieter and smaller. */
+@media (min-width: 960px) {
+  /* The current card lines up with the page's left content edge; the cards still
+     to come trail off to the window's right edge and fade there. */
+  .deck { width: auto; margin-inline: 0 calc(50% - 50vw); }
+  .progress, .nav { width: 340px; margin-inline: 0; padding-inline: 0; }
+  .track {
+    gap: 32px;
+    padding-inline: 8px calc(100% - 348px);
+    margin-left: -8px;
+    scroll-padding-inline: 8px 0;
+    -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent);
+            mask-image: linear-gradient(90deg, #000 70%, transparent);
+  }
+  .card { flex-basis: 340px; scroll-snap-align: start; transition: opacity var(--dur-2, 240ms) var(--ease-out), transform var(--dur-2, 240ms) var(--ease-out); }
+  .card:not([aria-current='true']) { opacity: 0.78; transform: scale(0.96); }
+  .hintTouch { display: none; }
+}
+@media (max-width: 959px) { .hintKeys { display: none; } }
+@media (min-width: 960px) and (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+}
+
+/* Phone: Sam and the scenes bleed past their card's edge on purpose, so on a
+   card that isn't in view they would poke into the current one. Hide the art
+   until its card arrives, then let it fade in. */
+@media (max-width: 959px) {
+  .card img { transition: opacity var(--dur-2, 240ms) var(--ease-out); }
+  .card:not([aria-current='true']) img { opacity: 0; }
+}
+@media (max-width: 959px) and (prefers-reduced-motion: reduce) {
+  .card img { transition: none; }
+}

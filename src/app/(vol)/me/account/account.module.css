@@ -9,7 +9,7 @@
 .email { font-size: 14px; color: var(--ink-3); overflow-wrap: anywhere; }
 
 .group { display: grid; gap: 8px; }
-.groupLabel { padding: 0 4px; font: 700 11px var(--font-sans), system-ui, sans-serif; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-2); }
+.groupLabel { padding: 0 4px; font: 700 12px var(--font-sans), system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
 .list { display: grid; border-radius: var(--radius); background: var(--paper); box-shadow: var(--shadow); overflow: hidden; }
 
 .row {

@@ -19,7 +19,9 @@ const edge = (() => {
   return `M${pts.join(' L')} Z`;
 })();
 
-export function Seal({ state = 'verified', label, size = 120, className = '' }: { state?: 'verified' | 'revoked'; label?: string; size?: number; className?: string }) {
+// The ring words are ornament (the seal's name is in aria-label). Below 160px
+// they fall under 11px, so smaller seals drop them.
+export function Seal({ state = 'verified', label, size = 120, className = '', ring: showRing = size >= 160 }: { state?: 'verified' | 'revoked'; label?: string; size?: number; className?: string; ring?: boolean }) {
   const ring = label ?? (state === 'verified' ? 'Verified record · attested by the organization · ' : 'Revoked · withdrawn by the organization · ');
   const id = `seal-ring-${state}`;
   return (
@@ -35,11 +37,13 @@ export function Seal({ state = 'verified', label, size = 120, className = '' }: 
         <path d={edge} fill={`url(#${id}-g)`} className={s.edge} />
         <circle cx="60" cy="60" r="48" fill="none" className={s.rule} strokeWidth="1" />
         <circle cx="60" cy="60" r="33" fill="none" className={s.rule} strokeWidth="1" />
-        <text className={s.ringText}>
-          <textPath href={`#${id}`} startOffset="0" textLength={2 * Math.PI * 41 - 4} lengthAdjust="spacing">
-            {ring.toUpperCase()}
-          </textPath>
-        </text>
+        {showRing && (
+          <text className={s.ringText}>
+            <textPath href={`#${id}`} startOffset="0" textLength={2 * Math.PI * 41 - 4} lengthAdjust="spacing">
+              {ring.toUpperCase()}
+            </textPath>
+          </text>
+        )}
         {state === 'verified' ? (
           <g transform="translate(41 38) scale(0.6)">
             <path d={LEAF_PATH} className={s.leaf} strokeWidth="2.4" strokeLinejoin="round" />

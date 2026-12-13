@@ -1,4 +1,5 @@
 import 'server-only';
+import type postgres from 'postgres';
 import { sql } from './db';
 import { tagsForEvents } from './event-intake';
 import { isUuid } from './ids';
@@ -33,15 +34,15 @@ export async function savedEventIds(volunteerId: string): Promise<string[]> {
 }
 
 /** Save or unsave one upcoming public event. Only the event id is stored. */
-export async function setSaved(volunteerId: string, eventId: unknown, saved: unknown): Promise<boolean> {
+export async function setSaved(volunteerId: string, eventId: unknown, saved: unknown, db: postgres.Sql | postgres.TransactionSql = sql): Promise<boolean> {
   if (typeof eventId !== 'string' || !isUuid(eventId)) throw new VolError('Pick an event to save.', 400);
   if (typeof saved !== 'boolean') throw new VolError('Send saved: true or false.', 400);
   if (!saved) {
-    await sql`delete from saved_event where volunteer_id = ${volunteerId} and event_id = ${eventId}`;
+    await db`delete from saved_event where volunteer_id = ${volunteerId} and event_id = ${eventId}`;
     return false;
   }
-  const [e] = (await sql`select id from event where id = ${eventId} and not is_practice`) as unknown as { id: string }[];
+  const [e] = (await db`select id from event where id = ${eventId} and not is_practice`) as unknown as { id: string }[];
   if (!e) throw new VolError('No event with that id.', 404);
-  await sql`insert into saved_event (volunteer_id, event_id) values (${volunteerId}, ${eventId}) on conflict do nothing`;
+  await db`insert into saved_event (volunteer_id, event_id) values (${volunteerId}, ${eventId}) on conflict do nothing`;
   return true;
 }

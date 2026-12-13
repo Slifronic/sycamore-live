@@ -9,18 +9,19 @@ import { Leaf } from '../media/Leaf';
 import { INSTANT, SPRING } from '../motion/tokens';
 import s from './volnav.module.css';
 
-// The volunteer app's navigation: four tabs (Home, Discover, Messages, Me).
+// The volunteer app's navigation: four tabs (Home, Discover, Crew, Me).
 // Phones: a greeting bar on top and a bottom tab bar with big thumb targets.
 // Desktop: one sticky top bar with the brand, the same four tabs as a pill
-// switcher, Check in, and the avatar. Check in, Badges and My journey stay
-// one tap away (the Check in button, and the Me tab).
+// switcher, Check in, and the avatar. Messages is an icon button in the top
+// bar on both, with the unread dot. Check in, Badges and My journey stay one
+// tap away (the Check in button, and the Me tab).
 
 type Tab = { href: string; label: string; icon: IconName; match: (p: string) => boolean };
 
 export const VOL_TABS: Tab[] = [
-  { href: '/me', label: 'Home', icon: 'home', match: (p) => p === '/me' || p.startsWith('/me/records') || p.startsWith('/checkin') },
+  { href: '/me', label: 'Home', icon: 'home', match: (p) => p === '/me' || p.startsWith('/me/records') },
   { href: '/discover', label: 'Discover', icon: 'compass', match: (p) => p.startsWith('/discover') },
-  { href: '/me/messages', label: 'Messages', icon: 'message', match: (p) => p.startsWith('/me/messages') },
+  { href: '/crew', label: 'Crew', icon: 'users', match: (p) => p.startsWith('/crew') },
   { href: '/me/account', label: 'Me', icon: 'user', match: (p) => p.startsWith('/me/account') || p.startsWith('/me/badges') || p.startsWith('/me/journey') || p.startsWith('/me/transcript') },
 ];
 
@@ -37,6 +38,8 @@ function barTitle(p: string): string | null {
   if (p.startsWith('/me/transcript')) return 'Transcript';
   if (p.startsWith('/me/account')) return 'Account';
   if (p.startsWith('/me/messages')) return 'Messages';
+  if (p.startsWith('/me/recap')) return 'Your year';
+  if (p.startsWith('/crew')) return 'Crew';
   if (p.startsWith('/checkin')) return 'Check in';
   if (p.startsWith('/discover/profile')) return 'Your experience';
   if (p.startsWith('/discover')) return 'Discover';
@@ -100,6 +103,7 @@ export function VolTopBar({ greeting, first, initials, unread }: { greeting: str
   const path = usePathname();
   const reduce = useReducedMotion();
   const meActive = VOL_TABS[3].match(path);
+  const msgActive = path.startsWith('/me/messages');
   const fallback = barTitle(path);
   const large = useLargeTitle(path, fallback);
   return (
@@ -126,12 +130,15 @@ export function VolTopBar({ greeting, first, initials, unread }: { greeting: str
               {on && <motion.span layoutId="vol-top-pill" className={s.pill} transition={reduce ? INSTANT : SPRING} aria-hidden />}
               <Icon name={t.icon} size={16} className={s.pillIcon} />
               <span className={s.pillText}>{t.label}</span>
-              {t.href === '/me/messages' && <Count n={unread} className={s.pillCount} />}
             </Link>
           );
         })}
       </nav>
       <div className={s.actions}>
+        <Link href="/me/messages" className={s.iconBtn} aria-label={unread ? `Messages, ${unread > 99 ? '99+' : unread} unread` : 'Messages'} aria-current={msgActive ? 'page' : undefined} title="Messages">
+          <Icon name="message" size={20} />
+          <Count n={unread} className={s.iconCount} />
+        </Link>
         {/* Secondary on purpose: the page's own action is the one ink button. */}
         <Link href="/checkin" className={`btn btn-sm ${s.checkin}`} aria-current={path.startsWith('/checkin') ? 'page' : undefined}>
           <Icon name="scan" size={16} />
@@ -145,7 +152,8 @@ export function VolTopBar({ greeting, first, initials, unread }: { greeting: str
   );
 }
 
-export function VolTabBar({ unread }: { unread: number }) {
+// Messages has its own icon in the top bar, so the tab bar's four tabs carry no counts.
+export function VolTabBar(_props: { unread?: number }) {
   const path = usePathname();
   const reduce = useReducedMotion();
   return (
@@ -157,7 +165,6 @@ export function VolTabBar({ unread }: { unread: number }) {
             {on && <motion.span layoutId="vol-tab-pill" className={s.tabPill} transition={reduce ? INSTANT : SPRING} aria-hidden />}
             <span className={s.tabIcon}>
               <Icon name={t.icon} size={22} />
-              {t.href === '/me/messages' && <Count n={unread} className={s.tabCount} />}
             </span>
             <span className={s.tabLabel}>{t.label}</span>
           </Link>

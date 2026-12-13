@@ -272,7 +272,11 @@ export async function decideGuardian(token: string, approve: boolean) {
   const r = await guardianRequest(token);
   if (!r || (r.expired && !r.decided_at)) throw new VolError('This link has expired. Ask them to send a new one.', 410);
   await sql`update guardian_request set decided_at = now(), approved = ${approve} where token_hash = ${sha256(token)}`;
-  await sql`update volunteer set guardian_share_ok_at = ${approve ? sql`now()` : null} where id = ${r.volunteer_id}`;
+  await sql`
+    update volunteer
+    set guardian_share_ok_at = ${approve ? sql`now()` : null},
+        crew_share = case when ${approve} then crew_share else false end
+    where id = ${r.volunteer_id}`;
   // Withdrawing approval takes everything public down.
   if (!approve) {
     await sql`update volunteer set transcript_code = null, transcript_shared_at = null where id = ${r.volunteer_id}`;

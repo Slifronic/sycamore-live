@@ -5,10 +5,14 @@ import { eventLinks, publicEvent } from '@/lib/event-public';
 import { osmLink } from '@/lib/place-links';
 import { fmtTime, requestNow } from '@/lib/format';
 import { ShareButton } from '@/components/events/ShareButton';
-import { Cover } from '@/components/media/Cover';
-import { coverFor } from '@/lib/covers';
+import { Illustration } from '@/components/art/Illustration';
 import { PublicFrame } from '@/components/site/PublicFrame';
+import { checkinState, currentVolunteer } from '@/lib/vol-data';
+import { goingCounts, savedState } from '@/app/(vol)/discover/going';
+import { crewGoingTo } from '@/lib/crew';
+import { sceneForActivity } from '@/app/(vol)/discover/scene';
 import { StaticMap } from './StaticMap';
+import { ActionBar } from './ActionBar';
 import s from './event-page.module.css';
 import { clip } from '@/components/site/meta';
 
@@ -17,6 +21,11 @@ import { clip } from '@/components/site/meta';
 // bring, and how check-in works. No sign-in; the check-in code is not shown.
 
 const longDay = (d: Date) => new Date(d).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'long', month: 'long', day: 'numeric' });
+// The date block on the poster: "Sat" / "19" / "Dec", in Pacific time like the rest of the page.
+const dateBlock = (d: Date) => {
+  const part = (o: Intl.DateTimeFormatOptions) => new Date(d).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', ...o });
+  return { dow: part({ weekday: 'short' }), dom: part({ day: 'numeric' }), mon: part({ month: 'short' }) };
+};
 
 export async function generateMetadata({ params }: PageProps<'/e/[slug]'>): Promise<Metadata> {
   const e = await publicEvent((await params).slug);
@@ -43,30 +52,72 @@ export default async function PublicEventPage({ params }: PageProps<'/e/[slug]'>
   const ended = new Date(e.ends_at).getTime() < requestNow();
   const live = !ended && new Date(e.starts_at).getTime() <= requestNow();
   const pin = e.place_lat != null && e.place_lng != null;
+  const phase = checkinState(e, requestNow());
+  const verified = phase === 'verified';
+  const checkinOpen = !ended && phase === 'open';
+
+  // Signed in or not: the going count is public (a number only); your own save is yours.
+  const vol = await currentVolunteer();
+  const [going, mine, crew] = await Promise.all([goingCounts([e.id]), vol ? savedState(vol.id, e.id) : null, vol ? crewGoingTo(e.id, vol.id) : Promise.resolve([] as string[])]);
+  const goingN = going[e.id] ?? 0;
+  // Up to three opted-in crew first names, shown only to a signed-in volunteer.
+  const crewNames = crew.slice(0, 3);
+  const crewLine = crewNames.length === 0 ? null : crewNames.length === 1 ? `${crewNames[0]} is going` : `${crewNames.slice(0, -1).join(', ')} and ${crewNames.at(-1)} are going`;
+  const day = dateBlock(e.starts_at);
+  const scene = sceneForActivity(e.activity);
 
   return (
     <PublicFrame>
     <div className={s.page}>
-      <header className={s.head}>
-        <Cover cover={coverFor(e)} variant="hero" preload className={`settle ${s.hero}`}>
-          <p className={`${s.org} rise`}>{e.org_name}</p>
-          <h1 className={`${s.title} rise`} style={{ ['--d' as string]: '0.08s' }}>
-            {e.title}
-          </h1>
-          <p className={`${s.when} rise`} style={{ ['--d' as string]: '0.16s' }}>
-            {longDay(e.starts_at)} · {fmtTime(e.starts_at)} to {fmtTime(e.ends_at)}
+      <header className={s.poster}>
+        {/* The activity's scene, inside the poster beside the date (phone) or along the right side (wider). Decorative. */}
+        <div className={s.posterArt} aria-hidden>
+          <Illustration name={scene} alt="" width={300} priority />
+        </div>
+        <div className={s.dateBlock}>
+          <span className={s.dow}>{day.dow}</span>
+          <span className={s.dom}>{day.dom}</span>
+          <span className={s.mon}>{day.mon}</span>
+        </div>
+        <div className={s.text}>
+          <p className={s.org}>{e.org_name}</p>
+          <h1 className={s.title}>{e.title}</h1>
+          <p className={s.when}>
+            <span className="sr-only">{longDay(e.starts_at)}, </span>
+            {fmtTime(e.starts_at)} to {fmtTime(e.ends_at)}
           </p>
-        </Cover>
-        {e.tags.length > 0 && (
-          <div className="row wrap rise" style={{ gap: 6, ['--d' as string]: '0.24s' }}>
-            {e.tags.map((t) => (
-              <span key={t.id} className={`tag tag-${t.color}`}>
-                {t.name}
-              </span>
-            ))}
-          </div>
+          {(e.place_name ?? e.location) && <p className={s.place}>{e.place_name ?? e.location}</p>}
+        </div>
+        {/* The primary action: in the poster on a wide screen, a sticky bar at the bottom of a phone (see ActionBar's CSS). */}
+        {!verified && !ended && (
+          <ActionBar
+            key={e.id}
+            slug={e.public_slug}
+            eventId={e.id}
+            title={e.title}
+            signedIn={!!vol}
+            initialOn={!!mine?.on}
+            firstSave={!!mine && mine.total === 0}
+            checkinOpen={checkinOpen}
+          />
         )}
+        <div className={s.meta}>
+          {e.tags.map((t) => (
+            <span key={t.id} className={`tag tag-${t.color}`}>
+              {t.name}
+            </span>
+          ))}
+        </div>
+        {/* Nobody yet: one quiet line in the poster, under the action it explains. */}
+        {goingN === 0 && !crewLine && !ended && <p className={s.goingNone}>No one has said they’re going yet.</p>}
       </header>
+
+      {goingN === 0 && !crewLine ? null : (
+        <section className={`card ${s.goingCard}`} aria-label="Who is going">
+          <p className={s.goingCount}>{goingN === 0 ? 'No one has said they’re going yet' : <><strong>{goingN}</strong> going</>}</p>
+          {crewLine && <p className={s.crew}>{crewLine}</p>}
+        </section>
+      )}
 
       {ended ? (
         <p className="notice notice-green">This event has ended. Thank you to everyone who came{e.attested_at ? '; hours are verified and on everyone’s records.' : '.'}</p>
@@ -86,7 +137,7 @@ export default async function PublicEventPage({ params }: PageProps<'/e/[slug]'>
             {e.place_address && e.place_address !== e.place_name && <p className="muted">{e.place_address}</p>}
             <div className="row wrap" style={{ gap: 8 }}>
               {l.directions && (
-                <a className="btn btn-primary" href={l.directions} target="_blank" rel="noopener">
+                <a className="btn" href={l.directions} target="_blank" rel="noopener">
                   Directions (Google Maps)
                 </a>
               )}
@@ -96,7 +147,7 @@ export default async function PublicEventPage({ params }: PageProps<'/e/[slug]'>
                 </a>
               )}
               {pin && (
-                <a className="btn btn-quiet" href={osmLink(e.place_lat!, e.place_lng!)} target="_blank" rel="noopener">
+                <a className={s.textLink} href={osmLink(e.place_lat!, e.place_lng!)} target="_blank" rel="noopener">
                   Larger map
                 </a>
               )}
@@ -120,7 +171,7 @@ export default async function PublicEventPage({ params }: PageProps<'/e/[slug]'>
             <a className="btn" href={l.outlook} target="_blank" rel="noopener">
               Outlook
             </a>
-            <a className="btn btn-quiet" href={l.ics}>
+            <a className={s.textLink} href={l.ics}>
               Download .ics
             </a>
           </div>
@@ -146,14 +197,16 @@ export default async function PublicEventPage({ params }: PageProps<'/e/[slug]'>
           Your hours count
         </h2>
         <p>
-          When you arrive, scan the QR code at the sign-in table with your phone camera, and scan out when you leave. {e.org_name} confirms the hours after the event, and you get a record anyone can check, for school, scholarships or applications.
+          {/* The organizer's own notes often explain sign-in already; don't say it twice. */}
+          {!/\b(scan|qr|sign[- ]in)\b/i.test(e.volunteer_notes ?? '') && 'When you arrive, scan the QR code at the sign-in table with your phone camera, and scan out when you leave. '}
+          {e.org_name} confirms the hours after the event, and you get a record anyone can check, for school, scholarships or applications.
         </p>
       </section>
 
       <footer className={s.foot}>
         <div className={s.footRow}>
           <p className="small muted">
-            Questions? {e.org_name} · <a href={`tel:${e.org_phone.replace(/[^\d+]/g, '')}`}>{e.org_phone}</a> · <a href={`mailto:${e.org_email}`}>{e.org_email}</a>
+            Questions? Call {e.org_name} at <a href={`tel:${e.org_phone.replace(/[^\d+]/g, '')}`}>{e.org_phone}</a> or write to <a href={`mailto:${e.org_email}`}>{e.org_email}</a>.
           </p>
           <ShareButton url={l.page} title={e.title} text={`${e.title} · ${longDay(e.starts_at)}, ${fmtTime(e.starts_at)}`} />
         </div>

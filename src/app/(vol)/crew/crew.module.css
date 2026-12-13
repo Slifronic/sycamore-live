@@ -1,0 +1,184 @@
+/* Crew (src/app/(vol)/crew). Tokens only, so light and dark both read.
+   Spacing: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64. Radii: 8, 16, pill. No side stripes. */
+
+/* Phones: title and huddle on top, then the opt-in, empty state or feed, then the summary.
+   Wide (960px+): one readable 640px column, with the summary and huddle in a side column. */
+.page {
+  display: grid; gap: 24px; align-items: start; padding-inline: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+  grid-template-areas: 'head huddle' 'main main' 'side side';
+}
+.head { grid-area: head; min-width: 0; padding-top: 8px; }
+.title { margin: 0; font-family: var(--font-display), Georgia, serif; font-size: clamp(30px, 6vw, 40px); line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; color: var(--canopy); }
+.count { margin: 8px 0 0; font-size: 15px; color: var(--ink-3); }
+
+/* On phones the side column is transparent, so its children sit in the page grid. */
+.side { display: contents; }
+.huddle { grid-area: huddle; justify-self: end; width: 100%; max-width: 160px; margin-top: -8px; }
+.summary { grid-area: side; display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: var(--surface-2); }
+.sideCount { display: none; margin: 0; font-family: var(--font-display), Georgia, serif; font-size: 24px; line-height: 1.2; font-weight: 600; color: var(--canopy); }
+.sideState { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+/* "Change in Me" and "Stop sharing" sit on one 12px rhythm, text flush with the sentence above. */
+/* The two settings links sit together on one line, so they read as a pair. */
+.sideLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
+.sideLinks > div { display: contents; }
+.summary .link, .summary .linkQuiet { justify-self: start; padding-inline: 0; }
+.sideLinks form { display: contents; }
+.main { grid-area: main; display: grid; gap: 16px; min-width: 0; }
+
+.cta {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; text-decoration: none;
+  background: var(--sprout); color: var(--on-sprout); font: 700 15px/1 var(--font-sans), system-ui, sans-serif; cursor: pointer;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.cta:active { transform: scale(0.97); }
+.cta:disabled { opacity: 0.45; cursor: not-allowed; }
+.link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--canopy);
+  font: 600 15px/1 var(--font-sans), system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+}
+.link:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Opt-in: the sun card with Sam waving his hand up. */
+.optIn {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 16px;
+  padding: 24px 24px 0; border-radius: 16px; background: var(--sun-soft); color: var(--ink); overflow: hidden;
+}
+.optSam { justify-self: center; margin-bottom: 0; }
+.optBody { display: grid; gap: 12px; padding-bottom: 24px; min-width: 0; }
+.optTitle { margin: 0; font-family: var(--font-display), Georgia, serif; font-size: 22px; line-height: 1.2; font-weight: 600; color: var(--canopy); }
+.optActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.note { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+/* Empty: Sam, one warm line, one button. */
+.empty { display: grid; justify-items: center; gap: 16px; padding: 32px 24px; border-radius: 16px; background: var(--paper); box-shadow: var(--shadow); text-align: center; }
+.emptyText { margin: 0; font-family: var(--font-display), Georgia, serif; font-size: 22px; line-height: 1.25; font-weight: 600; color: var(--canopy); max-width: 22ch; }
+.emptySub { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink-2); max-width: 36ch; }
+
+/* Feed: a log of shared shifts. One continuous list on paper, a hairline rule
+   between rows, no thumbnails, no card per row. */
+.feed {
+  list-style: none; margin: 0; padding: 0 16px; border-radius: 16px;
+  background: var(--paper); box-shadow: var(--shadow);
+}
+@media (min-width: 560px) {
+  .feed { padding: 0 24px; }
+}
+.feed > li + li { border-top: 1px solid var(--rule-soft); }
+.card { display: grid; gap: 0; min-width: 0; padding: 12px 0; }
+.org { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--ink-2); }
+.event { margin: 4px 0 0; font-family: var(--font-display), Georgia, serif; font-size: 20px; line-height: 1.25; font-weight: 600; color: var(--canopy); }
+.meta { margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: var(--ink-3); }
+
+/* Crewmates: an overlapping avatar stack, then the plain count, then the kudos total. */
+.crewCount { margin: 0; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.stack { display: flex; flex: none; }
+.stack .avatar:first-child { margin-left: 0; }
+.avatar {
+  width: 32px; height: 32px; margin-left: -4px; border-radius: 999px; flex: none; display: grid; place-items: center;
+  border: 2px solid var(--paper); background: var(--primary-soft); color: var(--canopy); font: 700 12px/1 var(--font-sans), system-ui, sans-serif;
+}
+.avatarMore { background: var(--surface-2); color: var(--ink-2); }
+
+/* The disclosure row. The <summary> is the whole line (44px tall) and its text edge
+   lines up with the title. Phones: "See all" drops to its own line. Wider: it sits
+   at the right of the same line. Hover is a quiet wash inset to the text edge. */
+.people { margin-top: 8px; }
+.peopleSummary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 44px; margin: 0 -8px; padding: 0 8px; border-radius: 8px;
+  color: var(--ink); cursor: pointer; list-style: none;
+  transition: background var(--dur-2) var(--ease-out);
+}
+.peopleSummary:hover { background: var(--wash); }
+.peopleSummary::-webkit-details-marker { display: none; }
+.peopleSummary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.seeAll {
+  display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; color: var(--canopy);
+  font: 600 15px/1 var(--font-sans), system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px;
+}
+.people[open] .seeAll { color: var(--ink-2); }
+.rowKudos {
+  display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--ink-2);
+  font: 600 14px/1 var(--font-sans), system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+.rowKudos svg { color: var(--berry); flex: none; }
+/* Screen-reader words only: clipped, with no negative margin, so nothing shifts on screen. */
+.rowKudosSr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Phones: the same two lines on every row. Line 1 avatars and count; line 2 the kudos total
+   on the left (or nothing) and "See all" on the right. */
+@media (max-width: 559px) {
+  .peopleSummary { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'stack count' 'kudos see'; gap: 4px 12px; }
+  .peopleSummary .stack { grid-area: stack; }
+  .peopleSummary .crewCount { grid-area: count; }
+  .peopleSummary .rowKudos { grid-area: kudos; }
+  .peopleSummary .seeAll { grid-area: see; justify-self: end; margin-left: 0; }
+}
+@media (min-width: 560px) {
+  .peopleSummary { flex-wrap: nowrap; }
+  .crewCount { flex: 0 1 auto; }
+  .seeAll { flex: none; flex-basis: auto; margin-left: auto; }
+}
+.linkQuiet { composes: link; color: var(--ink-3); font-weight: 500; font-size: 14px; }
+.peopleList { list-style: none; margin: 4px 0 0; padding: 0; display: grid; }
+.personRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 4px 0; border-top: 1px solid var(--rule-soft); }
+.personText { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 15px; color: var(--ink); }
+.personText .avatar { margin-left: 0; }
+.personHrs { color: var(--ink-3); font-size: 13px; }
+
+/* Kudos: a plain text-style button. Only the heart is coloured (berry). */
+.heart {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; margin: 0; padding: 0 12px; flex: none;
+  border: 0; border-radius: 999px; background: none; color: var(--ink-2);
+  font: 600 14px/1 var(--font-sans), system-ui, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer;
+  transition: transform var(--dur-1) var(--ease-out), background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.heart svg { color: var(--berry); flex: none; }
+.heart:hover { background: var(--wash); color: var(--ink); }
+.heart:active { transform: scale(0.97); }
+.heart[aria-pressed='true'] { color: var(--canopy); }
+.heartCount { display: inline-block; min-width: 1ch; overflow: hidden; }
+.err { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+
+.more {
+  min-height: 48px; border: 1px dashed var(--line-2); border-radius: 16px; background: none; color: var(--canopy);
+  font: 600 15px/1 var(--font-sans), system-ui, sans-serif; cursor: pointer;
+}
+.more:disabled { opacity: 0.6; cursor: progress; }
+/* The hand-written aside at the end of a short feed. */
+.handNote { margin: 8px 0 0; padding-left: 16px; font-size: 20px; color: var(--ink-3); }
+
+/* The explainer sheet (a native dialog, bottom sheet on phones). */
+.sheet { margin: auto 0 0; width: min(100%, 460px); padding: 0; border: 0; border-radius: 16px 16px 0 0; background: var(--paper); color: var(--ink); box-shadow: var(--pop); }
+.sheet::backdrop { background: var(--scrim); }
+.sheetInner { display: grid; gap: 12px; padding: 24px; }
+.sheetTitle { margin: 0; font-family: var(--font-display), Georgia, serif; font-size: 24px; font-weight: 600; color: var(--canopy); }
+.sheetList { margin: 0; padding-left: 24px; display: grid; gap: 4px; font-size: 15px; }
+.sheetText { margin: 0; font-size: 15px; color: var(--ink-2); }
+.sheetInner .cta { justify-self: start; }
+
+@media (min-width: 560px) {
+  .optIn { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); }
+  .optSam { justify-self: start; }
+}
+
+/* Wide: one readable column, and the summary and huddle in a side column. */
+@media (min-width: 960px) {
+  .page {
+    grid-template-columns: minmax(0, 640px) 256px; justify-content: center; column-gap: 48px;
+    grid-template-areas: 'head side' 'main side';
+  }
+  .side { display: grid; grid-area: side; gap: 16px; align-content: start; position: sticky; top: 96px; }
+  .huddle { grid-area: auto; justify-self: start; max-width: 256px; margin-top: 0; }
+  .summary { grid-area: auto; }
+  .sideCount { display: block; }
+  .headCount { display: none; }
+  .sheet { margin: auto; border-radius: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta, .heart, .peopleSummary { transition: none; }
+}
+
+/* The open list shows each person with their avatar, so the stack above it hides. */
+.card:has(.people[open]) .stack { display: none; }

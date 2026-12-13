@@ -8,8 +8,10 @@ import { modes } from '@/lib/discover/match';
 import { allSkills, groups } from '@/lib/discover/taxonomy';
 import type { Evaluation } from '@/lib/discover/types';
 import type { Listing } from '@/lib/discover/listings';
-import { Cover } from '@/components/media/Cover';
+import { Illustration } from '@/components/art/Illustration';
 import { coverFor } from '@/lib/covers';
+import { GoingButton } from './GoingButton';
+import { sceneForActivity, sceneForKind } from './scene';
 import { useDiscover, type Prefs } from './DiscoverState';
 import s from './discover.module.css';
 
@@ -22,6 +24,28 @@ export const listingOf = (r: Evaluation) => r.opportunity as Listing;
 
 /** The listing's cover photo, from its title, tags, cause and kind. */
 export const listingCover = (l: Listing) => coverFor({ title: l.title, tags: [...(l.tags ?? []), l.cause ?? '', l.kind ?? ''] });
+
+const TZ = 'America/Los_Angeles';
+
+/** Hour, minute (only when not :00) and AM/PM of one instant, in Pacific time. */
+function clockOf(iso: string) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true }).formatToParts(new Date(iso));
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  const minute = get('minute');
+  return { h: `${get('hour')}${minute && minute !== '00' ? `:${minute}` : ''}`, p: get('dayPeriod').toUpperCase() };
+}
+
+/**
+ * A compact time range: "6–8 PM", "9:30–11:30 AM", "10 AM–2 PM". One en dash;
+ * AM/PM repeats only when the two ends differ. Falls back to the listing's own string.
+ */
+export function timeRange(l: Listing): string {
+  if (Number.isNaN(Date.parse(l.startsAt)) || Number.isNaN(Date.parse(l.endsAt))) return l.time;
+  const a = clockOf(l.startsAt);
+  const b = clockOf(l.endsAt);
+  if (!a.h || !b.h || !a.p || !b.p) return l.time;
+  return `${a.p === b.p ? a.h : `${a.h} ${a.p}`}–${b.h} ${b.p}`;
+}
 
 export const dateLine = (l: Listing) => `${new Date(l.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', month: 'short', day: 'numeric' })} · ${l.time}`;
 
@@ -92,7 +116,7 @@ export function FitBreakdown({ r }: { r: Evaluation }) {
   return (
     <details className={s.more}>
       <summary>See why this fits</summary>
-      <div className="stack" style={{ gap: 10, marginTop: 10 }}>
+      <div className="stack" style={{ gap: 12, marginTop: 8 }}>
         <p className="small muted">{modes[prefs.mode]}. Fit points help compare events; they are rules you can read, not a qualification or a probability.</p>
         {r.knownWeight < 100 && (
           <p className="small muted">
@@ -160,47 +184,101 @@ export function SaveButton({ id, title, wide = false }: { id: string; title: str
   );
 }
 
-export function OpportunityCard({ r, reason = null, preload = false }: { r: Evaluation; reason?: string | null; preload?: boolean }) {
-  const { tab, hide, saved, toggleSave } = useDiscover();
+/** The date on the card, big in Fraunces: "Sat, Dec 19" (Pacific, like the event page). */
+export const dayLine = (l: Listing) => new Date(l.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', month: 'short', day: 'numeric' });
+
+/** The featured event (the soonest one): large, with its own art. */
+export function OpportunityCard({ r, reason = null }: { r: Evaluation; reason?: string | null }) {
+  const { tab, hide, saved, toggleSave, going } = useDiscover();
   const l = listingOf(r);
   const on = saved.has(l.id);
+  const n = going[l.id] ?? 0;
+  // Two chips at most: the cause, then one skill, so a card never carries a stack of tags.
+  const causeChip = l.cause ? 1 : 0;
+  const skills = (l.practice ?? []).slice(0, 2 - causeChip);
   return (
-    <article className={`card hover-lift ${s.card}`}>
-      <Link href={`/discover/${l.slug}`} className={s.cardCover} tabIndex={-1} aria-hidden>
-        <Cover cover={listingCover(l)} variant="card" preload={preload} />
-      </Link>
-      <span className="eyebrow">{l.area ? groups[l.area].name : l.kind}</span>
-      <h3 className={s.cardTitle}>
-        <Link href={`/discover/${l.slug}`} className={s.cardLink}>
+    <article className={`card hover-lift ${s.card} ${s.eventCard} ${s.feature}`}>
+      {/* The art stands on the band's bottom edge, so it never leaves the card. */}
+      <div className={s.featureBand} aria-hidden>
+        <div className={s.featureScene}>
+          <Illustration name={'activity' in l && l.activity ? sceneForActivity(l.activity) : sceneForKind(l.kind)} alt="" width={240} />
+        </div>
+      </div>
+      <div className={s.body}>
+        <div className={s.when}>
+          <span className={s.whenDay}>{dayLine(l)}</span>
+          <span className={s.whenTime}>{timeRange(l)}</span>
+        </div>
+        <h3 className={s.cardTitle}>
+          <Link href={`/discover/${l.slug}`} className={s.cardLink}>
+            {l.title}
+          </Link>
+        </h3>
+        <p className={s.cardMeta}>
+          {l.org} · {l.kind}
+        </p>
+        {(causeChip > 0 || skills.length > 0) && (
+          <span className="row wrap" style={{ gap: 8 }}>
+            {l.cause && <span className={s.cause}>{l.cause}</span>}
+            {skills.map((t) => (
+              <span key={t} className={s.skill}>
+                {t}
+              </span>
+            ))}
+          </span>
+        )}
+        {reason && (
+          <p className={s.reason}>
+            <Icon name="check" size={16} className={s.reasonIcon} />
+            {reason}
+          </p>
+        )}
+        {/* Shown only when someone is going: a card that says nobody yet repeats itself on every card. */}
+        {n > 0 && <p className={s.goingLine}>{n} going</p>}
+        <div className={s.cardActions}>
+          <GoingButton on={on} title={l.title} firstSave={saved.size === 0} onToggle={() => toggleSave(l.id)} />
+          {tab === 'recommended' && (
+            <button type="button" className={s.skip} onClick={() => hide(l.id)} aria-label={`Not for me: hide ${l.title}`} title="Not for me">
+              <Icon name="eye-off" size={18} />
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+const monthOf = (l: Listing) => new Date(l.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'short' });
+const dayOf = (l: Listing) => new Date(l.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', day: 'numeric' });
+
+/** One event in a week list: a date block, the title, the org and time, and "I'm going". No art. */
+export function EventRow({ r, reason = null }: { r: Evaluation; reason?: string | null }) {
+  const { tab, hide, saved, toggleSave, going } = useDiscover();
+  const l = listingOf(r);
+  const on = saved.has(l.id);
+  const n = going[l.id] ?? 0;
+  return (
+    <article className={s.row}>
+      <time className={s.dateBlock} dateTime={l.startsAt}>
+        <span className={s.dateMonth}>{monthOf(l)}</span>
+        <span className={s.dateDay}>{dayOf(l)}</span>
+      </time>
+      <div className={s.rowBody}>
+        <Link href={`/discover/${l.slug}`} className={s.rowTitle}>
           {l.title}
         </Link>
-      </h3>
-      <p className={s.cardMeta}>
-        {l.org} · {dateLine(l)}
-      </p>
-      {(l.practice?.length || l.cause) && (
-        <span className="row wrap" style={{ gap: 6 }}>
-          {l.cause && <span className={s.cause}>{l.cause}</span>}
-          {l.practice?.slice(0, 3).map((t) => (
-            <span key={t} className={s.skill}>
-              {t}
-            </span>
-          ))}
-        </span>
-      )}
-      {reason && (
-        <p className={s.reason}>
-          <Icon name="check" size={16} className={s.reasonIcon} />
-          {reason}
+        {/* The org may wrap; the time never does. */}
+        <p className={s.rowMeta}>
+          <span>{l.org}</span> · <span className={s.nowrap}>{timeRange(l)}</span>
         </p>
-      )}
-      <div className={s.cardActions}>
-        <button type="button" className={`btn btn-sm ${on ? s.savedBtn : ''}`} aria-pressed={on} aria-label={`${on ? 'Unsave' : 'Save'} ${l.title}`} onClick={() => toggleSave(l.id)}>
-          <Icon name={on ? 'check' : 'plus'} size={16} /> {on ? 'Saved' : 'Save'}
-        </button>
+        {reason && <p className={s.rowReason}>{reason}</p>}
+        {n > 0 && <p className={s.goingLine}>{n} going</p>}
+      </div>
+      <div className={s.rowActions}>
+        <GoingButton className={s.rowGoing} on={on} title={l.title} firstSave={saved.size === 0} onToggle={() => toggleSave(l.id)} />
         {tab === 'recommended' && (
-          <button type="button" className="btn btn-quiet btn-sm" onClick={() => hide(l.id)}>
-            Not for me
+          <button type="button" className={s.skip} onClick={() => hide(l.id)} aria-label={`Not for me: hide ${l.title}`} title="Not for me">
+            <Icon name="eye-off" size={18} />
           </button>
         )}
       </div>
@@ -306,7 +384,7 @@ export function SkillPicker({ field, label }: { field: 'useSkills' | 'learnSkill
         )}
       </div>
       {list.length > 0 && (
-        <div className="row wrap" style={{ gap: 6 }}>
+        <div className="row wrap" style={{ gap: 8 }}>
           {list.map((sk) => (
             <button
               key={sk}

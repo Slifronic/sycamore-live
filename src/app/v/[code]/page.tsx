@@ -11,6 +11,8 @@ import { RecordWording, longDate } from '@/components/vol/RecordWording';
 import { Seal } from '@/components/media/Seal';
 import { HoursBar } from '@/components/media/HoursBar';
 import { Leaf } from '@/components/media/Leaf';
+import { Illustration } from '@/components/art/Illustration';
+import { Icon } from '@/components/shell/icons';
 import { PrintButton } from '@/app/org/(app)/reports/PrintButton';
 import s from './verify.module.css';
 
@@ -49,7 +51,14 @@ export default async function VerifyPage({ params }: PageProps<'/v/[code]'>) {
         </header>
 
         <section className={`${s.banner} ${ok ? s.ok : s.bad}`} role="status">
-          <span className={s.bannerDot} aria-hidden />
+          {ok ? (
+            // One seal per page: the pencil seal lives on the sheet; the banner just ticks.
+            <span className={s.bannerCheck} aria-hidden>
+              <Icon name="check" size={16} strokeWidth={2.5} />
+            </span>
+          ) : (
+            <span className={s.bannerDot} aria-hidden />
+          )}
           <span>
             <strong>
               {!ok ? `Revoked · ${r.org.name} has withdrawn this record` : r.org.reviewed ? `Verified · issued by ${r.org.name}` : `Attested by ${r.org.name}`}
@@ -59,10 +68,16 @@ export default async function VerifyPage({ params }: PageProps<'/v/[code]'>) {
         </section>
 
         <article className={`${s.sheet} ${ok ? "" : s.sheetRevoked} force-light`} aria-labelledby="rec-name">
-          <Seal state={ok ? 'verified' : 'revoked'} size={112} className={s.seal} />
+          {ok ? (
+            <span className={s.seal}>
+              <Illustration name="seal" alt="Verified seal" width={112} priority />
+            </span>
+          ) : (
+            <Seal state="revoked" size={112} className={s.seal} />
+          )}
           <div className={s.sheetHead}>
             <p className={s.eyebrow}>
-              Service record · <span className={s.code}>{r.code}</span>
+              Service record <span className={s.code}>{r.code}</span>
             </p>
             <h1 id="rec-name" className={s.title}>
               {r.volunteer_name}
@@ -88,7 +103,7 @@ export default async function VerifyPage({ params }: PageProps<'/v/[code]'>) {
               </dd>
             </div>
           </dl>
-          <RecordWording r={r} className={s.wording} fineClassName={s.fine} />
+          <RecordWording r={r} className={s.wording} fineClassName={s.fine} contactBelow />
           <div className={s.bars}>
             <HoursBar captured={r.hours_captured} attested={r.hours_total} adjustedBy={r.adjusted_by} reason={r.adjustment_reason} />
           </div>
@@ -103,7 +118,7 @@ export default async function VerifyPage({ params }: PageProps<'/v/[code]'>) {
             {initials(r.org.name)}
           </span>
           <div className={s.issuerText}>
-            <p className={s.eyebrow}>Questions about this service</p>
+            <p className={s.askTitle}>Questions about this service?</p>
             <h2 id="issuer" className={s.h2}>
               {r.org.name}
             </h2>

@@ -9,7 +9,8 @@ export const longDate = (ymd: string) =>
 
 export const roleWords = (role: RecordView['role']) => ROLE_LABEL[role].toLowerCase();
 
-export function RecordWording({ r, className, fineClassName }: { r: RecordView; className?: string; fineClassName?: string }) {
+// contactBelow: the page shows the organization's contact card right after, so the phone isn't repeated here.
+export function RecordWording({ r, className, fineClassName, contactBelow = false }: { r: RecordView; className?: string; fineClassName?: string; contactBelow?: boolean }) {
   return (
     <>
       <p className={className}>
@@ -26,7 +27,7 @@ export function RecordWording({ r, className, fineClassName }: { r: RecordView; 
         {r.hours_adjusted != null && /[.!?]$/.test(r.adjustment_reason?.trim() ?? '') ? '' : '.'} The organization confirmed this when it closed the event.
       </p>
       <p className={fineClassName}>
-        SycaMore Live recorded these hours and did not observe the work itself. Questions about this service go to {r.org.name} at {r.org.contact_phone}.
+        SycaMore Live recorded these hours and did not observe the work itself. Questions about this service go to {r.org.name}{contactBelow ? ' (contact below)' : ` at ${r.org.contact_phone}`}.
       </p>
     </>
   );

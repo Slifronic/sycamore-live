@@ -38,6 +38,8 @@ export type Listing = Opportunity & {
   orgCity: string | null;
   orgKind: 'nonprofit' | 'school';
   tagNames: string[];
+  /** The event's activity, which picks its hand-drawn scene. */
+  activity: EventListingRow['activity'];
 };
 
 const TZ = 'America/Los_Angeles';
@@ -114,6 +116,7 @@ export function toListing(e: EventListingRow): Listing {
     training: null,
     status: 'open',
     kind: ACTIVITY_KIND[e.activity],
+    activity: e.activity,
     outcome: e.goal ?? `${ACTIVITY_KIND[e.activity]} with ${e.org_name}.`,
     area: areaFor(practice),
     format: 'inperson',

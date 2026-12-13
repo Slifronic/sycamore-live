@@ -76,7 +76,7 @@ export default async function CalendarPage({ searchParams }: PageProps<'/org/eve
     const state = e.attested_at ? s.done : new Date(e.ends_at).getTime() < now ? s.needs : '';
     return (
       <Link key={e.id} href={`/org/events/${e.id}`} className={`${s.ev} ${state}`} title={`${e.title} · ${fmtTime(e.starts_at)} to ${fmtTime(e.ends_at)}${e.location ? ` · ${e.location}` : ''}`}>
-        <span className={s.evTime}>{fmtTime(e.starts_at).replace(':00', '').replace(' ', '').toLowerCase()}</span>
+        <span className={s.evTime}>{fmtTime(e.starts_at).replace(':00', '').replace(/\s/, '').toLowerCase()}</span>
         <span className={s.evTitle}>{e.title}</span>
         {e.attested_at && (
           <span className={s.evDone}>

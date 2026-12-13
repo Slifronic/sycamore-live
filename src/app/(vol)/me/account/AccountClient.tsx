@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/shell/icons';
 import { toast } from '@/components/shell/Toast';
+import { setCrewSharing } from '../../crew/actions';
 import s from './account.module.css';
 
 // Announcements opt-in: marketing consent, off until the volunteer turns it on.
@@ -38,6 +39,48 @@ export function MarketingSwitch({ initial }: { initial: boolean }) {
         <span className={s.rowLabel}>News and announcements</span>
         <span id="optin-hint" className={s.rowHint}>
           Occasional SycaMore news. Event messages still arrive.
+        </span>
+      </span>
+      <span className={s.switch} data-on={on || undefined} aria-hidden />
+    </button>
+  );
+}
+
+// Crew sharing: the same switch as the crew page. Off until the volunteer turns it on;
+// under 18s need a guardian's approval first (lib/crew.ts).
+export function CrewSwitch({ initial, minor, guardianOk }: { initial: boolean; minor: boolean; guardianOk: boolean }) {
+  const [on, setOn] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const blocked = !on && minor && !guardianOk;
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-describedby="crew-hint"
+      className={s.row}
+      disabled={busy || blocked}
+      onClick={async () => {
+        const next = !on;
+        setBusy(true);
+        setOn(next); // optimistic; put back if it fails
+        const res = await setCrewSharing(next);
+        setBusy(false);
+        if (!res.ok) {
+          setOn(!next);
+          toast.error('That didn’t save', { body: res.error });
+          return;
+        }
+        toast(next ? 'Crew sharing is on' : 'Crew sharing is off');
+      }}
+    >
+      <span className={s.rowIcon} aria-hidden>
+        <Icon name="users" size={20} />
+      </span>
+      <span className={s.rowText}>
+        <span className={s.rowLabel}>Crew sharing</span>
+        <span id="crew-hint" className={s.rowHint}>
+          {blocked ? 'Check with a parent or guardian first.' : 'Your verified shifts, for people you’ve volunteered with. Off by default.'}
         </span>
       </span>
       <span className={s.switch} data-on={on || undefined} aria-hidden />

@@ -1,14 +1,47 @@
-.page { width: min(100% - 32px, 760px); margin: 0 auto; padding: 8px 0 48px; display: grid; gap: 22px; }
-.head { display: grid; gap: 14px; }
-.hero { box-shadow: var(--shadow-hi); }
-.org { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #cfe6d6; }
-.title { margin: 0; font-family: var(--font-display), Georgia, serif; font-weight: 600; font-size: clamp(30px, 6vw, 48px); line-height: 1.04; letter-spacing: -0.03em; color: #fbfaf5; text-wrap: balance; }
-.when { margin: 8px 0 0; font-size: 17px; color: #eef2ec; font-weight: 600; }
+/* The public event page (/e/<slug>): a poster, a going card, the map, calendar
+   links and the sticky action. Tokens only, so light and dark both read. Spacing
+   is on the 4px scale; radii are 8, 16 or pill. */
+.page { --bar-h: 76px; width: min(100% - 40px, 760px); margin: 0 auto; padding: 8px 0 calc(var(--bar-h) + env(safe-area-inset-bottom) + 16px); display: grid; gap: 24px; overflow-x: clip; }
+.page p { text-wrap: pretty; }
+/* Buttons, tags and notices on this page are pills or 16px cards, not the default radii. */
+.page :global(.btn) { border-radius: 999px; }
+.meta :global(.tag) { border-radius: 999px; }
+.page :global(.notice) { border-radius: 16px; }
+.poster {
+  position: relative; isolation: isolate; display: grid; gap: 12px 24px; margin-top: 24px; padding: 24px; border-radius: 16px; background: var(--paper); box-shadow: var(--shadow);
+  /* Phone: date chip and scene share the top row; the words run full width below. */
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'date art' 'text text' 'bar bar' 'meta meta';
+}
+/* The scene sits inside the card, beside the date: decorative, never catches a tap. */
+.posterArt { grid-area: art; justify-self: end; align-self: start; width: min(100%, 200px); pointer-events: none; }
+.posterArt :global(img) { display: block; }
+.poster > .dateBlock { grid-area: date; align-self: start; }
+.poster > .text { grid-area: text; }
+.poster > .meta { grid-area: meta; }
+.poster > .bar { grid-area: bar; }
+.dateBlock { justify-self: start; display: inline-grid; justify-items: start; gap: 0; min-width: 84px; padding: 12px 16px; border-radius: 16px; background: var(--sprout-soft); color: var(--canopy); }
+.dow { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.dom { font-family: var(--font-display), Georgia, serif; font-size: 48px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
+.mon { font-size: 15px; font-weight: 700; }
+.text { display: grid; gap: 8px; min-width: 0; }
+.org { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+.title { margin: 0; font-family: var(--font-display), Georgia, serif; font-weight: 600; font-size: clamp(30px, 6vw, 46px); line-height: 1.04; letter-spacing: -0.025em; color: var(--canopy); text-wrap: balance; overflow-wrap: anywhere; }
+.when { margin: 4px 0 0; font-family: var(--font-display), Georgia, serif; font-size: 19px; line-height: 1.3; color: var(--ink); }
+.place { margin: 0; font-size: 15px; color: var(--ink-2); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* "N going" is a card of its own under the poster: a paper surface with a shadow. */
+.goingCard { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; padding: 16px 24px; border-radius: 16px; box-shadow: var(--shadow); }
+.goingCount { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
+.goingCount strong { font-family: var(--font-display), Georgia, serif; font-size: 28px; font-weight: 600; color: var(--canopy); margin-right: 4px; }
+.goingNone { grid-column: 1 / -1; margin: 0; font-size: 15px; color: var(--ink-2); }
+/* Secondary links beside the buttons: plain underlined text, so they never read as a broken button. */
+.textLink { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 14px; font-weight: 600; color: var(--canopy); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.textLink:hover { text-decoration-thickness: 2px; }
+.crew { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink-2); }
 .h2 { font-size: 19px; margin: 0; }
-.where { overflow: hidden; display: grid; }
+.where { overflow: hidden; display: grid; border-radius: 16px; }
 .where > * { min-width: 0; }
-/* Still map (StaticMap.tsx): an explicit box, full card width, so the tiles
-   always fill it; the pin's tip sits on the exact point at the centre. */
 .mapBox { margin: 0; position: relative; width: 100%; aspect-ratio: 3 / 1; overflow: hidden; background: var(--surface-2); }
 .mapLink { position: absolute; inset: 0; display: block; overflow: hidden; }
 .mapLink:focus-visible { outline: 2px solid var(--primary); outline-offset: -4px; }
@@ -17,20 +50,53 @@
 .mapPin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28)); }
 .mapPin path { fill: var(--canopy); stroke: var(--paper); stroke-width: 2; }
 .mapPin circle { fill: var(--paper); }
-.mapCredit { position: absolute; right: 0; bottom: 0; max-width: calc(100% - 16px); padding: 2px 8px; border-top-left-radius: 6px; background: var(--glass); font-size: 11px; line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; }
-.mapCredit a { color: inherit; }
-.whereBody { padding: 16px 18px 18px; display: grid; gap: 10px; }
-.cal { display: grid; gap: 10px; }
+.mapCredit { position: absolute; right: 0; bottom: 0; max-width: calc(100% - 16px); padding: 0 8px; border-top-left-radius: 8px; background: var(--glass); font-size: 12px; line-height: 24px; color: var(--ink-2); overflow-wrap: anywhere; }
+.mapCredit a { color: inherit; display: inline-block; min-width: 44px; min-height: 44px; line-height: 44px; }
+.whereBody { padding: 16px; display: grid; gap: 12px; }
+.cal { display: grid; gap: 12px; }
+/* Prose reads at about 65 characters a line, not the card's full width. The cap sits on the
+   elements that hold the text (36em, about 65 characters, in their own 16px or 15px; ch measures the wide "0" glyph, which ran lines to ~95), not on the section around them. */
 .notes { display: grid; gap: 8px; }
-.noteText { white-space: pre-wrap; font-size: 16px; }
-.hours { padding: 16px 18px; display: grid; gap: 6px; background: var(--primary-soft); box-shadow: none; }
-.foot { display: grid; gap: 6px; }
+.noteText { white-space: pre-wrap; font-size: 16px; max-width: 36em; }
+.notes > p { max-width: 36em; }
+.hours { padding: 16px; display: grid; gap: 8px; background: var(--primary-soft); box-shadow: none; border-radius: 16px; }
+.hours p { max-width: 36em; }
+.foot { display: grid; gap: 8px; }
 .footRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .footRow a { color: var(--ink-2); }
+/* The sticky action: the thumb zone on a phone, a centred bar on a wide screen.
+   It is solid (no see-through) with a hairline and a soft shadow on top. The
+   page's bottom padding reserves the bar's height, the safe area and 16px. */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--paper); box-shadow: 0 -1px 0 var(--line), 0 -8px 24px -12px rgba(15, 38, 27, 0.14); }
+.barInner { display: grid; gap: 8px; max-width: 520px; margin: 0 auto; }
+.barInner :global(.btn), .barInner > button { width: 100%; }
+/* The primary action in the bar (I'm going, join, check in) is solid sprout with --on-sprout text.
+   Two classes so it beats the outline "I'm going" style and the .btn hover. */
+.barInner .sprout { background: var(--sprout); border-color: var(--sprout); color: var(--on-sprout); }
+.barInner .sprout:hover { background: var(--sprout); border-color: var(--sprout); color: var(--on-sprout); filter: brightness(0.97); }
+.barError { margin: 0; }
+/* Wide screens (960px and up): no sticky bar. The same action sits in the poster,
+   under the title, as a solid sprout button at its natural width. */
+@media (min-width: 960px) {
+  .page { padding-bottom: 48px; }
+  .bar { position: static; padding: 0; background: none; box-shadow: none; }
+  .barInner { max-width: none; margin: 0; justify-items: start; gap: 8px; }
+  .barInner :global(.btn), .barInner button { width: auto; }
+}
+@media (min-width: 641px) {
+  /* Wider: words on the left, the scene large on the right, the full height of the card. */
+  .poster { padding: 32px; grid-template-columns: minmax(0, 1fr) 280px; grid-template-areas: 'date art' 'text art' 'bar art' 'meta art'; align-items: start; }
+  .goingNone { grid-column: 1; }
+  .poster > .posterArt { align-self: center; width: 280px; }
+}
 @media (max-width: 520px) {
-  .page { padding: 4px 0 40px; }
+  .page { padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom) + 16px); }
+  .poster { padding: 16px; }
   .mapBox { aspect-ratio: 16 / 9; }
   .where :global(.btn), .cal :global(.btn) { flex: 1 1 auto; }
+  .goingCard { padding: 16px; }
 }
 /* The OpenStreetMap tiles are light; dim them a little on the dark theme. */
 :global(:root[data-theme='dark']) .mapTiles { filter: saturate(0.7) brightness(0.82) contrast(1.05); }
+/* Footer contact links never break mid-link (a wrapped link reads as two overlapping boxes). */
+.foot a { display: inline-block; white-space: nowrap; }

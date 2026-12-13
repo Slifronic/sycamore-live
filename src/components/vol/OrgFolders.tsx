@@ -126,7 +126,7 @@ export function OrgFolders({ folders }: { folders: Folder[] }) {
                     <Icon name="chevron-down" size={16} />
                   </span>
                   <span className={s.meta}>
-                    {f.count} {f.count === 1 ? 'record' : 'records'} · {f.since}
+                    {f.count} {f.count === 1 ? 'record' : 'records'} {f.since}
                   </span>
                   <span className={s.hours}>
                     <span aria-hidden>
