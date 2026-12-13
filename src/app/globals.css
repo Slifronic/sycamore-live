@@ -47,6 +47,7 @@
      so a component works in both themes. */
   --on-ink: #ffffff;            /* text on an ink (primary) button */
   --ink-panel: #0f261b;         /* a dark contrast panel ("Happening now"); stays dark in both themes */
+  --on-ink-panel-sprout: #e6f1da;
   --on-ink-panel: #ffffff;      /* text on that panel */
   --surface-2: #f0eee4;         /* the rail, segmented tracks on paper, quiet wells */
   --hover: #fbfaf6;             /* row and button hover on paper */

@@ -106,10 +106,11 @@ export function DiscoverProvider({
           else n.delete(id);
           return n;
         });
-        const nudge = (d: number) => setGoing((g) => ({ ...g, [id]: Math.max(0, (g[id] ?? 0) + d) }));
-        nudge(next ? 1 : -1);
+        const previousGoing = going[id] ?? 0;
+        setGoing((g) => ({ ...g, [id]: Math.max(0, previousGoing + (next ? 1 : -1)) }));
         const res = await fetch('/api/vol/saved', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ event_id: id, saved: next }) }).catch(() => null);
-        if (!res?.ok) {
+        const data = await res?.json().catch(() => null);
+        if (!res?.ok || typeof data?.going !== 'number') {
           // Put it back the way it was; the server is the record.
           setSavedState((prev) => {
             const n = new Set(prev);
@@ -117,17 +118,17 @@ export function DiscoverProvider({
             else n.add(id);
             return n;
           });
-          nudge(next ? -1 : 1);
-          const data = await res?.json().catch(() => null);
+          setGoing((g) => ({ ...g, [id]: previousGoing }));
           notify(data?.error ?? 'Couldn’t save that just now. Check your connection and try again.');
           return;
         }
+        setGoing((g) => ({ ...g, [id]: data.going }));
         notify(next ? 'Saved to your list. Nothing was sent to the organization.' : 'Removed from your saved list.');
       } finally {
         inFlight.current.delete(id);
       }
     },
-    [saved, notify],
+    [saved, going, notify],
   );
 
   const value = useMemo<Ctx>(

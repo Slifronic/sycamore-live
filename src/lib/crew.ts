@@ -1,6 +1,7 @@
 import 'server-only';
 import { sql } from './db';
-import { getVolunteer, guardianApproved } from './vol-data';
+import { getVolunteer } from './vol-data';
+import { adultSql } from './minors';
 import { isUuid } from './ids';
 import { crewInitials, crewName, firstName } from './crew-name';
 import type { Activity } from './types';
@@ -29,9 +30,11 @@ const crewSql = (volunteerId: string) => sql`
   join event e on e.id = mine.event_id
   join attendance theirs on theirs.event_id = mine.event_id and theirs.volunteer_id <> mine.volunteer_id
   join volunteer other on other.id = theirs.volunteer_id and other.crew_share
+    and (${adultSql('other')} or other.guardian_share_ok_at is not null)
   where mine.volunteer_id = ${volunteerId}
     and mine.status <> 'no_show' and theirs.status <> 'no_show' and not e.is_practice
-    and exists (select 1 from volunteer me where me.id = ${volunteerId} and me.crew_share)`;
+    and exists (select 1 from volunteer me where me.id = ${volunteerId} and me.crew_share
+      and (${adultSql('me')} or me.guardian_share_ok_at is not null))`;
 
 /** Whether the volunteer shares, and what the settings screen needs to explain the switch. */
 export async function crewSharing(volunteerId: string): Promise<{ on: boolean; at: string | null; minor: boolean; guardianOk: boolean }> {
@@ -49,12 +52,14 @@ export async function setCrewShare(volunteerId: string, on: boolean): Promise<vo
     await sql`update volunteer set crew_share = false where id = ${volunteerId}`;
     return;
   }
-  const v = await getVolunteer(volunteerId);
-  if (!v) throw new CrewError('Sign in first.', 401);
-  if (v.is_minor && !(await guardianApproved(volunteerId))) {
+  const [updated] = await sql`
+    update volunteer v set crew_share = true, crew_share_at = now()
+    where v.id = ${volunteerId} and (${adultSql('v')} or v.guardian_share_ok_at is not null)
+    returning v.id`;
+  if (!updated) {
+    if (!(await getVolunteer(volunteerId))) throw new CrewError('Sign in first.', 401);
     throw new CrewError('Check with a parent or guardian first. Sharing stays off until they approve it.', 403);
   }
-  await sql`update volunteer set crew_share = true, crew_share_at = now() where id = ${volunteerId}`;
 }
 
 /** How many people are in my crew. */

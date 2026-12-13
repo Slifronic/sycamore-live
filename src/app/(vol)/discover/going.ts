@@ -1,4 +1,5 @@
 import 'server-only';
+import type postgres from 'postgres';
 import { sql } from '@/lib/db';
 import { isUuid } from '@/lib/ids';
 
@@ -7,10 +8,10 @@ import { isUuid } from '@/lib/ids';
 // account. These are counts only. No names or ids leave the server from here.
 
 /** Going counts for many events at once, keyed by event id. */
-export async function goingCounts(eventIds: string[]): Promise<Record<string, number>> {
+export async function goingCounts(eventIds: string[], db: postgres.Sql | postgres.TransactionSql = sql): Promise<Record<string, number>> {
   const ids = [...new Set(eventIds)].filter((id) => isUuid(id));
   if (!ids.length) return {};
-  const rows = (await sql`
+  const rows = (await db`
     select e.id as event_id,
       (select count(distinct x.vid) from (
           select volunteer_id as vid from saved_event where event_id = e.id

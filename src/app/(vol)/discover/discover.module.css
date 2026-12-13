@@ -226,6 +226,8 @@ summary.textlink { display: list-item; padding: 12px 0; }
 .orgBanner .bannerLabel { color: var(--sprout-soft); }
 .bannerName { color: var(--on-ink); font-size: 22px; overflow-wrap: anywhere; }
 .bannerSub { font-size: 13px; color: var(--sprout-soft); }
+:global([data-theme='dark']) :is(.heroTitle, .heroSub, .orgBanner, .bannerName) { color: var(--on-ink-panel); }
+:global([data-theme='dark']) :is(.heroEyebrow, .orgBanner p, .orgBanner .bannerLabel, .bannerSub) { color: var(--on-ink-panel-sprout); }
 .mobileSave { display: none; }
 .detail { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .skillsBlock { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }

@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useRef, useState } from 'react';
 import { GoingButton } from '@/app/(vol)/discover/GoingButton';
 import s from './event-page.module.css';
 
@@ -30,20 +31,31 @@ export function ActionBar({
   const [on, setOn] = useState(initialOn);
   const [error, setError] = useState('');
 
+  const router = useRouter();
+  const inFlight = useRef(false);
+
   async function toggle() {
+    if (inFlight.current) return;
+    inFlight.current = true;
     const next = !on;
     setOn(next);
     setError('');
-    const res = await fetch('/api/vol/saved', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ event_id: eventId, saved: next }),
-    }).catch(() => null);
-    if (!res?.ok) {
-      // The server is the record: put the button back the way it was.
-      setOn(!next);
-      const data = await res?.json().catch(() => null);
-      setError(data?.error ?? 'Couldn’t save that just now. Check your connection and try again.');
+    try {
+      const res = await fetch('/api/vol/saved', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ event_id: eventId, saved: next }),
+      }).catch(() => null);
+      if (!res?.ok) {
+        // The in-flight guard keeps this as the latest choice until rollback.
+        const data = await res?.json().catch(() => null);
+        setOn(on);
+        setError(data?.error ?? 'Couldn’t save that just now. Check your connection and try again.');
+        return;
+      }
+      router.refresh();
+    } finally {
+      inFlight.current = false;
     }
   }
 
